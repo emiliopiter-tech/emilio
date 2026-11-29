@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <title>Control de Cuentas</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #131b31;
+      --surface-2: #192340;
+      --surface-3: #202d52;
+      --text: #f3f6fc;
+      --muted: #9aa7c7;
+      --border: rgba(255, 255, 255, 0.09);
+      --accent: #4f7cff;
+      --accent-soft: rgba(79, 124, 255, 0.16);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --violet: #a855f7;
+      --violet-soft: rgba(168, 85, 247, 0.18);
+      --teal: #14b8a6;
+      --teal-soft: rgba(20, 184, 166, 0.18);
+      --radius: 16px;
+      --radius-sm: 11px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--bg);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding-bottom: 120px;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 16, 32, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .month-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 6px;
+    }
+
+    .month-btn {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .month-btn:active {
+      background: var(--surface-3);
+    }
+
+    .month-label {
+      font-size: 12px;
+      font-weight: 700;
+      min-width: 72px;
+      text-align: center;
+    }
+
+    .quick-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-top: 8px;
+      scrollbar-width: none;
+    }
+
+    .quick-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .q-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .q-btn:active {
+      transform: scale(0.97);
+    }
+
+    .q-btn.b100 { border-color: rgba(79, 124, 255, 0.45); background: var(--accent-soft); }
+    .q-btn.ocio { border-color: rgba(168, 85, 247, 0.45); background: var(--violet-soft); }
+    .q-btn.super { border-color: rgba(20, 184, 166, 0.45); background: var(--teal-soft); }
+    .q-btn.openbank { border-color: rgba(245, 158, 11, 0.45); background: var(--amber-soft); }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .badge.b100 { background: var(--accent-soft); color: #8cb0ff; }
+    .badge.ocio { background: var(--violet-soft); color: #d8b4fe; }
+    .badge.super { background: var(--teal-soft); color: #5eead4; }
+    .badge.openbank { background: var(--amber-soft); color: #fcd34d; }
+    .badge.save { background: var(--green-soft); color: #86efac; }
+    .badge.custom { background: rgba(255,255,255,0.1); color: #e2e8f0; }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .big-amount {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .big-amount.ok { color: var(--green); }
+    .big-amount.warn { color: var(--amber); }
+    .big-amount.over { color: var(--red); }
+
+    .metrics-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 8px 0;
+    }
+
+    .daily-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 10px 0;
+    }
+
+    .daily-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .progress-fill.warn { background: var(--amber); }
+    .progress-fill.over { background: var(--red); }
+
+    .pace-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pace-pill.ok { background: var(--green-soft); color: #86efac; }
+    .pace-pill.warn { background: var(--amber-soft); color: #fde68a; }
+    .pace-pill.over { background: var(--red-soft); color: #fca5a5; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn.success {
+      background: var(--green);
+      border-color: var(--green);
+      color: #07190e;
+    }
+
+    .btn.danger {
+      background: var(--red-soft);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .btn.small {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .banner-init {
+      background: linear-gradient(135deg, rgba(79, 124, 255, 0.18), rgba(20, 184, 166, 0.14));
+      border: 1px solid rgba(79, 124, 255, 0.4);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .stat-num {
+      font-size: 17px;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+
+    .field-group {
+      margin-bottom: 10px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .input, .select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 14px;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-btn {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .editor-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .editor-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tx-item:last-child {
+      border-bottom: none;
+    }
+
+    .tx-amt {
+      font-weight: 800;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .tx-amt.expense { color: #fca5a5; }
+    .tx-amt.income, .tx-amt.transfer { color: #86efac; }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(11, 16, 32, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      padding: 6px 4px 10px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 2px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: #fff;
+      background: var(--accent-soft);
+    }
+
+    .nav-icon {
+      font-size: 16px;
+      line-height: 1.1;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 6, 15, 0.78);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .toast-box {
+      display: none;
+      position: fixed;
+      left: 50%;
+      bottom: 76px;
+      transform: translateX(-50%);
+      z-index: 70;
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast-box.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <div>
+        <h1 class="brand-title">Control de Cuentas</h1>
+        <div class="brand-sub" id="headerSub">Openbank · B100 · Revolut · Patrimonio</div>
+      </div>
+      <div class="month-switcher">
+        <button type="button" class="month-btn" id="prevMonthBtn" aria-label="Mes anterior">‹</button>
+        <span class="month-label" id="monthLabel">Dic 2026</span>
+        <button type="button" class="month-btn" id="nextMonthBtn" aria-label="Mes siguiente">›</button>
+      </div>
+    </div>
+    <div class="quick-bar" id="quickBar"></div>
+  </header>
+
+  <main class="container">
+    <section class="panel active" id="panel-dashboard"></section>
+    <section class="panel" id="panel-movements"></section>
+    <section class="panel" id="panel-settings"></section>
+    <section class="panel" id="panel-wealth"></section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <button type="button" class="nav-btn active" data-tab="dashboard">
+      <span class="nav-icon">📊</span>
+      <span>Resumen</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="movements">
+      <span class="nav-icon">🧾</span>
+      <span>Historial</span>
+    </button>
+    <button type="button" class="nav-btn" id="openTxModalBtn">
+      <span class="nav-icon">➕</span>
+      <span>Registrar</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="settings">
+      <span class="nav-icon">⚙️</span>
+      <span>Topes</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="wealth">
+      <span class="nav-icon">🏦</span>
+      <span>Patrimonio</span>
+    </button>
+  </nav>
+
+  <!-- Modal Registrar Movimiento Rápido -->
+  <div class="modal-backdrop" id="txModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="txModalTitle">Registrar gasto</h2>
+          <div class="card-sub">Toca las fichas para sumar el importe en 2 segundos</div>
+        </div>
+        <button type="button" class="btn small" id="closeTxModalBtn">✕</button>
+      </div>
+      <form id="txForm">
+        <div class="field-group">
+          <label class="field-label" for="txKind">Tipo de movimiento</label>
+          <select class="select" id="txKind">
+            <option value="expense">Gasto con tarjeta / cuenta</option>
+            <option value="income">Ingreso extra</option>
+            <option value="transfer">Traspaso entre cuentas</option>
+          </select>
+        </div>
+        <div class="field-group" id="txPocketGroup">
+          <label class="field-label" for="txPocketSelect">Tope / Bolsillo</label>
+          <select class="select" id="txPocketSelect"></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="txAmount">Importe (€)</label>
+          <input class="input" type="number" inputmode="decimal" step="0.01" min="0.01" id="txAmount" placeholder="0.00" required />
+          <div class="btn-row">
+            <button type="button" class="btn small preset-amt" data-amt="1">+1 €</button>
+            <button type="button" class="btn small preset-amt" data-amt="2">+2 €</button>
+            <button type="button" class="btn small preset-amt" data-amt="5">+5 €</button>
+            <button type="button" class="btn small preset-amt" data-amt="10">+10 €</button>
+            <button type="button" class="btn small preset-amt" data-amt="20">+20 €</button>
+            <button type="button" class="btn small preset-amt" data-amt="50">+50 €</button>
+            <button type="button" class="btn small danger" id="clearAmtBtn">Poner a 0</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="txNote">Concepto rápido (opcional)</label>
+          <input class="input" type="text" id="txNote" placeholder="Ej.: Supermercado, cena sábado..." />
+          <div class="btn-row">
+            <button type="button" class="btn small preset-note" data-note="☕ Café / Bar">☕ Café / Bar</button>
+            <button type="button" class="btn small preset-note" data-note="🍻 Cena / Copa">🍻 Cena / Copa</button>
+            <button type="button" class="btn small preset-note" data-note="🛒 Supermercado">🛒 Supermercado</button>
+            <button type="button" class="btn small preset-note" data-note="📦 Compra online">📦 Compra online</button>
+            <button type="button" class="btn small preset-note" data-note="👕 Ropa / Varios">👕 Ropa / Varios</button>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn primary" style="flex:1">Guardar movimiento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Impacto del Gasto -->
+  <div class="modal-backdrop" id="impactModal" role="dialog" aria-modal="true">
+    <div class="modal-box" id="impactModalBody"></div>
+  </div>
+
+  <!-- Modal Confirmación Genérica (Borrar tope, ingreso, hucha, etc.) -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h2 class="card-title" id="confirmTitle">Confirmar acción</h2>
+      <p class="card-sub" id="confirmMessage" style="margin-top:8px; line-height:1.45;"></p>
+      <div class="btn-row" style="margin-top:14px; justify-content:flex-end;">
+        <button type="button" class="btn" id="confirmCancelBtn">Cancelar</button>
+        <button type="button" class="btn danger" id="confirmOkBtn">Sí, borrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Editar Saldo / Hucha Patrimonio -->
+  <div class="modal-backdrop" id="wealthModal" role="dialog" aria-modal="true">
+    <div class="modal-box" id="wealthModalBody"></div>
+  </div>
+
+  <div class="toast-box" id="toastBox"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "control_cuentas_emilio_v1";
+      const MONTH_NAMES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+
+      function createDefaultPlan() {
+        return {
+          incomes: [
+            { id: "inc_nomina", name: "Nómina Openbank", bank: "Openbank", amount: 1400 }
+          ],
+          pockets: [
+            {
+              id: "b100_ahorro",
+              name: "Ahorro directo B100",
+              bank: "B100",
+              amount: 600,
+              role: "saving",
+              color: "save",
+              trackInterestGoal: false,
+              targetPurchases: 8,
+              targetMinAmount: 200
+            },
+            {
+              id: "b100_bolsillo",
+              name: "Bolsillo Virtual B100",
+              bank: "B100",
+              amount: 200,
+              role: "spending",
+              color: "b100",
+              trackInterestGoal: true,
+              targetPurchases: 8,
+              targetMinAmount: 200
+            },
+            {
+              id: "revolut_ocio",
+              name: "OCIO (Salidas y Sábados)",
+              bank: "REVOLUT · OCIO",
+              amount: 280,
+              role: "spending",
+              color: "ocio",
+              trackInterestGoal: false,
+              targetPurchases: 0,
+              targetMinAmount: 0
+            },
+            {
+              id: "revolut_super",
+              name: "SUPERMERCADO (Apoyo)",
+              bank: "REVOLUT · SUPERMERCADO",
+              amount: 120,
+              role: "spending",
+              color: "super",
+              trackInterestGoal: false,
+              targetPurchases: 0,
+              targetMinAmount: 0
+            },
+            {
+              id: "openbank_personal",
+              name: "Openbank Personal (Ropa / Móvil)",
+              bank: "Openbank",
+              amount: 200,
+              role: "spending",
+              color: "openbank",
+              trackInterestGoal: false,
+              targetPurchases: 0,
+              targetMinAmount: 0
+            }
+          ]
+        };
+      }
+
+      function createDefaultMonthData(plan) {
+        return {
+          plan: clone(plan),
+          payrollApplied: false,
+          showStartBanner: true,
+          transactions: []
+        };
+      }
+
+      function createDefaultState() {
+        const basePlan = createDefaultPlan();
+        return {
+          currentMonth: "2026-12",
+          activeTab: "dashboard",
+          historyFilter: "all",
+          defaultPlan: basePlan,
+          months: {
+            "2026-12": createDefaultMonthData(basePlan)
+          },
+          wealthAccounts: [
+            { id: "w_otro_banco", name: "Ahorro en Otro Banco", bank: "Otro Banco", balance: 600 },
+            { id: "w_b100_save", name: "B100 · Cuenta Save / Health", bank: "B100", balance: 0 },
+            { id: "w_openbank", name: "Openbank · Colchón", bank: "Openbank", balance: 0 }
+          ]
+        };
+      }
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadState() {
+        const fallback = createDefaultState();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return fallback;
+          if (!parsed.defaultPlan) parsed.defaultPlan = createDefaultPlan();
+          if (!parsed.months || typeof parsed.months !== "object") parsed.months = {};
+          if (!Array.isArray(parsed.wealthAccounts)) parsed.wealthAccounts = fallback.wealthAccounts;
+          if (!parsed.currentMonth) parsed.currentMonth = "2026-12";
+          if (!parsed.activeTab) parsed.activeTab = "dashboard";
+          ensureMonth(parsed, parsed.currentMonth);
+          return parsed;
+        } catch (err) {
+          return window.__MEM_STATE__ || fallback;
+        }
+      }
+
+      function saveState() {
+        window.__MEM_STATE__ = state;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Memory fallback
+        }
+      }
+
+      function ensureMonth(st, ym) {
+        if (!st.months[ym]) {
+          st.months[ym] = createDefaultMonthData(st.defaultPlan || createDefaultPlan());
+        }
+        const m = st.months[ym];
+        if (!m.plan) m.plan = clone(st.defaultPlan || createDefaultPlan());
+        if (!Array.isArray(m.plan.incomes)) m.plan.incomes = [];
+        if (!Array.isArray(m.plan.pockets)) m.plan.pockets = [];
+        if (!Array.isArray(m.transactions)) m.transactions = [];
+        if (typeof m.showStartBanner !== "boolean") m.showStartBanner = true;
+        if (typeof m.payrollApplied !== "boolean") m.payrollApplied = false;
+        return m;
+      }
+
+      let state = loadState();
+      let pendingConfirmCallback = null;
+
+      function getMonthData() {
+        return ensureMonth(state, state.currentMonth);
+      }
+
+      function formatMonthLabel(ym) {
+        const parts = String(ym || "2026-12").split("-");
+        const y = parseInt(parts[0], 10) || 2026;
+        const mIdx = (parseInt(parts[1], 10) || 12) - 1;
+        const safeIdx = ((mIdx % 12) + 12) % 12;
+        return MONTH_NAMES[safeIdx] + " " + y;
+      }
+
+      function shiftMonth(ym, delta) {
+        const parts = String(ym).split("-");
+        let y = parseInt(parts[0], 10) || 2026;
+        let m = (parseInt(parts[1], 10) || 12) - 1 + delta;
+        y += Math.floor(m / 12);
+        m = ((m % 12) + 12) % 12;
+        const mm = String(m + 1).padStart(2, "0");
+        return y + "-" + mm;
+      }
+
+      function getRemainingDaysInMonth(ym) {
+        const parts = String(ym).split("-");
+        const year = parseInt(parts[0], 10) || 2026;
+        const monthIndex = (parseInt(parts[1], 10) || 12) - 1;
+        const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+        const now = new Date();
+        if (now.getFullYear() === year && now.getMonth() === monthIndex) {
+          return Math.max(1, daysInMonth - now.getDate() + 1);
+        }
+        return daysInMonth;
+      }
+
+      function getMonthProgressRatio(ym) {
+        const parts = String(ym).split("-");
+        const year = parseInt(parts[0], 10) || 2026;
+        const monthIndex = (parseInt(parts[1], 10) || 12) - 1;
+        const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+        const now = new Date();
+        if (now.getFullYear() === year && now.getMonth() === monthIndex) {
+          return Math.min(1, Math.max(1 / daysInMonth, now.getDate() / daysInMonth));
+        }
+        return 0.5;
+      }
+
+      function fmtEur(val) {
+        const num = Number(val) || 0;
+        return num.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toastBox");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => {
+          el.classList.remove("show");
+        }, 2600);
+      }
+
+      function openConfirm(title, message, okLabel, onConfirm) {
+        pendingConfirmCallback = onConfirm;
+        document.getElementById("confirmTitle").textContent = title;
+        document.getElementById("confirmMessage").textContent = message;
+        document.getElementById("confirmOkBtn").textContent = okLabel || "Sí, borrar";
+        document.getElementById("confirmModal").classList.add("open");
+      }
+
+      function closeConfirm() {
+        pendingConfirmCallback = null;
+        document.getElementById("confirmModal").classList.remove("open");
+      }
+
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function getPocketStats(mData, pocket) {
+        const txs = mData.transactions.filter(t => t.kind === "expense" && t.pocketId === pocket.id);
+        const spent = txs.reduce((acc, t) => acc + (Number(t.amount) || 0), 0);
+        const count = txs.length;
+        const budget = Number(pocket.amount) || 0;
+        const remaining = budget - spent;
+        const usedPct = budget > 0 ? Math.min(100, Math.max(0, (spent / budget) * 100)) : 0;
+        const remDays = getRemainingDaysInMonth(state.currentMonth);
+        const dailySuggested = remaining > 0 ? remaining / remDays : 0;
+
+        const expectedRatio = getMonthProgressRatio(state.currentMonth);
+        const actualRatio = budget > 0 ? spent / budget : 0;
+        let paceStatus = "ok";
+        let paceLabel = "Ritmo sano";
+        if (remaining < 0) {
+          paceStatus = "over";
+          paceLabel = "Tope superado";
+        } else if (actualRatio > expectedRatio + 0.15) {
+          paceStatus = "over";
+          paceLabel = "Ritmo rápido";
+        } else if (actualRatio > expectedRatio + 0.03) {
+          paceStatus = "warn";
+          paceLabel = "Ritmo justo";
+        }
+
+        return { spent, count, budget, remaining, usedPct, dailySuggested, remDays, paceStatus, paceLabel };
+      }
+
+      function renderQuickBar(mData) {
+        const bar = document.getElementById("quickBar");
+        bar.innerHTML = "";
+        const spendPockets = mData.plan.pockets.filter(p => p.role !== "saving");
+        spendPockets.forEach(p => {
+          const btn = el("button", "q-btn " + (p.color || "custom"), "+ " + p.name.split(" ")[0]);
+          btn.type = "button";
+          btn.addEventListener("click", () => openTxModal("expense", p.id));
+          bar.appendChild(btn);
+        });
+        const incBtn = el("button", "q-btn", "+ Ingreso");
+        incBtn.type = "button";
+        incBtn.addEventListener("click", () => openTxModal("income", null));
+        bar.appendChild(incBtn);
+      }
+
+      function renderDashboard(mData) {
+        const container = document.getElementById("panel-dashboard");
+        container.innerHTML = "";
+
+        const totalIncome = mData.plan.incomes.reduce((s, i) => s + (Number(i.amount) || 0), 0) +
+          mData.transactions.filter(t => t.kind === "income").reduce((s, t) => s + (Number(t.amount) || 0), 0);
+
+        const savingPockets = mData.plan.pockets.filter(p => p.role === "saving");
+        const spendingPockets = mData.plan.pockets.filter(p => p.role !== "saving");
+
+        const totalSavingPlanned = savingPockets.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+        const totalSpendingPlanned = spendingPockets.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+        const totalSpent = mData.transactions.filter(t => t.kind === "expense").reduce((s, t) => s + (Number(t.amount) || 0), 0);
+
+        if (mData.showStartBanner) {
+          const banner = el("div", "card banner-init");
+          const top = el("div", "card-header");
+          const left = el("div");
+          left.appendChild(el("span", "badge b100", "PLAN MENSUAL · " + formatMonthLabel(state.currentMonth)));
+          left.appendChild(el("h2", "card-title", "Reparto de inicio de mes"));
+          left.appendChild(el("div", "card-sub", "Ingresos planificados: " + fmtEur(mData.plan.incomes.reduce((s, i) => s + (Number(i.amount) || 0), 0)) + " · Ahorro: " + fmtEur(totalSavingPlanned)));
+          top.appendChild(left);
+
+          const hideBtn = el("button", "btn small", "Ocultar ✕");
+          hideBtn.type = "button";
+          hideBtn.addEventListener("click", () => {
+            mData.showStartBanner = false;
+            saveState();
+            renderAll();
+            showToast("Tarjeta de inicio ocultada. Puedes mostrarla de nuevo en Topes.");
+          });
+          top.appendChild(hideBtn);
+          banner.appendChild(top);
+
+          const list = el("div", "card-sub");
+          list.style.marginTop = "6px";
+          list.textContent = mData.plan.pockets.map(p => p.name + ": " + fmtEur(p.amount)).join(" · ");
+          banner.appendChild(list);
+
+          const actions = el("div", "btn-row");
+          const applyBtn = el("button", "btn small success", mData.payrollApplied ? "✓ Reparto aplicado" : "Marcar reparto hecho");
+          applyBtn.type = "button";
+          applyBtn.addEventListener("click", () => {
+            mData.payrollApplied = !mData.payrollApplied;
+            mData.showStartBanner = false;
+            saveState();
+            renderAll();
+            showToast(mData.payrollApplied ? "Reparto marcado como realizado." : "Marca de reparto quitada.");
+          });
+          const editBtn = el("button", "btn small", "Editar topes e ingresos");
+          editBtn.type = "button";
+          editBtn.addEventListener("click", () => switchTab("settings"));
+          actions.appendChild(applyBtn);
+          actions.appendChild(editBtn);
+          banner.appendChild(actions);
+          container.appendChild(banner);
+        }
+
+        const summaryCard = el("div", "card");
+        summaryCard.appendChild(el("h2", "card-title", "Resumen de " + formatMonthLabel(state.currentMonth)));
+        const grid = el("div", "grid-2");
+        grid.style.marginTop = "10px";
+
+        const s1 = el("div", "stat-box");
+        s1.appendChild(el("div", "stat-label", "Ingresos del mes"));
+        s1.appendChild(el("div", "stat-num", fmtEur(totalIncome)));
+        grid.appendChild(s1);
+
+        const s2 = el("div", "stat-box");
+        s2.appendChild(el("div", "stat-label", "Ahorro asignado"));
+        s2.appendChild(el("div", "stat-num", fmtEur(totalSavingPlanned)));
+        s2.style.color = "#86efac";
+        grid.appendChild(s2);
+
+        const s3 = el("div", "stat-box");
+        s3.appendChild(el("div", "stat-label", "Presupuesto de gasto"));
+        s3.appendChild(el("div", "stat-num", fmtEur(totalSpendingPlanned)));
+        grid.appendChild(s3);
+
+        const s4 = el("div", "stat-box");
+        s4.appendChild(el("div", "stat-label", "Gastado hasta ahora"));
+        s4.appendChild(el("div", "stat-num", fmtEur(totalSpent)));
+        grid.appendChild(s4);
+
+        summaryCard.appendChild(grid);
+
+        if (!mData.showStartBanner) {
+          const restoreRow = el("div", "btn-row");
+          const restoreBtn = el("button", "btn small", "Mostrar tarjeta de reparto inicial");
+          restoreBtn.type = "button";
+          restoreBtn.addEventListener("click", () => {
+            mData.showStartBanner = true;
+            saveState();
+            renderAll();
+            showToast("Tarjeta de reparto inicial visible.");
+          });
+          restoreRow.appendChild(restoreBtn);
+          summaryCard.appendChild(restoreRow);
+        }
+
+        container.appendChild(summaryCard);
+
+        spendingPockets.forEach(pocket => {
+          const st = getPocketStats(mData, pocket);
+          const card = el("div", "card");
+
+          const hdr = el("div", "card-header");
+          const info = el("div");
+          info.appendChild(el("span", "badge " + (pocket.color || "custom"), pocket.bank || "Cuenta"));
+          info.appendChild(el("h3", "card-title", pocket.name));
+          info.appendChild(el("div", "card-sub", "Tope: " + fmtEur(st.budget) + " · Gastado: " + fmtEur(st.spent)));
+          hdr.appendChild(info);
+
+          const right = el("div");
+          right.style.textAlign = "right";
+          const remEl = el("div", "big-amount " + (st.remaining < 0 ? "over" : st.remaining < st.budget * 0.2 ? "warn" : "ok"), fmtEur(st.remaining));
+          right.appendChild(remEl);
+          right.appendChild(el("div", "card-sub", "libre"));
+          hdr.appendChild(right);
+          card.appendChild(hdr);
+
+          const paceRow = el("div", "metrics-row");
+          paceRow.appendChild(el("span", "pace-pill " + st.paceStatus, st.paceLabel));
+          paceRow.appendChild(el("span", null, Math.round(st.usedPct) + "% usado · " + st.count + " compras"));
+          card.appendChild(paceRow);
+
+          const track = el("div", "progress-track");
+          const fill = el("div", "progress-fill " + (st.remaining < 0 ? "over" : st.paceStatus === "warn" ? "warn" : ""));
+          fill.style.width = st.usedPct + "%";
+          track.appendChild(fill);
+          card.appendChild(track);
+
+          const dailyBox = el("div", "daily-box");
+          const dLeft = el("div");
+          dLeft.appendChild(el("div", "stat-label", "Presupuesto diario sugerido"));
+          dLeft.appendChild(el("div", "card-sub", "Quedan " + st.remDays + " días en el mes"));
+          const dRight = el("div", "daily-val", fmtEur(st.dailySuggested) + " / día");
+          dailyBox.appendChild(dLeft);
+          dailyBox.appendChild(dRight);
+          card.appendChild(dailyBox);
+
+          if (pocket.trackInterestGoal) {
+            const reqCount = Number(pocket.targetPurchases) || 8;
+            const reqAmt = Number(pocket.targetMinAmount) || 200;
+            const done = st.count >= reqCount && st.spent >= reqAmt;
+            const goalBox = el("div", "daily-box");
+            goalBox.style.borderColor = done ? "rgba(34,197,94,0.45)" : "rgba(79,124,255,0.35)";
+            const gLeft = el("div");
+            gLeft.appendChild(el("div", "stat-label", done ? "✓ Reto interés B100 cumplido" : "Reto interés B100"));
+            gLeft.appendChild(el("div", "card-sub", "Compras: " + st.count + "/" + reqCount + " · Importe: " + fmtEur(st.spent) + " / " + fmtEur(reqAmt)));
+            goalBox.appendChild(gLeft);
+            card.appendChild(goalBox);
+          }
+
+          const addBtn = el("button", "btn primary small", "+ Anotar gasto en " + pocket.name);
+          addBtn.type = "button";
+          addBtn.addEventListener("click", () => openTxModal("expense", pocket.id));
+          card.appendChild(addBtn);
+
+          container.appendChild(card);
+        });
+
+        if (savingPockets.length > 0) {
+          const savCard = el("div", "card");
+          savCard.appendChild(el("h3", "card-title", "Ahorro mensual planificado"));
+          savingPockets.forEach(sp => {
+            const row = el("div", "tx-item");
+            const left = el("div");
+            left.appendChild(el("div", "card-title", sp.name));
+            left.appendChild(el("div", "card-sub", sp.bank || "Ahorro"));
+            const right = el("div", "tx-amt transfer", fmtEur(sp.amount));
+            row.appendChild(left);
+            row.appendChild(right);
+            savCard.appendChild(row);
+          });
+          container.appendChild(savCard);
+        }
+      }
+
+      function renderMovements(mData) {
+        const container = document.getElementById("panel-movements");
+        container.innerHTML = "";
+
+        const card = el("div", "card");
+        const hdr = el("div", "card-header");
+        hdr.appendChild(el("h2", "card-title", "Historial · " + formatMonthLabel(state.currentMonth)));
+        const addBtn = el("button", "btn primary small", "+ Nuevo");
+        addBtn.type = "button";
+        addBtn.addEventListener("click", () => openTxModal("expense", null));
+        hdr.appendChild(addBtn);
+        card.appendChild(hdr);
+
+        const filterRow = el("div", "btn-row");
+        const filters = [
+          { id: "all", label: "Todos" },
+          { id: "expense", label: "Gastos" },
+          { id: "income", label: "Ingresos" },
+          { id: "transfer", label: "Traspasos" }
+        ];
+        filters.forEach(f => {
+          const b = el("button", "btn small" + (state.historyFilter === f.id ? " primary" : ""), f.label);
+          b.type = "button";
+          b.addEventListener("click", () => {
+            state.historyFilter = f.id;
+            saveState();
+            renderMovements(mData);
+          });
+          filterRow.appendChild(b);
+        });
+        card.appendChild(filterRow);
+
+        const list = mData.transactions.filter(t => state.historyFilter === "all" || t.kind === state.historyFilter);
+        if (list.length === 0) {
+          const empty = el("div", "card-sub", "No hay movimientos registrados en este filtro.");
+          empty.style.marginTop = "14px";
+          card.appendChild(empty);
+        } else {
+          list.forEach(tx => {
+            const item = el("div", "tx-item");
+            const left = el("div");
+            const pocketObj = mData.plan.pockets.find(p => p.id === tx.pocketId);
+            const titleText = tx.note || (pocketObj ? pocketObj.name : tx.kind === "income" ? "Ingreso extra" : "Traspaso");
+            left.appendChild(el("div", "card-title", titleText));
+            left.appendChild(el("div", "card-sub", (pocketObj ? pocketObj.name + " · " : "") + (tx.dateStr || "")));
+
+            const rightWrap = el("div");
+            rightWrap.style.display = "flex";
+            rightWrap.style.alignItems = "center";
+            rightWrap.style.gap = "8px";
+
+            const sign = tx.kind === "expense" ? "-" : "+";
+            const amtEl = el("span", "tx-amt " + tx.kind, sign + fmtEur(tx.amount));
+            const delBtn = el("button", "btn small danger", "✕");
+            delBtn.type = "button";
+            delBtn.addEventListener("click", () => {
+              openConfirm(
+                "Borrar movimiento",
+                `¿Seguro que quieres borrar este movimiento de ${fmtEur(tx.amount)}?`,
+                "Sí, borrar",
+                () => {
+                  mData.transactions = mData.transactions.filter(x => x.id !== tx.id);
+                  saveState();
+                  renderAll();
+                  showToast("Movimiento borrado.");
+                }
+              );
+            });
+
+            rightWrap.appendChild(amtEl);
+            rightWrap.appendChild(delBtn);
+            item.appendChild(left);
+            item.appendChild(rightWrap);
+            card.appendChild(item);
+          });
+        }
+
+        container.appendChild(card);
+      }
+
+      function makeStepNumberInput(labelText, value, step, minVal, onChange) {
+        const wrap = el("div", "field-group");
+        wrap.appendChild(el("label", "field-label", labelText));
+        const row = el("div", "step-row");
+
+        const minusBtn = el("button", "step-btn", "−");
+        minusBtn.type = "button";
+
+        const input = el("input", "input");
+        input.type = "number";
+        input.inputMode = "decimal";
+        input.step = String(step || 1);
+        input.value = String(Number(value) || 0);
+
+        const plusBtn = el("button", "step-btn", "+");
+        plusBtn.type = "button";
+
+        const applyVal = (v) => {
+          const rawStr = String(v).replace(",", ".");
+          const num = parseFloat(rawStr);
+          const clean = Number.isFinite(num) ? (minVal !== undefined ? Math.max(minVal, Number(num.toFixed(2))) : Number(num.toFixed(2))) : 0;
+          input.value = String(clean);
+          onChange(clean);
+        };
+
+        minusBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          applyVal((parseFloat(String(input.value).replace(",", ".")) || 0) - (step || 10));
+        });
+        plusBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          applyVal((parseFloat(String(input.value).replace(",", ".")) || 0) + (step || 10));
+        });
+        input.addEventListener("input", () => {
+          const rawStr = String(input.value).replace(",", ".");
+          if (rawStr === "" || rawStr === "-") {
+            onChange(0);
+            return;
+          }
+          const num = parseFloat(rawStr);
+          if (Number.isFinite(num)) {
+            const clean = minVal !== undefined ? Math.max(minVal, num) : num;
+            onChange(clean);
+          }
+        });
+        input.addEventListener("change", () => applyVal(input.value));
+
+        row.appendChild(minusBtn);
+        row.appendChild(input);
+        row.appendChild(plusBtn);
+        wrap.appendChild(row);
+        return wrap;
+      }
+
+      function renderSettings(mData) {
+        const container = document.getElementById("panel-settings");
+        container.innerHTML = "";
+
+        const draft = clone(mData.plan);
+
+        const balanceCard = el("div", "card");
+        balanceCard.appendChild(el("h2", "card-title", "Topes e Ingresos · " + formatMonthLabel(state.currentMonth)));
+        balanceCard.appendChild(el("div", "card-sub", "Edita nombres, bancos, cantidades o añade/quita topes e ingresos."));
+
+        const balanceSummary = el("div", "daily-box");
+        balanceSummary.style.marginTop = "10px";
+        const bText = el("div");
+        const bTitle = el("div", "stat-label", "Cuadre del plan");
+        const bDetail = el("div", "card-sub", "");
+        bText.appendChild(bTitle);
+        bText.appendChild(bDetail);
+        const bStatus = el("div", "daily-val", "");
+        balanceSummary.appendChild(bText);
+        balanceSummary.appendChild(bStatus);
+        balanceCard.appendChild(balanceSummary);
+
+        const adjustSavingBtn = el("button", "btn small success", "Cuadrar ahorro automáticamente");
+        adjustSavingBtn.type = "button";
+        adjustSavingBtn.style.display = "none";
+        balanceCard.appendChild(adjustSavingBtn);
+
+        const topActionRow = el("div", "btn-row");
+        const quickSaveBtn = el("button", "btn small primary", "Guardar cambios");
+        quickSaveBtn.type = "button";
+        quickSaveBtn.addEventListener("click", () => {
+          mData.plan = clone(draft);
+          state.defaultPlan = clone(draft);
+          saveState();
+          renderAll();
+          showToast("Cambios guardados y aplicados.");
+        });
+        const bannerToggleBtn = el("button", "btn small", mData.showStartBanner ? "Ocultar tarjeta de reparto inicial" : "Mostrar tarjeta de reparto inicial");
+        bannerToggleBtn.type = "button";
+        bannerToggleBtn.addEventListener("click", () => {
+          mData.showStartBanner = !mData.showStartBanner;
+          saveState();
+          renderAll();
+          showToast(mData.showStartBanner ? "Tarjeta de reparto inicial activada." : "Tarjeta de reparto inicial ocultada.");
+        });
+        topActionRow.appendChild(quickSaveBtn);
+        topActionRow.appendChild(bannerToggleBtn);
+        balanceCard.appendChild(topActionRow);
+
+        container.appendChild(balanceCard);
+
+        const incCard = el("div", "card");
+        const incHdr = el("div", "card-header");
+        incHdr.appendChild(el("h3", "card-title", "Fuentes de ingresos"));
+        const addIncBtn = el("button", "btn primary small", "+ Añadir ingreso");
+        addIncBtn.type = "button";
+        incHdr.appendChild(addIncBtn);
+        incCard.appendChild(incHdr);
+
+        const incListWrap = el("div");
+        incCard.appendChild(incListWrap);
+        container.appendChild(incCard);
+
+        const pockCard = el("div", "card");
+        const pockHdr = el("div", "card-header");
+        pockHdr.appendChild(el("h3", "card-title", "Topes, bolsillos y ahorro"));
+        const pockAddGroup = el("div");
+        pockAddGroup.style.display = "flex";
+        pockAddGroup.style.gap = "6px";
+        const addSpendBtn = el("button", "btn primary small", "+ Tope gasto");
+        addSpendBtn.type = "button";
+        const addSaveBtn = el("button", "btn small", "+ Ahorro");
+        addSaveBtn.type = "button";
+        pockAddGroup.appendChild(addSpendBtn);
+        pockAddGroup.appendChild(addSaveBtn);
+        pockHdr.appendChild(pockAddGroup);
+        pockCard.appendChild(pockHdr);
+
+        const pockListWrap = el("div");
+        pockCard.appendChild(pockListWrap);
+        container.appendChild(pockCard);
+
+        const saveCard = el("div", "card");
+        saveCard.appendChild(el("h3", "card-title", "Guardar configuración"));
+        const saveRow = el("div", "btn-row");
+        const saveMonthBtn = el("button", "btn primary", "Guardar solo este mes");
+        saveMonthBtn.type = "button";
+        const saveDefaultBtn = el("button", "btn success", "Guardar mes y por defecto");
+        saveDefaultBtn.type = "button";
+        saveRow.appendChild(saveMonthBtn);
+        saveRow.appendChild(saveDefaultBtn);
+        saveCard.appendChild(saveRow);
+        container.appendChild(saveCard);
+
+        function refreshBalance() {
+          const sumInc = draft.incomes.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+          const sumPock = draft.pockets.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+          const diff = sumInc - sumPock;
+          bDetail.textContent = "Ingresos: " + fmtEur(sumInc) + " · Asignado en topes/ahorro: " + fmtEur(sumPock);
+          if (Math.abs(diff) < 0.01) {
+            bStatus.textContent = "Cuadrado (0,00 €)";
+            bStatus.style.color = "#86efac";
+            adjustSavingBtn.style.display = "none";
+          } else if (diff > 0) {
+            bStatus.textContent = "+" + fmtEur(diff) + " sin asignar";
+            bStatus.style.color = "#fde68a";
+            adjustSavingBtn.style.display = "inline-block";
+            adjustSavingBtn.textContent = "Sumar +" + fmtEur(diff) + " al ahorro";
+          } else {
+            bStatus.textContent = fmtEur(diff) + " por encima";
+            bStatus.style.color = "#fca5a5";
+            adjustSavingBtn.style.display = "inline-block";
+            adjustSavingBtn.textContent = "Ajustar ahorro para cuadrar";
+          }
+        }
+
+        adjustSavingBtn.addEventListener("click", () => {
+          const sumInc = draft.incomes.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+          const otherSum = draft.pockets.slice(1).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+          if (draft.pockets.length > 0) {
+            draft.pockets[0].amount = Math.max(0, Number((sumInc - otherSum).toFixed(2)));
+            renderEditors();
+            showToast("Ahorro ajustado para cuadrar el plan.");
+          }
+        });
+
+        function renderEditors() {
+          incListWrap.innerHTML = "";
+          draft.incomes.forEach((inc, idx) => {
+            const box = el("div", "editor-item");
+            const top = el("div", "editor-top");
+            top.appendChild(el("strong", null, "Ingreso #" + (idx + 1)));
+
+            const delBtn = el("button", "btn small danger", "Borrar");
+            delBtn.type = "button";
+            delBtn.addEventListener("click", () => {
+              openConfirm(
+                "Borrar fuente de ingreso",
+                `¿Seguro que quieres borrar el ingreso "${inc.name || "Ingreso"}" (${fmtEur(inc.amount)})?`,
+                "Sí, borrar ingreso",
+                () => {
+                  draft.incomes.splice(idx, 1);
+                  renderEditors();
+                  showToast("Ingreso borrado del borrador. Pulsa Guardar para aplicar.");
+                }
+              );
+            });
+            top.appendChild(delBtn);
+            box.appendChild(top);
+
+            const nameGrp = el("div", "field-group");
+            nameGrp.appendChild(el("label", "field-label", "Nombre del ingreso"));
+            const nameInp = el("input", "input");
+            nameInp.type = "text";
+            nameInp.value = inc.name || "";
+            nameInp.addEventListener("input", () => { inc.name = nameInp.value; });
+            nameGrp.appendChild(nameInp);
+            box.appendChild(nameGrp);
+
+            const bankGrp = el("div", "field-group");
+            bankGrp.appendChild(el("label", "field-label", "Banco / Origen"));
+            const bankInp = el("input", "input");
+            bankInp.type = "text";
+            bankInp.value = inc.bank || "";
+            bankInp.addEventListener("input", () => { inc.bank = bankInp.value; });
+            bankGrp.appendChild(bankInp);
+            box.appendChild(bankGrp);
+
+            box.appendChild(makeStepNumberInput("Importe mensual (€)", inc.amount, 50, 0, (val) => {
+              inc.amount = val;
+              refreshBalance();
+            }));
+
+            incListWrap.appendChild(box);
+          });
+
+          pockListWrap.innerHTML = "";
+          draft.pockets.forEach((p, idx) => {
+            const box = el("div", "editor-item");
+            const top = el("div", "editor-top");
+            top.appendChild(el("strong", null, (p.role === "saving" ? "Ahorro: " : "Tope: ") + (p.name || "Sin nombre")));
+
+            const delBtn = el("button", "btn small danger", "Borrar");
+            delBtn.type = "button";
+            delBtn.addEventListener("click", () => {
+              openConfirm(
+                "Borrar tope o bolsillo",
+                `¿Seguro que quieres borrar "${p.name || "este tope"}" (${fmtEur(p.amount)})? Esta acción eliminará el tope al guardar.`,
+                "Sí, borrar tope",
+                () => {
+                  draft.pockets.splice(idx, 1);
+                  renderEditors();
+                  showToast("Tope eliminado del borrador. Pulsa Guardar para confirmar.");
+                }
+              );
+            });
+            top.appendChild(delBtn);
+            box.appendChild(top);
+
+            const nameGrp = el("div", "field-group");
+            nameGrp.appendChild(el("label", "field-label", "Nombre del tope o bolsillo"));
+            const nameInp = el("input", "input");
+            nameInp.type = "text";
+            nameInp.value = p.name || "";
+            nameInp.addEventListener("input", () => { p.name = nameInp.value; });
+            nameGrp.appendChild(nameInp);
+            box.appendChild(nameGrp);
+
+            const bankGrp = el("div", "field-group");
+            bankGrp.appendChild(el("label", "field-label", "Banco / Etiqueta"));
+            const bankInp = el("input", "input");
+            bankInp.type = "text";
+            bankInp.value = p.bank || "";
+            bankInp.addEventListener("input", () => { p.bank = bankInp.value; });
+            bankGrp.appendChild(bankInp);
+            box.appendChild(bankGrp);
+
+            const gridRow = el("div", "grid-2");
+
+            const roleGrp = el("div", "field-group");
+            roleGrp.appendChild(el("label", "field-label", "Tipo"));
+            const roleSel = el("select", "select");
+            const optSpend = el("option", null, "Bolsillo de gasto");
+            optSpend.value = "spending";
+            const optSave = el("option", null, "Ahorro blindado");
+            optSave.value = "saving";
+            roleSel.appendChild(optSpend);
+            roleSel.appendChild(optSave);
+            roleSel.value = p.role === "saving" ? "saving" : "spending";
+            roleSel.addEventListener("change", () => { p.role = roleSel.value; });
+            roleGrp.appendChild(roleSel);
+            gridRow.appendChild(roleGrp);
+
+            const colorGrp = el("div", "field-group");
+            colorGrp.appendChild(el("label", "field-label", "Color"));
+            const colorSel = el("select", "select");
+            [
+              { v: "b100", l: "Azul (B100)" },
+              { v: "ocio", l: "Violeta (Ocio)" },
+              { v: "super", l: "Verde agua (Súper)" },
+              { v: "openbank", l: "Ámbar (Openbank)" },
+              { v: "save", l: "Verde (Ahorro)" },
+              { v: "custom", l: "Neutro (Otro banco / Web)" }
+            ].forEach(c => {
+              const o = el("option", null, c.l);
+              o.value = c.v;
+              colorSel.appendChild(o);
+            });
+            colorSel.value = p.color || "custom";
+            colorSel.addEventListener("change", () => { p.color = colorSel.value; });
+            colorGrp.appendChild(colorSel);
+            gridRow.appendChild(colorGrp);
+
+            box.appendChild(gridRow);
+
+            box.appendChild(makeStepNumberInput("Importe asignado (€)", p.amount, 10, 0, (val) => {
+              p.amount = val;
+              refreshBalance();
+            }));
+
+            pockListWrap.appendChild(box);
+          });
+
+          refreshBalance();
+        }
+
+        addIncBtn.addEventListener("click", () => {
+          draft.incomes.push({
+            id: "inc_" + Date.now(),
+            name: "Ingreso adicional",
+            bank: "Otro banco",
+            amount: 0
+          });
+          renderEditors();
+        });
+
+        addSpendBtn.addEventListener("click", () => {
+          draft.pockets.push({
+            id: "pock_" + Date.now(),
+            name: "Compras en Internet",
+            bank: "Otro banco",
+            amount: 50,
+            role: "spending",
+            color: "custom",
+            trackInterestGoal: false,
+            targetPurchases: 0,
+            targetMinAmount: 0
+          });
+          renderEditors();
+        });
+
+        addSaveBtn.addEventListener("click", () => {
+          draft.pockets.push({
+            id: "save_" + Date.now(),
+            name: "Ahorro extra",
+            bank: "B100",
+            amount: 50,
+            role: "saving",
+            color: "save",
+            trackInterestGoal: false,
+            targetPurchases: 0,
+            targetMinAmount: 0
+          });
+          renderEditors();
+        });
+
+        saveMonthBtn.addEventListener("click", () => {
+          mData.plan = clone(draft);
+          saveState();
+          renderAll();
+          showToast("Cambios guardados para " + formatMonthLabel(state.currentMonth) + ".");
+        });
+
+        saveDefaultBtn.addEventListener("click", () => {
+          mData.plan = clone(draft);
+          state.defaultPlan = clone(draft);
+          saveState();
+          renderAll();
+          showToast("Guardado en este mes y como plantilla por defecto.");
+        });
+
+        renderEditors();
+      }
+
+      function renderWealth(mData) {
+        const container = document.getElementById("panel-wealth");
+        container.innerHTML = "";
+
+        const totalWealth = state.wealthAccounts.reduce((s, a) => s + (Number(a.balance) || 0), 0);
+        const monthlySaving = mData.plan.pockets.filter(p => p.role === "saving").reduce((s, p) => s + (Number(p.amount) || 0), 0);
+
+        const topCard = el("div", "card");
+        topCard.appendChild(el("span", "badge save", "PATRIMONIO Y AHORRO ACUMULADO"));
+        topCard.appendChild(el("h2", "card-title", "Total acumulado en tus cuentas"));
+        const bigTot = el("div", "big-amount ok", fmtEur(totalWealth));
+        bigTot.style.marginTop = "6px";
+        topCard.appendChild(bigTot);
+        topCard.appendChild(el("div", "card-sub", "Suma de saldos en otros bancos, huchas y cuentas de ahorro."));
+
+        const btnRow = el("div", "btn-row");
+        const addAccBtn = el("button", "btn primary small", "+ Añadir cuenta / hucha");
+        addAccBtn.type = "button";
+        addAccBtn.addEventListener("click", () => openWealthAccountModal(null));
+        btnRow.appendChild(addAccBtn);
+
+        if (monthlySaving > 0) {
+          const pushSaveBtn = el("button", "btn success small", "Sumar ahorro del mes (+" + fmtEur(monthlySaving) + ")");
+          pushSaveBtn.type = "button";
+          pushSaveBtn.addEventListener("click", () => {
+            const targetAcc = state.wealthAccounts[1] || state.wealthAccounts[0];
+            if (!targetAcc) {
+              openWealthAccountModal(null);
+              return;
+            }
+            targetAcc.balance = Number(((Number(targetAcc.balance) || 0) + monthlySaving).toFixed(2));
+            mData.transactions.unshift({
+              id: "tx_" + Date.now(),
+              kind: "transfer",
+              pocketId: null,
+              amount: monthlySaving,
+              note: "Ahorro del mes pasado a " + targetAcc.name,
+              dateStr: new Date().toLocaleDateString("es-ES")
+            });
+            saveState();
+            renderAll();
+            showToast("Sumados +" + fmtEur(monthlySaving) + " a " + targetAcc.name + ".");
+          });
+          btnRow.appendChild(pushSaveBtn);
+        }
+
+        topCard.appendChild(btnRow);
+        container.appendChild(topCard);
+
+        state.wealthAccounts.forEach((acc, idx) => {
+          const card = el("div", "card");
+          const hdr = el("div", "card-header");
+          const left = el("div");
+          left.appendChild(el("span", "badge custom", acc.bank || "Banco"));
+          left.appendChild(el("h3", "card-title", acc.name || "Cuenta de ahorro"));
+          const pct = totalWealth > 0 ? Math.round(((Number(acc.balance) || 0) / totalWealth) * 100) : 0;
+          left.appendChild(el("div", "card-sub", pct + "% del patrimonio total"));
+          hdr.appendChild(left);
+
+          const right = el("div", "big-amount ok", fmtEur(acc.balance));
+          hdr.appendChild(right);
+          card.appendChild(hdr);
+
+          const row = el("div", "btn-row");
+          const plusBtn = el("button", "btn small success", "+ Sumar");
+          plusBtn.type = "button";
+          plusBtn.addEventListener("click", () => openWealthAdjustModal(acc.id, "add"));
+
+          const minusBtn = el("button", "btn small", "− Retirar");
+          minusBtn.type = "button";
+          minusBtn.addEventListener("click", () => openWealthAdjustModal(acc.id, "sub"));
+
+          const editBtn = el("button", "btn small", "Editar");
+          editBtn.type = "button";
+          editBtn.addEventListener("click", () => openWealthAccountModal(acc.id));
+
+          const delBtn = el("button", "btn small danger", "Borrar");
+          delBtn.type = "button";
+          delBtn.addEventListener("click", () => {
+            openConfirm(
+              "Borrar cuenta de patrimonio",
+              `¿Seguro que quieres borrar "${acc.name || "esta cuenta"}" (${fmtEur(acc.balance)})?`,
+              "Sí, borrar cuenta",
+              () => {
+                state.wealthAccounts.splice(idx, 1);
+                saveState();
+                renderWealth(mData);
+                showToast("Cuenta borrada de Patrimonio.");
+              }
+            );
+          });
+
+          row.appendChild(plusBtn);
+          row.appendChild(minusBtn);
+          row.appendChild(editBtn);
+          row.appendChild(delBtn);
+          card.appendChild(row);
+
+          container.appendChild(card);
+        });
+      }
+
+      function openWealthAccountModal(accId) {
+        const modal = document.getElementById("wealthModal");
+        const body = document.getElementById("wealthModalBody");
+        body.innerHTML = "";
+
+        const existing = accId ? state.wealthAccounts.find(a => a.id === accId) : null;
+
+        const hdr = el("div", "card-header");
+        hdr.appendChild(el("h3", "card-title", existing ? "Editar cuenta / hucha" : "Nueva cuenta / hucha"));
+        const closeBtn = el("button", "btn small", "✕");
+        closeBtn.type = "button";
+        closeBtn.addEventListener("click", () => modal.classList.remove("open"));
+        hdr.appendChild(closeBtn);
+        body.appendChild(hdr);
+
+        const g1 = el("div", "field-group");
+        g1.appendChild(el("label", "field-label", "Nombre"));
+        const nameInp = el("input", "input");
+        nameInp.type = "text";
+        nameInp.value = existing ? existing.name : "";
+        nameInp.placeholder = "Ej.: Cuenta ahorro otro banco";
+        g1.appendChild(nameInp);
+        body.appendChild(g1);
+
+        const g2 = el("div", "field-group");
+        g2.appendChild(el("label", "field-label", "Banco / Entidad"));
+        const bankInp = el("input", "input");
+        bankInp.type = "text";
+        bankInp.value = existing ? existing.bank : "";
+        bankInp.placeholder = "Ej.: Otro banco, B100, Openbank...";
+        g2.appendChild(bankInp);
+        body.appendChild(g2);
+
+        const g3 = el("div", "field-group");
+        g3.appendChild(el("label", "field-label", "Saldo actual (€)"));
+        const balInp = el("input", "input");
+        balInp.type = "number";
+        balInp.inputMode = "decimal";
+        balInp.step = "0.01";
+        balInp.value = existing ? String(existing.balance || 0) : "0";
+        g3.appendChild(balInp);
+        body.appendChild(g3);
+
+        const saveBtn = el("button", "btn primary", "Guardar");
+        saveBtn.type = "button";
+        saveBtn.style.width = "100%";
+        saveBtn.addEventListener("click", () => {
+          const cleanName = (nameInp.value || "").trim() || "Cuenta de ahorro";
+          const cleanBank = (bankInp.value || "").trim() || "Banco";
+          const cleanBal = parseFloat(String(balInp.value).replace(",", ".")) || 0;
+          if (existing) {
+            existing.name = cleanName;
+            existing.bank = cleanBank;
+            existing.balance = cleanBal;
+          } else {
+            state.wealthAccounts.push({
+              id: "w_" + Date.now(),
+              name: cleanName,
+              bank: cleanBank,
+              balance: cleanBal
+            });
+          }
+          saveState();
+          modal.classList.remove("open");
+          renderWealth(getMonthData());
+          showToast("Patrimonio actualizado.");
+        });
+        body.appendChild(saveBtn);
+
+        modal.classList.add("open");
+      }
+
+      function openWealthAdjustModal(accId, mode) {
+        const acc = state.wealthAccounts.find(a => a.id === accId);
+        if (!acc) return;
+        const modal = document.getElementById("wealthModal");
+        const body = document.getElementById("wealthModalBody");
+        body.innerHTML = "";
+
+        const hdr = el("div", "card-header");
+        hdr.appendChild(el("h3", "card-title", (mode === "add" ? "Sumar a " : "Retirar de ") + acc.name));
+        const closeBtn = el("button", "btn small", "✕");
+        closeBtn.type = "button";
+        closeBtn.addEventListener("click", () => modal.classList.remove("open"));
+        hdr.appendChild(closeBtn);
+        body.appendChild(hdr);
+
+        const g = el("div", "field-group");
+        g.appendChild(el("label", "field-label", "Importe (€)"));
+        const amtInp = el("input", "input");
+        amtInp.type = "number";
+        amtInp.inputMode = "decimal";
+        amtInp.step = "0.01";
+        amtInp.min = "0.01";
+        amtInp.placeholder = "0.00";
+        g.appendChild(amtInp);
+        body.appendChild(g);
+
+        const saveBtn = el("button", "btn " + (mode === "add" ? "success" : "primary"), mode === "add" ? "Sumar saldo" : "Retirar saldo");
+        saveBtn.type = "button";
+        saveBtn.style.width = "100%";
+        saveBtn.addEventListener("click", () => {
+          const val = parseFloat(String(amtInp.value).replace(",", ".")) || 0;
+          if (val <= 0) return;
+          const cur = Number(acc.balance) || 0;
+          acc.balance = mode === "add" ? Number((cur + val).toFixed(2)) : Number((cur - val).toFixed(2));
+          saveState();
+          modal.classList.remove("open");
+          renderWealth(getMonthData());
+          showToast("Saldo actualizado en " + acc.name + ".");
+        });
+        body.appendChild(saveBtn);
+
+        modal.classList.add("open");
+      }
+
+      function openTxModal(defaultKind, defaultPocketId) {
+        const mData = getMonthData();
+        const kindSel = document.getElementById("txKind");
+        const pocketSel = document.getElementById("txPocketSelect");
+        const pocketGroup = document.getElementById("txPocketGroup");
+        const titleEl = document.getElementById("txModalTitle");
+
+        kindSel.value = defaultKind || "expense";
+        pocketSel.innerHTML = "";
+        mData.plan.pockets.filter(p => p.role !== "saving").forEach(p => {
+          const opt = el("option", null, p.name + " (" + (p.bank || "Cuenta") + ")");
+          opt.value = p.id;
+          pocketSel.appendChild(opt);
+        });
+
+        if (defaultPocketId && Array.from(pocketSel.options).some(o => o.value === defaultPocketId)) {
+          pocketSel.value = defaultPocketId;
+        }
+
+        const updateKindUI = () => {
+          const k = kindSel.value;
+          pocketGroup.style.display = k === "expense" ? "block" : "none";
+          titleEl.textContent = k === "expense" ? "Registrar gasto" : k === "income" ? "Registrar ingreso extra" : "Registrar traspaso";
+        };
+        kindSel.onchange = updateKindUI;
+        updateKindUI();
+
+        document.getElementById("txAmount").value = "";
+        document.getElementById("txNote").value = "";
+        document.getElementById("txModal").classList.add("open");
+      }
+
+      function showImpactModal(mData, pocket, amount) {
+        const st = getPocketStats(mData, pocket);
+        const daysEquiv = st.dailySuggested > 0 ? (amount / st.dailySuggested).toFixed(1) : "—";
+        const modal = document.getElementById("impactModal");
+        const body = document.getElementById("impactModalBody");
+        body.innerHTML = "";
+
+        if (navigator.vibrate) {
+          try { navigator.vibrate(45); } catch (e) {}
+        }
+
+        const hdr = el("div", "card-header");
+        hdr.appendChild(el("span", "badge " + (pocket.color || "custom"), "IMPACTO DEL PAGO"));
+        const closeBtn = el("button", "btn small", "✕");
+        closeBtn.type = "button";
+        closeBtn.addEventListener("click", () => modal.classList.remove("open"));
+        hdr.appendChild(closeBtn);
+        body.appendChild(hdr);
+
+        body.appendChild(el("h3", "card-title", "Has gastado " + fmtEur(amount) + " en " + pocket.name));
+        body.appendChild(el("div", "card-sub", "Te quedan libres " + fmtEur(st.remaining) + " de " + fmtEur(st.budget) + "."));
+
+        const box = el("div", "daily-box");
+        box.style.marginTop = "12px";
+        const left = el("div");
+        left.appendChild(el("div", "stat-label", "Equivalencia diaria"));
+        left.appendChild(el("div", "card-sub", "Nuevo diario sugerido: " + fmtEur(st.dailySuggested) + " / día"));
+        const right = el("div", "daily-val", daysEquiv + (daysEquiv === "—" ? "" : " días"));
+        box.appendChild(left);
+        box.appendChild(right);
+        body.appendChild(box);
+
+        const okBtn = el("button", "btn primary", "Entendido");
+        okBtn.type = "button";
+        okBtn.style.width = "100%";
+        okBtn.style.marginTop = "10px";
+        okBtn.addEventListener("click", () => modal.classList.remove("open"));
+        body.appendChild(okBtn);
+
+        modal.classList.add("open");
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        saveState();
+        renderAll();
+      }
+
+      function renderAll() {
+        const mData = getMonthData();
+        document.getElementById("monthLabel").textContent = formatMonthLabel(state.currentMonth);
+
+        document.querySelectorAll(".nav-btn[data-tab]").forEach(btn => {
+          btn.classList.toggle("active", btn.getAttribute("data-tab") === state.activeTab);
+        });
+
+        const panels = {
+          dashboard: document.getElementById("panel-dashboard"),
+          movements: document.getElementById("panel-movements"),
+          settings: document.getElementById("panel-settings"),
+          wealth: document.getElementById("panel-wealth")
+        };
+
+        Object.keys(panels).forEach(key => {
+          if (panels[key]) {
+            panels[key].classList.toggle("active", key === state.activeTab);
+          }
+        });
+
+        renderQuickBar(mData);
+
+        if (state.activeTab === "dashboard") {
+          renderDashboard(mData);
+        } else if (state.activeTab === "movements") {
+          renderMovements(mData);
+        } else if (state.activeTab === "settings") {
+          renderSettings(mData);
+        } else if (state.activeTab === "wealth") {
+          renderWealth(mData);
+        }
+      }
+
+      document.getElementById("prevMonthBtn").addEventListener("click", () => {
+        state.currentMonth = shiftMonth(state.currentMonth, -1);
+        ensureMonth(state, state.currentMonth);
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("nextMonthBtn").addEventListener("click", () => {
+        state.currentMonth = shiftMonth(state.currentMonth, 1);
+        ensureMonth(state, state.currentMonth);
+        saveState();
+        renderAll();
+      });
+
+      document.querySelectorAll(".nav-btn[data-tab]").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+      });
+
+      document.getElementById("openTxModalBtn").addEventListener("click", () => openTxModal("expense", null));
+      document.getElementById("closeTxModalBtn").addEventListener("click", () => {
+        document.getElementById("txModal").classList.remove("open");
+      });
+
+      document.querySelectorAll(".preset-amt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const addVal = Number(btn.getAttribute("data-amt")) || 0;
+          const inp = document.getElementById("txAmount");
+          const cur = parseFloat(String(inp.value).replace(",", ".")) || 0;
+          inp.value = String((cur + addVal).toFixed(2)).replace(/\.00$/, "");
+        });
+      });
+
+      document.getElementById("clearAmtBtn").addEventListener("click", () => {
+        document.getElementById("txAmount").value = "";
+      });
+
+      document.querySelectorAll(".preset-note").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("txNote").value = btn.getAttribute("data-note") || "";
+        });
+      });
+
+      document.getElementById("txForm").addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        const mData = getMonthData();
+        const kind = document.getElementById("txKind").value;
+        const pocketId = document.getElementById("txPocketSelect").value;
+        const amount = parseFloat(String(document.getElementById("txAmount").value).replace(",", ".")) || 0;
+        const note = (document.getElementById("txNote").value || "").trim();
+        if (amount <= 0) return;
+
+        mData.transactions.unshift({
+          id: "tx_" + Date.now(),
+          kind,
+          pocketId: kind === "expense" ? pocketId : null,
+          amount: Number(amount.toFixed(2)),
+          note,
+          dateStr: new Date().toLocaleDateString("es-ES")
+        });
+
+        saveState();
+        document.getElementById("txModal").classList.remove("open");
+        renderAll();
+
+        if (kind === "expense") {
+          const pocket = mData.plan.pockets.find(p => p.id === pocketId);
+          if (pocket) {
+            showImpactModal(mData, pocket, amount);
+            return;
+          }
+        }
+        showToast("Movimiento guardado.");
+      });
+
+      document.getElementById("confirmCancelBtn").addEventListener("click", closeConfirm);
+      document.getElementById("confirmOkBtn").addEventListener("click", () => {
+        const fn = pendingConfirmCallback;
+        closeConfirm();
+        if (typeof fn === "function") fn();
+      });
+
+      renderAll();
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      }
+    })();
+  </script>
+</body>
+</html>
