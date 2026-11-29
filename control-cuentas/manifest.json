@@ -1,0 +1,17 @@
+{
+  "name": "Control de Cuentas",
+  "short_name": "Mis Cuentas",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "description": "Control de gastos, bolsillos y patrimonio por cuentas.",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
