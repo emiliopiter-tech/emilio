@@ -481,12 +481,12 @@
             <span class="badge badge-correos" id="dateCycleBadge">Semana 3</span>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;">
-            <button class="btn" onclick="setQuickDate(0)">Hoy (23 nov)</button>
+            <button class="btn" id="btnQuickToday" onclick="setQuickDate(0)">Hoy</button>
             <button class="btn" onclick="setQuickDate(7)">Lunes que viene</button>
             <button class="btn" onclick="setQuickDate(14)">+2 semanas</button>
           </div>
           <div style="display:flex;gap:8px;margin-bottom:10px;">
-            <input type="date" id="datePicker" value="2026-11-23" onchange="renderDateResult()" />
+            <input type="date" id="datePicker" onchange="renderDateResult()" />
           </div>
           <div id="dateResult" style="padding:12px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);"></div>
         </div>
@@ -742,9 +742,42 @@
       { label: "SEMANA 4", dates: "30 nov - 6 dic" },
       { label: "SEMANA 5", dates: "7 dic - 13 dic" }
     ];
-    const ANCHOR_MONDAY = new Date(2026, 10, 23);
-    const ANCHOR_WEEK_INDEX = 2;
+    const ANCHOR_MONDAY = new Date(2026, 10, 23, 0, 0, 0, 0);
+    const ANCHOR_WEEK_INDEX = 2; // Semana 3 empezó el lunes 23 nov 2026
+    const MONTHS_SHORT = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
     let selectedEmpId = localStorage.getItem("carretilleros_selected_emp") || "emilio";
+
+    function getMondayOfDate(dateObj) {
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate(), 0, 0, 0, 0);
+      const day = d.getDay(); // 0=Dom, 1=Lun ... 6=Sáb
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function formatDateInput(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function formatShortRange(mondayDate) {
+      const sundayDate = new Date(mondayDate);
+      sundayDate.setDate(sundayDate.getDate() + 6);
+      return `${mondayDate.getDate()} ${MONTHS_SHORT[mondayDate.getMonth()]} - ${sundayDate.getDate()} ${MONTHS_SHORT[sundayDate.getMonth()]}`;
+    }
+
+    function getDynamicWeeksForCurrentCycle() {
+      const todayMonday = getMondayOfDate(new Date());
+      const currentWeekIdx = getWeekIndexFromDateObj(todayMonday);
+      // Lunes en que empezó la Semana 1 de este ciclo de 5 semanas
+      const cycleWeek1Monday = new Date(todayMonday);
+      cycleWeek1Monday.setDate(cycleWeek1Monday.getDate() - currentWeekIdx * 7);
+
+      return WEEKS.map((w, idx) => {
+        const wMon = new Date(cycleWeek1Monday);
+        wMon.setDate(wMon.getDate() + idx * 7);
+        return { label: w.label, dates: formatShortRange(wMon) };
+      });
+    }
 
     function getShiftDetails(code) {
       if (code === "15H**") return { start: "15:00", end: "22:00", isStar: true };
@@ -755,11 +788,14 @@
       const emp = EMPLOYEES.find(e => e.shifts[weekIdx] === "15H**");
       return emp ? emp.name : "Nadie";
     }
+    function getWeekIndexFromDateObj(dateObj) {
+      const targetMonday = getMondayOfDate(dateObj);
+      const diffWeeks = Math.round((targetMonday - ANCHOR_MONDAY) / (1000 * 60 * 60 * 24 * 7));
+      return (((ANCHOR_WEEK_INDEX + diffWeeks) % 5) + 5) % 5;
+    }
     function getWeekIndexFromDate(dateStr) {
       const [y, m, d] = dateStr.split("-").map(Number);
-      const target = new Date(y, m - 1, d);
-      const diffWeeks = Math.floor((target - ANCHOR_MONDAY) / (1000 * 60 * 60 * 24 * 7));
-      return (((ANCHOR_WEEK_INDEX + diffWeeks) % 5) + 5) % 5;
+      return getWeekIndexFromDateObj(new Date(y, m - 1, d));
     }
     function selectEmployee(id) {
       selectedEmpId = id;
@@ -767,35 +803,50 @@
       renderTurnosAll();
     }
     function setQuickDate(daysOffset) {
-      const d = new Date(ANCHOR_MONDAY);
-      d.setDate(d.getDate() + daysOffset);
-      document.getElementById("datePicker").value = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+      const now = new Date();
+      const d = daysOffset === 0 ? new Date(now.getFullYear(), now.getMonth(), now.getDate()) : getMondayOfDate(now);
+      if (daysOffset > 0) d.setDate(d.getDate() + daysOffset);
+      document.getElementById("datePicker").value = formatDateInput(d);
       renderDateResult();
     }
     function renderTurnosAll() {
+      const now = new Date();
+      const curWeekIdx = getWeekIndexFromDateObj(now);
+      const nextWeekIdx = (curWeekIdx + 1) % 5;
+      const dynamicWeeks = getDynamicWeeksForCurrentCycle();
+
+      const btnToday = document.getElementById("btnQuickToday");
+      if (btnToday) {
+        btnToday.textContent = `Hoy (${now.getDate()} ${MONTHS_SHORT[now.getMonth()]})`;
+      }
+      const picker = document.getElementById("datePicker");
+      if (picker && !picker.value) {
+        picker.value = formatDateInput(now);
+      }
+
       document.getElementById("empPills").innerHTML = EMPLOYEES.map(emp => `
         <button class="emp-pill ${emp.id === selectedEmpId ? "active" : ""}" onclick="selectEmployee('${emp.id}')">${emp.name}${emp.fixed ? " (Fijo)" : ""}</button>
       `).join("");
 
       const emp = EMPLOYEES.find(e => e.id === selectedEmpId) || EMPLOYEES[2];
-      const curShift = emp.shifts[2];
-      const nextShift = emp.shifts[3];
+      const curShift = emp.shifts[curWeekIdx];
+      const nextShift = emp.shifts[nextWeekIdx];
       const curInfo = getShiftDetails(curShift);
       const nextInfo = getShiftDetails(nextShift);
-      const encS3 = getEncargadoForWeek(2);
-      const encS4 = getEncargadoForWeek(3);
+      const encCur = getEncargadoForWeek(curWeekIdx);
+      const encNext = getEncargadoForWeek(nextWeekIdx);
 
       document.getElementById("heroPanel").innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <span class="badge badge-correos">👤 ${emp.name} · SEMANA 3 ACTUAL</span>
+          <span class="badge badge-correos">👤 ${emp.name} · SEMANA ${curWeekIdx + 1} ACTUAL</span>
           <span class="badge ${emp.fixed ? "badge-purple" : "badge-op"}">${emp.fixed ? "Turno Fijo" : "Rotativo 5 Semanas"}</span>
         </div>
         <div class="big-time">${curInfo.start} <span>(Salida ${curInfo.end})</span></div>
         <div class="alert-box ${curInfo.isStar ? "is-encargado" : ""}">
-          ${curInfo.isStar ? "★ ESTA SEMANA ERES EL ENCARGADO DE ORDENAR ZONA ESCÁNER" : `📋 Encargado zona escáner esta semana: <strong>${encS3}</strong> (15H**)`}
+          ${curInfo.isStar ? "★ ESTA SEMANA ERES EL ENCARGADO DE ORDENAR ZONA ESCÁNER" : `📋 Encargado zona escáner esta semana: <strong>${encCur}</strong> (15H**)`}
         </div>
         <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
-          <div style="font-size:0.75rem;font-weight:700;color:var(--text-muted);">PRÓXIMA SEMANA (SEMANA 4): <strong>Entrada ${nextInfo.start} (${nextShift})</strong> · Zona escáner: <strong>${encS4}</strong></div>
+          <div style="font-size:0.75rem;font-weight:700;color:var(--text-muted);">PRÓXIMA SEMANA (SEMANA ${nextWeekIdx + 1}): <strong>Entrada ${nextInfo.start} (${nextShift})</strong> · Zona escáner: <strong>${encNext}</strong></div>
         </div>
       `;
 
@@ -805,7 +856,7 @@
         <thead>
           <tr>
             <th>CARRETILLERO</th>
-            ${WEEKS.map((w, idx) => `<th class="${idx === 2 ? "current-col" : ""}">${w.label}<br/><span style="font-weight:500;font-size:0.7rem;">${w.dates}</span></th>`).join("")}
+            ${dynamicWeeks.map((w, idx) => `<th class="${idx === curWeekIdx ? "current-col" : ""}">${w.label}<br/><span style="font-weight:500;font-size:0.7rem;">${w.dates}</span></th>`).join("")}
           </tr>
         </thead>
         <tbody>
@@ -814,7 +865,7 @@
               <td>${e.name}</td>
               ${e.shifts.map((sh, wIdx) => {
                 const chipClass = sh === "15H**" ? "chip-15-star" : (sh.startsWith("15H") ? "chip-15" : "chip-16");
-                return `<td class="${wIdx === 2 ? "current-col" : ""}"><div class="shift-chip ${chipClass}"><span>${sh}</span>${sh === "15H**" ? '<span class="chip-sub">★ Escáner</span>' : ""}</div></td>`;
+                return `<td class="${wIdx === curWeekIdx ? "current-col" : ""}"><div class="shift-chip ${chipClass}"><span>${sh}</span>${sh === "15H**" ? '<span class="chip-sub">★ Escáner</span>' : ""}</div></td>`;
               }).join("")}
             </tr>
           `).join("")}
