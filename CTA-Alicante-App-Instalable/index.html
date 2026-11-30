@@ -555,6 +555,8 @@
           <span>✏️ Modo edición activo: toca <strong>Editar</strong> en cualquier bloque o en la cabecera para cambiar destinos, muelles, horas o notas.</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="mini-btn" style="background:var(--correos-blue);color:#fed231;border-color:var(--correos-blue);" onclick="openAddBlockModal()">➕ Nuevo bloque</button>
+            <button class="mini-btn" onclick="exportRoutesTxt()">📄 Exportar .TXT</button>
+            <button class="mini-btn" onclick="openExportHtmlModal()">🌐 Exportar index.html</button>
             <button class="mini-btn btn-danger" onclick="resetRoutesToDefault()">↩️ Restaurar fábrica</button>
           </div>
         </div>
@@ -624,6 +626,27 @@
         <li>Toca en <strong>Instalar aplicación</strong> (o <em>Añadir a pantalla de inicio</em>) y confirma.</li>
       </ol>
       <button class="btn btn-primary" style="width:100%;" onclick="closeInstallModal()">Entendido</button>
+    </div>
+  </div>
+
+  <!-- Modal Exportar index.html con rutas actualizadas -->
+  <div class="modal-backdrop" id="exportHtmlModal" onclick="if(event.target===this) closeExportHtmlModal()">
+    <div class="modal-card wide">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:1.05rem;">🌐 Exportar index.html listo para GitHub</strong>
+        <button class="btn" onclick="closeExportHtmlModal()">✕</button>
+      </div>
+      <p style="font-size:0.83rem;color:var(--text-muted);margin-bottom:10px;">
+        Descarga el archivo <code>index.html</code> ya con tus rutas modificadas guardadas dentro del código para subirlo a GitHub y que lo vean todos.
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <button class="btn btn-primary" onclick="downloadUpdatedIndexHtml()">⬇️ Descargar index.html</button>
+        <button class="btn" onclick="copyUpdatedIndexHtml()">📋 Copiar código</button>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Vista previa del código HTML</label>
+        <textarea id="exportHtmlTextarea" readonly style="min-height:140px;font-size:0.75rem;"></textarea>
+      </div>
     </div>
   </div>
 
@@ -794,6 +817,100 @@
     let completedBlocks = JSON.parse(localStorage.getItem("correos_rutas_done_2026") || "{}");
     let isEditMode = false;
     let editingBlockRef = null; // { routeId, blockIdx } o null si es nuevo bloque
+
+    function buildRoutesTxtContent() {
+      const lines = [];
+      lines.push("CTA ALICANTE · RUTAS DE CARGA ACTUALIZADAS");
+      lines.push("==========================================");
+      lines.push("");
+
+      const targetRoutes = selectedRouteId === "ALL_ROUTES"
+        ? routesData
+        : [routesData.find(r => r.id === selectedRouteId) || routesData[0]];
+
+      targetRoutes.forEach(r => {
+        lines.push(`${r.name} (Merienda: ${r.merienda || "-"})`);
+        if (r.summary) lines.push(`Resumen: ${r.summary}`);
+        if (Array.isArray(r.notes) && r.notes.length) {
+          r.notes.forEach(n => lines.push(`Nota: ${n}`));
+        }
+        lines.push("------------------------------------------");
+        (r.blocks || []).forEach(b => {
+          lines.push(`[${b.time}] ${b.title} (${b.company})`);
+          lines.push(`Muelle: ${b.dock} | Días: ${b.days}`);
+          if (b.priority) lines.push(`Prioridad: ${b.priority}`);
+          if (Array.isArray(b.items) && b.items.length) {
+            lines.push("Destinos:");
+            b.items.forEach(it => lines.push(`  - ${it}`));
+          }
+          lines.push("");
+        });
+        lines.push("==========================================");
+        lines.push("");
+      });
+
+      return lines.join("\n");
+    }
+
+    function exportRoutesTxt() {
+      const txtContent = buildRoutesTxtContent();
+      const blob = new Blob([txtContent], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const suffix = selectedRouteId === "ALL_ROUTES" ? "todas-las-rutas" : selectedRouteId;
+      a.href = url;
+      a.download = `cta-alicante-${suffix}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function buildUpdatedIndexHtmlString() {
+      const serializedRoutes = JSON.stringify(routesData);
+      const markerStart = "const ROUTES = ";
+      const idx = document.documentElement.outerHTML.indexOf(markerStart);
+      if (idx === -1) return "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const startPos = fullHtml.indexOf(markerStart);
+      const afterStart = startPos + markerStart.length;
+      const endPos = fullHtml.indexOf("];", afterStart);
+      if (endPos === -1) return fullHtml;
+      return fullHtml.slice(0, afterStart) + serializedRoutes + fullHtml.slice(endPos + 1);
+    }
+
+    function openExportHtmlModal() {
+      document.getElementById("exportHtmlTextarea").value = buildUpdatedIndexHtmlString();
+      document.getElementById("exportHtmlModal").classList.add("open");
+    }
+
+    function closeExportHtmlModal() {
+      document.getElementById("exportHtmlModal").classList.remove("open");
+    }
+
+    function downloadUpdatedIndexHtml() {
+      const content = buildUpdatedIndexHtmlString();
+      const blob = new Blob([content], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function copyUpdatedIndexHtml() {
+      const ta = document.getElementById("exportHtmlTextarea");
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ta.value).catch(() => document.execCommand("copy"));
+      } else {
+        document.execCommand("copy");
+      }
+    }
 
     function toggleEditMode() {
       isEditMode = !isEditMode;
