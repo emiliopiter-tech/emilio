@@ -911,6 +911,198 @@
         return { spent, count, budget, remaining, usedPct, dailySuggested, remDays, paceStatus, paceLabel };
       }
 
+
+      function downloadBlobFile(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 200);
+      }
+
+      function buildTxtReport(mData) {
+        const label = formatMonthLabel(state.currentMonth);
+        const lines = [];
+        lines.push("==========================================");
+        lines.push("CONTROL DE CUENTAS · INFORME DE " + label.toUpperCase());
+        lines.push("Generado: " + new Date().toLocaleString("es-ES"));
+        lines.push("==========================================");
+        lines.push("");
+
+        const totalIncome = mData.plan.incomes.reduce((s, i) => s + (Number(i.amount) || 0), 0) +
+          mData.transactions.filter(t => t.kind === "income").reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const savingPockets = mData.plan.pockets.filter(p => p.role === "saving");
+        const spendingPockets = mData.plan.pockets.filter(p => p.role !== "saving");
+        const totalSaving = savingPockets.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+        const totalBudget = spendingPockets.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+        const totalSpent = mData.transactions.filter(t => t.kind === "expense").reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const totalFree = spendingPockets.reduce((s, p) => s + getPocketStats(mData, p).remaining, 0);
+
+        lines.push("RESUMEN DEL MES:");
+        lines.push("- Ingresos del mes: " + fmtEur(totalIncome));
+        lines.push("- Ahorro asignado: " + fmtEur(totalSaving));
+        lines.push("- Presupuesto de gasto: " + fmtEur(totalBudget));
+        lines.push("- Gastado hasta ahora: " + fmtEur(totalSpent));
+        lines.push("- Total restante disponible para gastar: " + fmtEur(totalFree));
+        lines.push("");
+
+        lines.push("ESTADO POR BOLSILLO / TOPE:");
+        spendingPockets.forEach(p => {
+          const st = getPocketStats(mData, p);
+          lines.push(`* ${p.name} (${p.bank || "Cuenta"}): Tope ${fmtEur(st.budget)} | Gastado ${fmtEur(st.spent)} | Libre ${fmtEur(st.remaining)} (${st.count} compras)`);
+        });
+        savingPockets.forEach(sp => {
+          lines.push(`* [AHORRO] ${sp.name} (${sp.bank || "Cuenta"}): ${fmtEur(sp.amount)}`);
+        });
+        lines.push("");
+
+        const totalWealth = state.wealthAccounts.reduce((s, a) => s + (Number(a.balance) || 0), 0);
+        lines.push("PATRIMONIO ACUMULADO: " + fmtEur(totalWealth));
+        state.wealthAccounts.forEach(acc => {
+          lines.push(`- ${acc.name} (${acc.bank || "Banco"}): ${fmtEur(acc.balance)}`);
+        });
+        lines.push("");
+
+        lines.push("HISTORIAL DE MOVIMIENTOS (" + mData.transactions.length + "):");
+        if (mData.transactions.length === 0) {
+          lines.push("- Sin movimientos registrados en este mes.");
+        } else {
+          mData.transactions.forEach(tx => {
+            const pObj = mData.plan.pockets.find(p => p.id === tx.pocketId);
+            const tipo = tx.kind === "expense" ? "GASTO" : tx.kind === "income" ? "INGRESO" : "TRASPASO";
+            const sign = tx.kind === "expense" ? "-" : "+";
+            const where = pObj ? " [" + pObj.name + "]" : "";
+            const note = tx.note ? " · " + tx.note : "";
+            lines.push(`- ${tx.dateStr || ""} | ${tipo}${where}: ${sign}${fmtEur(tx.amount)}${note}`);
+          });
+        }
+        return lines.join("\n");
+      }
+
+      function escapeHtmlStr(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function buildHtmlReport(mData) {
+        const label = formatMonthLabel(state.currentMonth);
+        const totalIncome = mData.plan.incomes.reduce((s, i) => s + (Number(i.amount) || 0), 0) +
+          mData.transactions.filter(t => t.kind === "income").reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const savingPockets = mData.plan.pockets.filter(p => p.role === "saving");
+        const spendingPockets = mData.plan.pockets.filter(p => p.role !== "saving");
+        const totalSaving = savingPockets.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+        const totalBudget = spendingPockets.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+        const totalSpent = mData.transactions.filter(t => t.kind === "expense").reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const totalFree = spendingPockets.reduce((s, p) => s + getPocketStats(mData, p).remaining, 0);
+        const totalWealth = state.wealthAccounts.reduce((s, a) => s + (Number(a.balance) || 0), 0);
+
+        const pocketRows = spendingPockets.map(p => {
+          const st = getPocketStats(mData, p);
+          return `<tr>
+            <td><strong>${escapeHtmlStr(p.name)}</strong><br><small>${escapeHtmlStr(p.bank || "")}</small></td>
+            <td>${fmtEur(st.budget)}</td>
+            <td>${fmtEur(st.spent)}</td>
+            <td style="color:${st.remaining < 0 ? "#dc2626" : "#16a34a"};font-weight:700">${fmtEur(st.remaining)}</td>
+            <td>${st.count}</td>
+          </tr>`;
+        }).join("");
+
+        const wealthRows = state.wealthAccounts.map(acc => `<tr>
+          <td>${escapeHtmlStr(acc.name)}</td>
+          <td>${escapeHtmlStr(acc.bank || "")}</td>
+          <td style="font-weight:700">${fmtEur(acc.balance)}</td>
+        </tr>`).join("");
+
+        const txRows = mData.transactions.length === 0
+          ? `<tr><td colspan="4">Sin movimientos registrados en este mes.</td></tr>`
+          : mData.transactions.map(tx => {
+              const pObj = mData.plan.pockets.find(p => p.id === tx.pocketId);
+              const tipo = tx.kind === "expense" ? "Gasto" : tx.kind === "income" ? "Ingreso" : "Traspaso";
+              const sign = tx.kind === "expense" ? "-" : "+";
+              return `<tr>
+                <td>${escapeHtmlStr(tx.dateStr || "")}</td>
+                <td>${tipo}</td>
+                <td>${escapeHtmlStr(tx.note || (pObj ? pObj.name : "—"))}${pObj && tx.note ? " (" + escapeHtmlStr(pObj.name) + ")" : ""}</td>
+                <td style="color:${tx.kind === "expense" ? "#dc2626" : "#16a34a"};font-weight:700">${sign}${fmtEur(tx.amount)}</td>
+              </tr>`;
+            }).join("");
+
+        return `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Informe Control de Cuentas · ${escapeHtmlStr(label)}</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 20px; }
+  .wrap { max-width: 820px; margin: 0 auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 22px; }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  .sub { color: #64748b; font-size: 13px; margin-bottom: 18px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 20px; }
+  .kpi { background: #f1f5f9; border-radius: 10px; padding: 12px; }
+  .kpi-lbl { font-size: 11px; color: #475569; text-transform: uppercase; font-weight: 700; }
+  .kpi-val { font-size: 18px; font-weight: 800; margin-top: 4px; }
+  h2 { font-size: 16px; margin: 22px 0 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #e2e8f0; }
+  th { background: #f8fafc; color: #475569; font-weight: 700; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Control de Cuentas · ${escapeHtmlStr(label)}</h1>
+    <div class="sub">Exportado el ${new Date().toLocaleString("es-ES")}</div>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-lbl">Ingresos mes</div><div class="kpi-val">${fmtEur(totalIncome)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Ahorro asignado</div><div class="kpi-val" style="color:#16a34a">${fmtEur(totalSaving)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Gastado</div><div class="kpi-val">${fmtEur(totalSpent)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Libre para gastar</div><div class="kpi-val" style="color:${totalFree < 0 ? "#dc2626" : "#16a34a"}">${fmtEur(totalFree)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Patrimonio total</div><div class="kpi-val" style="color:#2563eb">${fmtEur(totalWealth)}</div></div>
+    </div>
+
+    <h2>Topes y Bolsillos de Gasto</h2>
+    <table>
+      <thead><tr><th>Bolsillo</th><th>Tope</th><th>Gastado</th><th>Libre</th><th>Compras</th></tr></thead>
+      <tbody>${pocketRows}</tbody>
+    </table>
+
+    <h2>Patrimonio Acumulado</h2>
+    <table>
+      <thead><tr><th>Cuenta / Hucha</th><th>Entidad</th><th>Saldo</th></tr></thead>
+      <tbody>${wealthRows}</tbody>
+    </table>
+
+    <h2>Movimientos de ${escapeHtmlStr(label)}</h2>
+    <table>
+      <thead><tr><th>Fecha</th><th>Tipo</th><th>Concepto / Cuenta</th><th>Importe</th></tr></thead>
+      <tbody>${txRows}</tbody>
+    </table>
+  </div>
+</body>
+</html>`;
+      }
+
+      function exportMonthTxt(mData) {
+        const txt = buildTxtReport(mData);
+        downloadBlobFile(txt, `control-cuentas-${state.currentMonth}.txt`, "text/plain;charset=utf-8");
+        showToast("Archivo .TXT exportado.");
+      }
+
+      function exportMonthHtml(mData) {
+        const doc = buildHtmlReport(mData);
+        downloadBlobFile(doc, `control-cuentas-${state.currentMonth}.html`, "text/html;charset=utf-8");
+        showToast("Archivo .HTML exportado.");
+      }
+
       function renderQuickBar(mData) {
         const bar = document.getElementById("quickBar");
         bar.innerHTML = "";
@@ -1031,6 +1223,17 @@
 
         summaryCard.appendChild(grid);
 
+        const dashExportRow = el("div", "btn-row");
+        const dashTxtBtn = el("button", "btn small", "📄 Exportar TXT");
+        dashTxtBtn.type = "button";
+        dashTxtBtn.addEventListener("click", () => exportMonthTxt(mData));
+        const dashHtmlBtn = el("button", "btn small", "🌐 Exportar HTML");
+        dashHtmlBtn.type = "button";
+        dashHtmlBtn.addEventListener("click", () => exportMonthHtml(mData));
+        dashExportRow.appendChild(dashTxtBtn);
+        dashExportRow.appendChild(dashHtmlBtn);
+        summaryCard.appendChild(dashExportRow);
+
         if (!mData.showStartBanner) {
           const restoreRow = el("div", "btn-row");
           const restoreBtn = el("button", "btn small", "Mostrar tarjeta de reparto inicial");
@@ -1136,6 +1339,17 @@
         addBtn.addEventListener("click", () => openTxModal("expense", null));
         hdr.appendChild(addBtn);
         card.appendChild(hdr);
+
+        const exportRow = el("div", "btn-row");
+        const expTxtBtn = el("button", "btn small", "📄 Exportar TXT");
+        expTxtBtn.type = "button";
+        expTxtBtn.addEventListener("click", () => exportMonthTxt(mData));
+        const expHtmlBtn = el("button", "btn small", "🌐 Exportar HTML");
+        expHtmlBtn.type = "button";
+        expHtmlBtn.addEventListener("click", () => exportMonthHtml(mData));
+        exportRow.appendChild(expTxtBtn);
+        exportRow.appendChild(expHtmlBtn);
+        card.appendChild(exportRow);
 
         const filterRow = el("div", "btn-row");
         const filters = [
