@@ -1,24 +1,16 @@
 {
-  "name": "CTA Alicante · Rutas & Turnos",
-  "short_name": "CTA Alicante",
-  "description": "Rutas de Carga Turno Tarde Junio 2026 y Cuadrante Rotativo de Carretilleros · Correos España & CEX",
+  "name": "Control de Cuentas",
+  "short_name": "Mis Cuentas",
   "start_url": "./index.html",
-  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#fed231",
-  "theme_color": "#fed231",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "description": "Control de gastos, bolsillos y patrimonio por cuentas.",
   "icons": [
     {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any maskable"
     }
   ]
