@@ -1087,6 +1087,7 @@
       <tbody>${txRows}</tbody>
     </table>
   </div>
+  <script type="application/json" id="control-cuentas-backup-data">${JSON.stringify(state).replace(/</g, "\u003c")}<\/script>
 </body>
 </html>`;
       }
@@ -1100,8 +1101,74 @@
       function exportMonthHtml(mData) {
         const doc = buildHtmlReport(mData);
         downloadBlobFile(doc, `control-cuentas-${state.currentMonth}.html`, "text/html;charset=utf-8");
-        showToast("Archivo .HTML exportado.");
+        showToast("Archivo .HTML exportado (incluye copia restaurable).");
       }
+      function exportFullBackupJson() {
+        const today = new Date().toISOString().slice(0, 10);
+        const payload = JSON.stringify(state, null, 2);
+        downloadBlobFile(payload, `copia-control-cuentas-${today}.json`, "application/json;charset=utf-8");
+        showToast("Copia completa .JSON guardada.");
+      }
+
+      function triggerImportPicker() {
+        let inp = document.getElementById("backupFileInput");
+        if (!inp) {
+          inp = document.createElement("input");
+          inp.type = "file";
+          inp.id = "backupFileInput";
+          inp.accept = ".json,.html,application/json,text/html";
+          inp.style.display = "none";
+          document.body.appendChild(inp);
+          inp.addEventListener("change", () => {
+            const file = inp.files && inp.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              try {
+                const rawText = String(reader.result || "").trim();
+                let parsed = null;
+                if (rawText.charCodeAt(0) === 123) {
+                  parsed = JSON.parse(rawText);
+                } else {
+                  const match = rawText.match(/<script[^>]*id=["']control-cuentas-backup-data["'][^>]*>([\s\S]*?)<\/script>/i);
+                  if (match && match[1]) {
+                    parsed = JSON.parse(match[1].trim());
+                  }
+                }
+                if (!parsed || typeof parsed !== "object" || !parsed.months || !parsed.defaultPlan) {
+                  showToast("El archivo elegido no contiene una copia válida.");
+                  inp.value = "";
+                  return;
+                }
+                const monthCount = Object.keys(parsed.months || {}).length;
+                const wealthCount = Array.isArray(parsed.wealthAccounts) ? parsed.wealthAccounts.length : 0;
+                openConfirm(
+                  "Importar copia de seguridad",
+                  `Se han detectado ${monthCount} mes(es) y ${wealthCount} cuenta(s) de patrimonio en "${file.name}". ¿Quieres restaurar estos datos en este dispositivo?`,
+                  "Sí, restaurar datos",
+                  () => {
+                    if (!Array.isArray(parsed.wealthAccounts)) parsed.wealthAccounts = [];
+                    if (!parsed.currentMonth) parsed.currentMonth = "2026-12";
+                    if (!parsed.activeTab) parsed.activeTab = "dashboard";
+                    ensureMonth(parsed, parsed.currentMonth);
+                    state = parsed;
+                    saveState();
+                    renderAll();
+                    showToast("Copia restaurada correctamente.");
+                  }
+                );
+              } catch (err) {
+                showToast("Error al leer el archivo de copia.");
+              } finally {
+                inp.value = "";
+              }
+            };
+            reader.readAsText(file, "utf-8");
+          });
+        }
+        inp.click();
+      }
+
 
       function renderQuickBar(mData) {
         const bar = document.getElementById("quickBar");
@@ -1230,8 +1297,12 @@
         const dashHtmlBtn = el("button", "btn small", "🌐 Exportar HTML");
         dashHtmlBtn.type = "button";
         dashHtmlBtn.addEventListener("click", () => exportMonthHtml(mData));
+        const dashImpBtn = el("button", "btn small", "📥 Importar copia");
+        dashImpBtn.type = "button";
+        dashImpBtn.addEventListener("click", triggerImportPicker);
         dashExportRow.appendChild(dashTxtBtn);
         dashExportRow.appendChild(dashHtmlBtn);
+        dashExportRow.appendChild(dashImpBtn);
         summaryCard.appendChild(dashExportRow);
 
         if (!mData.showStartBanner) {
@@ -1565,6 +1636,25 @@
         saveRow.appendChild(saveDefaultBtn);
         saveCard.appendChild(saveRow);
         container.appendChild(saveCard);
+
+        const backupCard = el("div", "card");
+        backupCard.appendChild(el("h3", "card-title", "Copia de seguridad y cambio de dispositivo"));
+        backupCard.appendChild(el("div", "card-sub", "Guarda todos tus meses, movimientos, topes y patrimonio en un archivo para llevarlos a tu tablet o a otro móvil sin perder nada."));
+        const backupRow = el("div", "btn-row");
+        const expJsonBtn = el("button", "btn primary small", "💾 Exportar copia (.JSON)");
+        expJsonBtn.type = "button";
+        expJsonBtn.addEventListener("click", exportFullBackupJson);
+        const expHtmlBkBtn = el("button", "btn small", "🌐 Exportar informe + copia (.HTML)");
+        expHtmlBkBtn.type = "button";
+        expHtmlBkBtn.addEventListener("click", () => exportMonthHtml(mData));
+        const impBtn = el("button", "btn success small", "📥 Importar copia (.JSON / .HTML)");
+        impBtn.type = "button";
+        impBtn.addEventListener("click", triggerImportPicker);
+        backupRow.appendChild(expJsonBtn);
+        backupRow.appendChild(expHtmlBkBtn);
+        backupRow.appendChild(impBtn);
+        backupCard.appendChild(backupRow);
+        container.appendChild(backupCard);
 
         function refreshBalance() {
           const sumInc = draft.incomes.reduce((s, x) => s + (Number(x.amount) || 0), 0);

@@ -1,4 +1,4 @@
-const CACHE_NAME = "control-cuentas-v7";
+const CACHE_NAME = "control-cuentas-v9";
 const ASSETS = ["./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
