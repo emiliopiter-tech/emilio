@@ -940,6 +940,12 @@
         const totalSavingPlanned = savingPockets.reduce((s, p) => s + (Number(p.amount) || 0), 0);
         const totalSpendingPlanned = spendingPockets.reduce((s, p) => s + (Number(p.amount) || 0), 0);
         const totalSpent = mData.transactions.filter(t => t.kind === "expense").reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const totalRemainingToSpend = spendingPockets.reduce((s, p) => {
+          const st = getPocketStats(mData, p);
+          return s + st.remaining;
+        }, 0);
+        const remDaysGlobal = getRemainingDaysInMonth(state.currentMonth);
+        const totalDailyGlobal = totalRemainingToSpend > 0 ? totalRemainingToSpend / remDaysGlobal : 0;
 
         if (mData.showStartBanner) {
           const banner = el("div", "card banner-init");
@@ -987,6 +993,18 @@
 
         const summaryCard = el("div", "card");
         summaryCard.appendChild(el("h2", "card-title", "Resumen de " + formatMonthLabel(state.currentMonth)));
+
+        const totalFreeBox = el("div", "daily-box");
+        totalFreeBox.style.marginTop = "10px";
+        totalFreeBox.style.borderColor = totalRemainingToSpend < 0 ? "rgba(239,68,68,0.45)" : "rgba(34,197,94,0.45)";
+        const tfLeft = el("div");
+        tfLeft.appendChild(el("div", "stat-label", "Total restante disponible para gastar"));
+        tfLeft.appendChild(el("div", "card-sub", "Suma libre de todos tus topes · " + fmtEur(totalDailyGlobal) + " / día"));
+        const tfRight = el("div", "big-amount " + (totalRemainingToSpend < 0 ? "over" : totalRemainingToSpend < totalSpendingPlanned * 0.2 ? "warn" : "ok"), fmtEur(totalRemainingToSpend));
+        totalFreeBox.appendChild(tfLeft);
+        totalFreeBox.appendChild(tfRight);
+        summaryCard.appendChild(totalFreeBox);
+
         const grid = el("div", "grid-2");
         grid.style.marginTop = "10px";
 
