@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Saldo Lotería</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Saldo Lotería">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #172033;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-dark: #064e3b;
+      --red: #f43f5e;
+      --amber: #f59e0b;
+      --amber-dark: #451a03;
+      --blue: #38bdf8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); padding: 14px; max-width: 500px; margin: 0 auto; padding-bottom: 56px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    header h1 { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; }
+    .header-btns { display: flex; gap: 6px; }
+    .btn-sm { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 7px 11px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .btn-sm:active { opacity: 0.75; }
+
+    /* Selector principal: Cuentas vs Bote de Premios */
+    .modo-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+    .modo-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .modo-tab.activo-cuentas {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+    .modo-tab.activo-bote {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .personas-barra { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none; }
+    .personas-barra::-webkit-scrollbar { display: none; }
+    .persona-pill { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 999px; font-size: 0.88rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .persona-pill.activa { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+    .aviso-bajo { background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.5); color: #fde68a; border-radius: 12px; padding: 10px 12px; font-size: 0.84rem; margin-bottom: 12px; display: none; }
+    .aviso-bajo.activo { display: block; }
+
+    .saldo-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px 14px; text-align: center; margin-bottom: 12px; }
+    .saldo-card.modo-bote-card {
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.10) 0%, var(--card) 100%);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    .saldo-sub { color: var(--blue); font-size: 0.9rem; font-weight: 800; margin-bottom: 4px; }
+    .saldo-sub.bote-sub { color: var(--amber); }
+    .saldo-label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+    .saldo-valor { font-size: 2.65rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .positivo { color: var(--green); }
+    .cero { color: var(--text); }
+    .negativo { color: var(--red); }
+    .bajo { color: var(--amber); }
+    .dorado { color: #fbbf24; }
+    .saldo-estado { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+
+    .resumen-mes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); text-align: left; }
+    .resumen-caja { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .resumen-titulo { font-size: 0.72rem; color: var(--muted); margin-bottom: 2px; }
+    .resumen-dato { font-size: 1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+    .btn-accion { border: none; border-radius: 13px; padding: 14px 10px; font-size: 0.96rem; font-weight: 800; cursor: pointer; }
+    .btn-accion:active { opacity: 0.85; }
+    .btn-sumar { background: var(--green); color: var(--green-dark); }
+    .btn-restar { background: var(--red); color: #fff; }
+    .btn-bote-sumar { background: var(--amber); color: var(--amber-dark); }
+    .btn-bote-restar { background: var(--card); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.45); }
+
+    .btn-liquidar { width: 100%; background: var(--card); color: var(--muted); border: 1px solid var(--border); border-radius: 10px; padding: 9px; font-size: 0.82rem; font-weight: 700; cursor: pointer; margin-bottom: 14px; }
+
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 14px; display: none; }
+    .panel.activo { display: block; }
+    .panel-titulo { font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 7px 11px; border-radius: 9px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .chip:active { opacity: 0.7; }
+    .campo { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 11px; border-radius: 9px; font-size: 0.98rem; margin-bottom: 8px; }
+    .fila-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-confirmar { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+    .btn-secundario { width: 100%; padding: 10px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; font-size: 0.86rem; font-weight: 700; cursor: pointer; }
+
+    .persona-fila { display: flex; justify-content: space-between; align-items: center; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; margin-bottom: 7px; }
+    .btn-quitar { background: rgba(244, 63, 94, 0.2); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.4); border-radius: 7px; padding: 5px 9px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+
+    .historial-cabecera { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; color: var(--muted); margin-bottom: 8px; }
+    .filtro-select { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 5px 9px; font-size: 0.8rem; }
+    .lista { display: flex; flex-direction: column; gap: 8px; }
+    .item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .item-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .item-concepto { font-weight: 700; font-size: 0.92rem; word-break: break-word; }
+    .item-fecha { font-size: 0.75rem; color: var(--muted); }
+    .item-derecha { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .item-importe { font-weight: 800; font-size: 0.98rem; margin-right: 3px; font-variant-numeric: tabular-nums; }
+    .btn-icono { background: transparent; border: none; color: var(--muted); font-size: 1rem; padding: 5px; cursor: pointer; }
+    .vacio { text-align: center; color: var(--muted); padding: 20px 10px; font-size: 0.88rem; background: var(--card); border: 1px dashed var(--border); border-radius: 12px; }
+    .nota-ayuda { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; line-height: 1.35; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Saldo Lotería</h1>
+    <div class="header-btns">
+      <button type="button" id="btnPersonas" class="btn-sm">Personas</button>
+      <button type="button" id="btnAjustes" class="btn-sm">Ajustes</button>
+    </div>
+  </header>
+
+  <!-- Selector principal: Cuentas individuales vs Bote de premios -->
+  <div class="modo-tabs">
+    <button type="button" id="tabCuentas" class="modo-tab activo-cuentas">Cuentas</button>
+    <button type="button" id="tabBote" class="modo-tab">🍀 Bote premios</button>
+  </div>
+
+  <!-- Barra de personas (solo visible en modo Cuentas) -->
+  <div id="barraPersonas" class="personas-barra"></div>
+
+  <div id="avisoBajo" class="aviso-bajo"></div>
+
+  <div id="saldoCard" class="saldo-card">
+    <div id="subPersona" class="saldo-sub">Isa</div>
+    <div id="saldoLabel" class="saldo-label">Saldo actual</div>
+    <div id="saldoValor" class="saldo-valor cero">0,00 €</div>
+    <div id="saldoEstado" class="saldo-estado">Saldo a cero</div>
+    <div class="resumen-mes">
+      <div class="resumen-caja">
+        <div id="tituloCaja1" class="resumen-titulo">Pagado este mes</div>
+        <div id="valorCaja1" class="resumen-dato positivo">0,00 €</div>
+      </div>
+      <div class="resumen-caja">
+        <div id="tituloCaja2" class="resumen-titulo">Lotería este mes</div>
+        <div id="valorCaja2" class="resumen-dato negativo">0,00 €</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="acciones">
+    <button type="button" id="btnSumar" class="btn-accion btn-sumar">+ Añadir pago</button>
+    <button type="button" id="btnRestar" class="btn-accion btn-restar">- Restar lotería</button>
+  </div>
+
+  <button type="button" id="btnLiquidar" class="btn-liquidar">Liquidar / Poner saldo a cero</button>
+
+  <!-- Formulario de movimiento (sirve tanto para Cuentas como para Bote) -->
+  <div id="panelForm" class="panel">
+    <div class="panel-titulo">
+      <span id="formTitulo">Nuevo movimiento</span>
+      <button type="button" id="btnCerrarForm" class="btn-icono">✕</button>
+    </div>
+    <div id="chipsImporte" class="chips"></div>
+    <div id="chipsConcepto" class="chips"></div>
+    <div id="filaImportePersona" class="fila-form">
+      <input type="number" id="inputImporte" class="campo" step="0.01" min="0.01" placeholder="Importe (€)" inputmode="decimal">
+      <select id="selectPersonaMov" class="campo"></select>
+    </div>
+    <input type="text" id="inputConcepto" class="campo" placeholder="Concepto">
+    <button type="button" id="btnGuardarMov" class="btn-confirmar">Guardar</button>
+  </div>
+
+  <!-- Panel Gestionar Personas -->
+  <div id="panelPersonas" class="panel">
+    <div class="panel-titulo">
+      <span>Gestionar personas</span>
+      <button type="button" id="btnCerrarPersonas" class="btn-icono">✕</button>
+    </div>
+    <p class="nota-ayuda">Añade o quita las personas de las que llevas cuenta adelantada (por ejemplo Isa).</p>
+    <div style="display:flex; gap:8px; margin-bottom:10px;">
+      <input type="text" id="inputNuevoNombre" class="campo" style="margin-bottom:0" placeholder="Nuevo nombre">
+      <button type="button" id="btnAgregarPersona" class="btn-sm" style="background:var(--green); color:var(--green-dark); border:none; font-weight:800;">Añadir</button>
+    </div>
+    <div id="listaPersonas"></div>
+  </div>
+
+  <!-- Panel Ajustes y Copia -->
+  <div id="panelAjustes" class="panel">
+    <div class="panel-titulo">
+      <span>Ajustes y copia</span>
+      <button type="button" id="btnCerrarAjustes" class="btn-icono">✕</button>
+    </div>
+    <p class="nota-ayuda">Importes rápidos separados por coma (€):</p>
+    <input type="text" id="inputImportesRapidos" class="campo" placeholder="0.50, 1.00, 1.25, 2.50, 3.00, 5.00">
+    <p class="nota-ayuda">Avisar en cuentas personales cuando el saldo sea igual o menor que (€):</p>
+    <input type="number" id="inputUmbralBajo" class="campo" step="0.01" min="0" placeholder="2.50" inputmode="decimal">
+    <button type="button" id="btnGuardarAjustes" class="btn-confirmar" style="background:var(--blue); color:#082f49;">Guardar ajustes</button>
+    <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+      <p class="nota-ayuda">Copia de seguridad completa (cuentas + bote de premios):</p>
+      <div class="fila-form">
+        <button type="button" id="btnExportar" class="btn-secundario">Exportar JSON</button>
+        <button type="button" id="btnImportar" class="btn-secundario">Importar JSON</button>
+      </div>
+      <input type="file" id="inputImportar" accept=".json" style="display:none">
+    </div>
+  </div>
+
+  <div class="historial-cabecera">
+    <span id="tituloHistorial">Movimientos (<span id="contadorMovs">0</span>)</span>
+    <select id="filtroMes" class="filtro-select">
+      <option value="todos">Todos los meses</option>
+      <option value="mes_actual" selected>Este mes</option>
+    </select>
+  </div>
+
+  <div id="listaMovimientos" class="lista"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'loteria_saldo_v2_bote';
+      let memoriaRespaldo = null;
+
+      let estado = {
+        modoActual: 'cuentas', // 'cuentas' | 'bote'
+        personas: ['Isa'],
+        personaActiva: 'Isa',
+        movimientos: [], // movimientos de cuentas personales
+        boteMovimientos: [], // movimientos independientes del bote de premios
+        ajustes: {
+          importesRapidos: [0.50, 1.00, 1.25, 2.50, 3.00, 5.00],
+          umbralBajo: 2.50
+        }
+      };
+
+      let formContexto = { modo: 'crear', tipo: 'ingreso', editId: null };
+
+      function claveMesActual() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      }
+
+      function formatearEuros(num) {
+        return Number(num || 0).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+      }
+
+      function cargarDatos() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed) {
+              if (parsed.modoActual === 'bote' || parsed.modoActual === 'cuentas') {
+                estado.modoActual = parsed.modoActual;
+              }
+              if (Array.isArray(parsed.personas) && parsed.personas.length > 0) {
+                estado.personas = parsed.personas;
+              }
+              estado.personaActiva = (parsed.personaActiva && estado.personas.includes(parsed.personaActiva))
+                ? parsed.personaActiva
+                : estado.personas[0];
+              estado.movimientos = Array.isArray(parsed.movimientos) ? parsed.movimientos : [];
+              estado.boteMovimientos = Array.isArray(parsed.boteMovimientos) ? parsed.boteMovimientos : [];
+              if (parsed.ajustes) {
+                if (Array.isArray(parsed.ajustes.importesRapidos) && parsed.ajustes.importesRapidos.length > 0) {
+                  estado.ajustes.importesRapidos = parsed.ajustes.importesRapidos;
+                }
+                if (typeof parsed.ajustes.umbralBajo === 'number' && !isNaN(parsed.ajustes.umbralBajo)) {
+                  estado.ajustes.umbralBajo = parsed.ajustes.umbralBajo;
+                }
+              }
+              return;
+            }
+          }
+        } catch (e) {}
+        if (memoriaRespaldo) {
+          estado = JSON.parse(JSON.stringify(memoriaRespaldo));
+        }
+      }
+
+      function guardarDatos() {
+        memoriaRespaldo = JSON.parse(JSON.stringify(estado));
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
+        } catch (e) {}
+      }
+
+      function calcularSaldoPersona(nombre) {
+        let total = 0;
+        estado.movimientos.forEach(function (m) {
+          if (m.persona === nombre) {
+            total += m.tipo === 'ingreso' ? Number(m.importe) : -Number(m.importe);
+          }
+        });
+        return Math.round(total * 100) / 100;
+      }
+
+      function calcularSaldoBote() {
+        let total = 0;
+        estado.boteMovimientos.forEach(function (m) {
+          total += m.tipo === 'ingreso' ? Number(m.importe) : -Number(m.importe);
+        });
+        return Math.round(total * 100) / 100;
+      }
+
+      function cerrarTodosPaneles() {
+        document.getElementById('panelForm').classList.remove('activo');
+        document.getElementById('panelPersonas').classList.remove('activo');
+        document.getElementById('panelAjustes').classList.remove('activo');
+      }
+
+      function abrirFormulario(tipo, movAEditar) {
+        cerrarTodosPaneles();
+        formContexto.tipo = tipo;
+
+        const esBote = estado.modoActual === 'bote';
+        const panel = document.getElementById('panelForm');
+        const titulo = document.getElementById('formTitulo');
+        const btn = document.getElementById('btnGuardarMov');
+        const chipsImp = document.getElementById('chipsImporte');
+        const chipsCon = document.getElementById('chipsConcepto');
+        const selPersona = document.getElementById('selectPersonaMov');
+        const filaImp = document.getElementById('filaImportePersona');
+
+        if (esBote) {
+          selPersona.style.display = 'none';
+          filaImp.style.gridTemplateColumns = '1fr';
+        } else {
+          selPersona.style.display = 'block';
+          filaImp.style.gridTemplateColumns = '1fr 1fr';
+          selPersona.innerHTML = '';
+          const personaObjetivo = movAEditar ? movAEditar.persona : estado.personaActiva;
+          estado.personas.forEach(function (p) {
+            const opt = document.createElement('option');
+            opt.value = p;
+            opt.textContent = p;
+            if (p === personaObjetivo) opt.selected = true;
+            selPersona.appendChild(opt);
+          });
+        }
+
+        if (movAEditar) {
+          formContexto.modo = 'editar';
+          formContexto.editId = movAEditar.id;
+          document.getElementById('inputImporte').value = Number(movAEditar.importe).toFixed(2);
+          document.getElementById('inputConcepto').value = movAEditar.concepto || '';
+          btn.textContent = 'Guardar cambios';
+        } else {
+          formContexto.modo = 'crear';
+          formContexto.editId = null;
+          document.getElementById('inputImporte').value = '';
+          document.getElementById('inputConcepto').value = '';
+          if (esBote) {
+            btn.textContent = tipo === 'ingreso' ? 'Sumar al bote' : 'Usar / Repartir del bote';
+          } else {
+            btn.textContent = tipo === 'ingreso' ? 'Guardar pago' : 'Guardar gasto';
+          }
+        }
+
+        chipsImp.innerHTML = '';
+        chipsCon.innerHTML = '';
+
+        let importes;
+        if (esBote) {
+          importes = [0.50, 1.00, 1.50, 2.00, 3.00, 5.00, 10.00];
+        } else {
+          importes = tipo === 'ingreso' ? [0.50, 1, 5, 10, 20, 50] : estado.ajustes.importesRapidos;
+        }
+
+        importes.forEach(function (val) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'chip';
+          b.textContent = (tipo === 'ingreso' ? '+' : '') + Number(val).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+          b.addEventListener('click', function () {
+            document.getElementById('inputImporte').value = Number(val).toFixed(2);
+          });
+          chipsImp.appendChild(b);
+        });
+
+        let conceptos;
+        if (esBote) {
+          conceptos = tipo === 'ingreso'
+            ? ['Reintegro', 'Premio pequeño', 'Bonoloto', 'Primitiva', 'Euromillones']
+            : ['Jugada extra', 'Reparto bote', 'Comida / Café'];
+        } else {
+          conceptos = tipo === 'ingreso'
+            ? ['Pago adelantado', 'Bizum', 'Efectivo']
+            : ['Bonoloto', 'Primitiva', 'Euromillones', 'Lotería Nacional'];
+        }
+
+        conceptos.forEach(function (txt) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'chip';
+          b.textContent = txt;
+          b.addEventListener('click', function () {
+            document.getElementById('inputConcepto').value = txt;
+          });
+          chipsCon.appendChild(b);
+        });
+
+        if (esBote) {
+          if (tipo === 'ingreso') {
+            titulo.textContent = movAEditar ? 'Editar premio en bote' : 'Añadir premio / reintegro al bote';
+            btn.style.background = 'var(--amber)';
+            btn.style.color = 'var(--amber-dark)';
+          } else {
+            titulo.textContent = movAEditar ? 'Editar salida del bote' : 'Restar / usar dinero del bote';
+            btn.style.background = 'var(--red)';
+            btn.style.color = '#fff';
+          }
+        } else {
+          if (tipo === 'ingreso') {
+            titulo.textContent = movAEditar ? 'Editar pago' : 'Añadir pago recibido';
+            btn.style.background = 'var(--green)';
+            btn.style.color = 'var(--green-dark)';
+          } else {
+            titulo.textContent = movAEditar ? 'Editar gasto de lotería' : 'Restar apuesta de lotería';
+            btn.style.background = 'var(--red)';
+            btn.style.color = '#fff';
+          }
+        }
+
+        panel.classList.add('activo');
+      }
+
+      function guardarMovimiento() {
+        const impRaw = String(document.getElementById('inputImporte').value || '').replace(',', '.');
+        const importe = parseFloat(impRaw);
+        const esBote = estado.modoActual === 'bote';
+
+        if (isNaN(importe) || importe <= 0) {
+          alert('Introduce un importe válido mayor que 0.');
+          return;
+        }
+
+        let concepto = String(document.getElementById('inputConcepto').value || '').trim();
+        if (!concepto) {
+          if (esBote) {
+            concepto = formContexto.tipo === 'ingreso' ? 'Premio / Reintegro' : 'Uso del bote';
+          } else {
+            concepto = formContexto.tipo === 'ingreso' ? 'Pago recibido' : 'Apuesta lotería';
+          }
+        }
+
+        const importeRedondeado = Math.round(importe * 100) / 100;
+        const ahora = new Date();
+        const fechaTexto = ahora.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
+          ' · ' + ahora.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+
+        if (esBote) {
+          if (formContexto.modo === 'editar' && formContexto.editId !== null) {
+            estado.boteMovimientos = estado.boteMovimientos.map(function (m) {
+              if (m.id === formContexto.editId) {
+                return {
+                  id: m.id,
+                  tipo: formContexto.tipo,
+                  importe: importeRedondeado,
+                  concepto: concepto,
+                  fecha: m.fecha,
+                  mes: m.mes || claveMesActual()
+                };
+              }
+              return m;
+            });
+          } else {
+            estado.boteMovimientos.unshift({
+              id: Date.now() + Math.floor(Math.random() * 1000),
+              tipo: formContexto.tipo,
+              importe: importeRedondeado,
+              concepto: concepto,
+              fecha: fechaTexto,
+              mes: claveMesActual()
+            });
+          }
+        } else {
+          const persona = document.getElementById('selectPersonaMov').value || estado.personaActiva;
+          if (formContexto.modo === 'editar' && formContexto.editId !== null) {
+            estado.movimientos = estado.movimientos.map(function (m) {
+              if (m.id === formContexto.editId) {
+                return {
+                  id: m.id,
+                  persona: persona,
+                  tipo: formContexto.tipo,
+                  importe: importeRedondeado,
+                  concepto: concepto,
+                  fecha: m.fecha,
+                  mes: m.mes || claveMesActual()
+                };
+              }
+              return m;
+            });
+          } else {
+            estado.movimientos.unshift({
+              id: Date.now() + Math.floor(Math.random() * 1000),
+              persona: persona,
+              tipo: formContexto.tipo,
+              importe: importeRedondeado,
+              concepto: concepto,
+              fecha: fechaTexto,
+              mes: claveMesActual()
+            });
+          }
+          estado.personaActiva = persona;
+        }
+
+        guardarDatos();
+        renderizar();
+        cerrarTodosPaneles();
+      }
+
+      function liquidarActual() {
+        const esBote = estado.modoActual === 'bote';
+        const ahora = new Date();
+        const fechaTexto = ahora.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
+          ' · ' + ahora.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+
+        if (esBote) {
+          const saldoBote = calcularSaldoBote();
+          if (saldoBote === 0) {
+            alert('El bote de premios ya está a 0,00 €.');
+            return;
+          }
+          if (!confirm('¿Vaciar / repartir el bote de premios (' + formatearEuros(saldoBote) + ') y dejarlo a 0,00 €?')) return;
+          estado.boteMovimientos.unshift({
+            id: Date.now() + Math.floor(Math.random() * 1000),
+            tipo: saldoBote > 0 ? 'gasto' : 'ingreso',
+            importe: Math.abs(saldoBote),
+            concepto: 'Reparto / Liquidación del bote',
+            fecha: fechaTexto,
+            mes: claveMesActual()
+          });
+        } else {
+          const p = estado.personaActiva;
+          const saldoActual = calcularSaldoPersona(p);
+          if (saldoActual === 0) {
+            alert('El saldo de ' + p + ' ya está a 0,00 €.');
+            return;
+          }
+          if (!confirm('¿Dejar el saldo de ' + p + ' a 0,00 € registrando una liquidación?')) return;
+          estado.movimientos.unshift({
+            id: Date.now() + Math.floor(Math.random() * 1000),
+            persona: p,
+            tipo: saldoActual > 0 ? 'gasto' : 'ingreso',
+            importe: Math.abs(saldoActual),
+            concepto: 'Liquidación de saldo',
+            fecha: fechaTexto,
+            mes: claveMesActual()
+          });
+        }
+
+        guardarDatos();
+        renderizar();
+      }
+
+      function renderizarListaPersonas() {
+        const cont = document.getElementById('listaPersonas');
+        cont.innerHTML = '';
+
+        estado.personas.forEach(function (p) {
+          const fila = document.createElement('div');
+          fila.className = 'persona-fila';
+
+          const info = document.createElement('div');
+          const nombreEl = document.createElement('div');
+          nombreEl.style.fontWeight = '700';
+          nombreEl.textContent = p;
+
+          const saldoEl = document.createElement('div');
+          saldoEl.style.fontSize = '0.8rem';
+          saldoEl.style.color = 'var(--muted)';
+          saldoEl.textContent = 'Saldo: ' + formatearEuros(calcularSaldoPersona(p));
+
+          info.appendChild(nombreEl);
+          info.appendChild(saldoEl);
+          fila.appendChild(info);
+
+          if (estado.personas.length > 1) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn-quitar';
+            btn.textContent = 'Quitar';
+            btn.addEventListener('click', function () {
+              const tieneMovs = estado.movimientos.some(function (m) { return m.persona === p; });
+              if (tieneMovs) {
+                if (!confirm('¿Quitar a ' + p + ' y borrar también sus movimientos?')) return;
+                estado.movimientos = estado.movimientos.filter(function (m) { return m.persona !== p; });
+              } else {
+                if (!confirm('¿Quitar a ' + p + '?')) return;
+              }
+              estado.personas = estado.personas.filter(function (item) { return item !== p; });
+              if (estado.personaActiva === p) {
+                estado.personaActiva = estado.personas[0];
+              }
+              guardarDatos();
+              renderizar();
+              renderizarListaPersonas();
+            });
+            fila.appendChild(btn);
+          }
+
+          cont.appendChild(fila);
+        });
+      }
+
+      function renderizar() {
+        const esBote = estado.modoActual === 'bote';
+        const mesActual = claveMesActual();
+
+        const tabCuentas = document.getElementById('tabCuentas');
+        const tabBote = document.getElementById('tabBote');
+        const barraPersonas = document.getElementById('barraPersonas');
+        const btnPersonas = document.getElementById('btnPersonas');
+        const saldoCard = document.getElementById('saldoCard');
+        const subPersona = document.getElementById('subPersona');
+        const saldoLabel = document.getElementById('saldoLabel');
+        const elSaldo = document.getElementById('saldoValor');
+        const elEstado = document.getElementById('saldoEstado');
+        const avisoBajo = document.getElementById('avisoBajo');
+        const btnSumar = document.getElementById('btnSumar');
+        const btnRestar = document.getElementById('btnRestar');
+        const btnLiquidar = document.getElementById('btnLiquidar');
+
+        if (esBote) {
+          tabCuentas.className = 'modo-tab';
+          tabBote.className = 'modo-tab activo-bote';
+          barraPersonas.style.display = 'none';
+          btnPersonas.style.display = 'none';
+          saldoCard.className = 'saldo-card modo-bote-card';
+
+          const saldoBote = calcularSaldoBote();
+          subPersona.className = 'saldo-sub bote-sub';
+          subPersona.textContent = '🍀 Bote de premios y reintegros';
+          saldoLabel.textContent = 'Acumulado en el bote';
+          elSaldo.textContent = formatearEuros(saldoBote);
+
+          avisoBajo.className = 'aviso-bajo';
+
+          if (saldoBote > 0) {
+            elSaldo.className = 'saldo-valor dorado';
+            elEstado.textContent = 'Disponible para jugar o repartir';
+          } else if (saldoBote < 0) {
+            elSaldo.className = 'saldo-valor negativo';
+            elEstado.textContent = 'Se ha gastado más de lo que había en el bote';
+          } else {
+            elSaldo.className = 'saldo-valor cero';
+            elEstado.textContent = 'Bote a cero';
+          }
+
+          let premiosMes = 0;
+          let usadoMes = 0;
+          estado.boteMovimientos.forEach(function (m) {
+            const mMes = m.mes || mesActual;
+            if (mMes === mesActual) {
+              if (m.tipo === 'ingreso') premiosMes += Number(m.importe);
+              else usadoMes += Number(m.importe);
+            }
+          });
+
+          document.getElementById('tituloCaja1').textContent = 'Premios este mes';
+          document.getElementById('valorCaja1').className = 'resumen-dato dorado';
+          document.getElementById('valorCaja1').textContent = formatearEuros(Math.round(premiosMes * 100) / 100);
+
+          document.getElementById('tituloCaja2').textContent = 'Usado este mes';
+          document.getElementById('valorCaja2').className = 'resumen-dato negative';
+          document.getElementById('valorCaja2').className = 'resumen-dato negativo';
+          document.getElementById('valorCaja2').textContent = formatearEuros(Math.round(usadoMes * 100) / 100);
+
+          btnSumar.className = 'btn-accion btn-bote-sumar';
+          btnSumar.textContent = '+ Añadir premio';
+          btnRestar.className = 'btn-accion btn-bote-restar';
+          btnRestar.textContent = '- Usar del bote';
+          btnLiquidar.textContent = 'Repartir / Vaciar bote a cero';
+
+        } else {
+          tabCuentas.className = 'modo-tab activo-cuentas';
+          tabBote.className = 'modo-tab';
+          barraPersonas.style.display = 'flex';
+          btnPersonas.style.display = 'inline-block';
+          saldoCard.className = 'saldo-card';
+
+          if (!estado.personas.includes(estado.personaActiva)) {
+            estado.personaActiva = estado.personas[0];
+          }
+          const persona = estado.personaActiva;
+
+          barraPersonas.innerHTML = '';
+          estado.personas.forEach(function (p) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'persona-pill' + (p === persona ? ' activa' : '');
+            btn.textContent = p + ' · ' + formatearEuros(calcularSaldoPersona(p));
+            btn.addEventListener('click', function () {
+              estado.personaActiva = p;
+              guardarDatos();
+              renderizar();
+            });
+            barraPersonas.appendChild(btn);
+          });
+
+          const saldo = calcularSaldoPersona(persona);
+          subPersona.className = 'saldo-sub';
+          subPersona.textContent = persona;
+          saldoLabel.textContent = 'Saldo actual';
+          elSaldo.textContent = formatearEuros(saldo);
+
+          const esSaldoBajo = saldo > 0 && saldo <= estado.ajustes.umbralBajo;
+
+          if (saldo < 0) {
+            elSaldo.className = 'saldo-valor negativo';
+            elEstado.textContent = persona + ' te debe ' + formatearEuros(Math.abs(saldo));
+            avisoBajo.className = 'aviso-bajo activo';
+            avisoBajo.textContent = 'Saldo en negativo: ' + persona + ' lleva gastado ' + formatearEuros(Math.abs(saldo)) + ' por encima de lo entregado.';
+          } else if (esSaldoBajo) {
+            elSaldo.className = 'saldo-valor bajo';
+            elEstado.textContent = 'Saldo bajo disponible';
+            avisoBajo.className = 'aviso-bajo activo';
+            avisoBajo.textContent = 'Aviso: a ' + persona + ' le quedan ' + formatearEuros(saldo) + '.';
+          } else if (saldo > 0) {
+            elSaldo.className = 'saldo-valor positivo';
+            elEstado.textContent = 'Saldo a favor de ' + persona;
+            avisoBajo.className = 'aviso-bajo';
+          } else {
+            elSaldo.className = 'saldo-valor cero';
+            elEstado.textContent = 'Saldo a cero';
+            avisoBajo.className = 'aviso-bajo';
+          }
+
+          let ingresosMes = 0;
+          let gastosMes = 0;
+          estado.movimientos.forEach(function (m) {
+            const mMes = m.mes || mesActual;
+            if (m.persona === persona && mMes === mesActual) {
+              if (m.tipo === 'ingreso') ingresosMes += Number(m.importe);
+              else gastosMes += Number(m.importe);
+            }
+          });
+
+          document.getElementById('tituloCaja1').textContent = 'Pagado este mes';
+          document.getElementById('valorCaja1').className = 'resumen-dato positivo';
+          document.getElementById('valorCaja1').textContent = formatearEuros(Math.round(ingresosMes * 100) / 100);
+
+          document.getElementById('tituloCaja2').textContent = 'Lotería este mes';
+          document.getElementById('valorCaja2').className = 'resumen-dato negativo';
+          document.getElementById('valorCaja2').textContent = formatearEuros(Math.round(gastosMes * 100) / 100);
+
+          btnSumar.className = 'btn-accion btn-sumar';
+          btnSumar.textContent = '+ Añadir pago';
+          btnRestar.className = 'btn-accion btn-restar';
+          btnRestar.textContent = '- Restar lotería';
+          btnLiquidar.textContent = 'Liquidar / Poner saldo a cero';
+        }
+
+        // Renderizar historial según modo y filtro
+        const filtro = document.getElementById('filtroMes').value;
+        const listaOrigen = esBote ? estado.boteMovimientos : estado.movimientos.filter(function (m) {
+          return m.persona === estado.personaActiva;
+        });
+
+        const movsFiltrados = listaOrigen.filter(function (m) {
+          if (filtro === 'mes_actual') {
+            return (m.mes || mesActual) === mesActual;
+          }
+          return true;
+        });
+
+        document.getElementById('contadorMovs').textContent = movsFiltrados.length;
+
+        const lista = document.getElementById('listaMovimientos');
+        lista.innerHTML = '';
+
+        if (movsFiltrados.length === 0) {
+          const vacio = document.createElement('div');
+          vacio.className = 'vacio';
+          vacio.textContent = esBote
+            ? 'Aún no hay premios ni movimientos en el bote.'
+            : 'No hay movimientos de ' + estado.personaActiva + ' en este periodo.';
+          lista.appendChild(vacio);
+          return;
+        }
+
+        movsFiltrados.forEach(function (m) {
+          const item = document.createElement('div');
+          item.className = 'item';
+
+          const info = document.createElement('div');
+          info.className = 'item-info';
+
+          const conc = document.createElement('span');
+          conc.className = 'item-concepto';
+          conc.textContent = m.concepto;
+
+          const fec = document.createElement('span');
+          fec.className = 'item-fecha';
+          fec.textContent = m.fecha;
+
+          info.appendChild(conc);
+          info.appendChild(fec);
+
+          const der = document.createElement('div');
+          der.className = 'item-derecha';
+
+          const imp = document.createElement('span');
+          const esIngreso = m.tipo === 'ingreso';
+          const colorClase = esIngreso ? (esBote ? 'dorado' : 'positivo') : 'negativo';
+          imp.className = 'item-importe ' + colorClase;
+          imp.textContent = (esIngreso ? '+' : '-') + formatearEuros(m.importe);
+
+          const btnEdit = document.createElement('button');
+          btnEdit.type = 'button';
+          btnEdit.className = 'btn-icono';
+          btnEdit.textContent = '✏️';
+          btnEdit.addEventListener('click', function () {
+            abrirFormulario(m.tipo, m);
+          });
+
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'btn-icono';
+          btnDel.textContent = '🗑️';
+          btnDel.addEventListener('click', function () {
+            if (!confirm('¿Seguro que quieres borrar este movimiento?')) return;
+            if (esBote) {
+              estado.boteMovimientos = estado.boteMovimientos.filter(function (x) { return x.id !== m.id; });
+            } else {
+              estado.movimientos = estado.movimientos.filter(function (x) { return x.id !== m.id; });
+            }
+            guardarDatos();
+            renderizar();
+          });
+
+          der.appendChild(imp);
+          der.appendChild(btnEdit);
+          der.appendChild(btnDel);
+
+          item.appendChild(info);
+          item.appendChild(der);
+          lista.appendChild(item);
+        });
+      }
+
+      // Eventos de pestañas principales
+      document.getElementById('tabCuentas').addEventListener('click', function () {
+        cerrarTodosPaneles();
+        estado.modoActual = 'cuentas';
+        guardarDatos();
+        renderizar();
+      });
+
+      document.getElementById('tabBote').addEventListener('click', function () {
+        cerrarTodosPaneles();
+        estado.modoActual = 'bote';
+        guardarDatos();
+        renderizar();
+      });
+
+      document.getElementById('btnSumar').addEventListener('click', function () { abrirFormulario('ingreso', null); });
+      document.getElementById('btnRestar').addEventListener('click', function () { abrirFormulario('gasto', null); });
+      document.getElementById('btnLiquidar').addEventListener('click', liquidarActual);
+      document.getElementById('btnGuardarMov').addEventListener('click', guardarMovimiento);
+      document.getElementById('btnCerrarForm').addEventListener('click', cerrarTodosPaneles);
+
+      document.getElementById('btnPersonas').addEventListener('click', function () {
+        const estabaActivo = document.getElementById('panelPersonas').classList.contains('activo');
+        cerrarTodosPaneles();
+        if (!estabaActivo) {
+          document.getElementById('inputNuevoNombre').value = '';
+          renderizarListaPersonas();
+          document.getElementById('panelPersonas').classList.add('activo');
+        }
+      });
+
+      document.getElementById('btnCerrarPersonas').addEventListener('click', cerrarTodosPaneles);
+
+      document.getElementById('btnAgregarPersona').addEventListener('click', function () {
+        const input = document.getElementById('inputNuevoNombre');
+        const nombre = String(input.value || '').trim();
+        if (!nombre) return;
+        if (estado.personas.some(function (p) { return p.toLowerCase() === nombre.toLowerCase(); })) {
+          alert('Ese nombre ya existe.');
+          return;
+        }
+        estado.personas.push(nombre);
+        estado.personaActiva = nombre;
+        input.value = '';
+        guardarDatos();
+        renderizar();
+        renderizarListaPersonas();
+      });
+
+      document.getElementById('btnAjustes').addEventListener('click', function () {
+        const estabaActivo = document.getElementById('panelAjustes').classList.contains('activo');
+        cerrarTodosPaneles();
+        if (!estabaActivo) {
+          document.getElementById('inputImportesRapidos').value = estado.ajustes.importesRapidos.map(function (n) { return Number(n).toFixed(2); }).join(', ');
+          document.getElementById('inputUmbralBajo').value = Number(estado.ajustes.umbralBajo).toFixed(2);
+          document.getElementById('panelAjustes').classList.add('activo');
+        }
+      });
+
+      document.getElementById('btnCerrarAjustes').addEventListener('click', cerrarTodosPaneles);
+
+      document.getElementById('btnGuardarAjustes').addEventListener('click', function () {
+        const listaImp = String(document.getElementById('inputImportesRapidos').value || '')
+          .split(',')
+          .map(function (s) { return parseFloat(s.trim().replace(',', '.')); })
+          .filter(function (n) { return !isNaN(n) && n > 0; })
+          .map(function (n) { return Math.round(n * 100) / 100; });
+
+        if (listaImp.length === 0) {
+          alert('Introduce al menos un importe rápido válido.');
+          return;
+        }
+
+        const umbral = parseFloat(String(document.getElementById('inputUmbralBajo').value || '').replace(',', '.'));
+        estado.ajustes.importesRapidos = listaImp;
+        estado.ajustes.umbralBajo = (!isNaN(umbral) && umbral >= 0) ? Math.round(umbral * 100) / 100 : 0;
+
+        guardarDatos();
+        renderizar();
+        cerrarTodosPaneles();
+      });
+
+      document.getElementById('btnExportar').addEventListener('click', function () {
+        try {
+          const blob = new Blob([JSON.stringify(estado, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'saldo-loteria-completo.json';
+          a.click();
+          URL.revokeObjectURL(url);
+        } catch (e) {
+          alert('No se pudo exportar en este visor.');
+        }
+      });
+
+      document.getElementById('btnImportar').addEventListener('click', function () {
+        document.getElementById('inputImportar').click();
+      });
+
+      document.getElementById('inputImportar').addEventListener('change', function (e) {
+        const archivo = e.target.files[0];
+        if (!archivo) return;
+        const lector = new FileReader();
+        lector.onload = function (ev) {
+          try {
+            const datos = JSON.parse(ev.target.result);
+            if (datos && Array.isArray(datos.personas) && Array.isArray(datos.movimientos)) {
+              estado.personas = datos.personas.length > 0 ? datos.personas : ['Isa'];
+              estado.personaActiva = datos.personaActiva || estado.personas[0];
+              estado.movimientos = datos.movimientos;
+              estado.boteMovimientos = Array.isArray(datos.boteMovimientos) ? datos.boteMovimientos : [];
+              if (datos.ajustes) estado.ajustes = datos.ajustes;
+              guardarDatos();
+              renderizar();
+              cerrarTodosPaneles();
+              alert('Copia restaurada correctamente.');
+            } else {
+              alert('El archivo no tiene el formato correcto.');
+            }
+          } catch (err) {
+            alert('Error al leer el archivo JSON.');
+          }
+        };
+        lector.readAsText(archivo);
+        e.target.value = '';
+      });
+
+      document.getElementById('filtroMes').addEventListener('change', renderizar);
+
+      cargarDatos();
+      renderizar();
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
