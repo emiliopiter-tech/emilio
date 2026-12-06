@@ -1,11 +1,13 @@
 {
   "name": "Control de Cuentas",
-  "short_name": "Mis Cuentas",
+  "short_name": "Cuentas",
+  "description": "Control mensual de cuentas, topes y patrimonio",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0b1020",
   "theme_color": "#0b1020",
-  "description": "Control de gastos, bolsillos y patrimonio por cuentas.",
+  "orientation": "portrait",
   "icons": [
     {
       "src": "./icon.svg",

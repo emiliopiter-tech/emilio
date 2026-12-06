@@ -242,6 +242,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       margin: 10px 0;
     }
 
@@ -249,7 +250,11 @@
       font-size: 16px;
       font-weight: 800;
       color: var(--text);
+      white-space: nowrap;
     }
+
+    .daily-val.ok { color: var(--green); }
+    .daily-val.over { color: var(--red); }
 
     .progress-track {
       width: 100%;
@@ -734,8 +739,31 @@
         };
       }
 
+      function normalizeWealthAccount(acc) {
+        const bal = Number(acc && acc.balance) || 0;
+        const base = (acc && typeof acc.baseline === "number" && Number.isFinite(acc.baseline))
+          ? Number(acc.baseline.toFixed(2))
+          : Number(bal.toFixed(2));
+        const baseLabel = (acc && typeof acc.baselineLabel === "string" && acc.baselineLabel.trim())
+          ? acc.baselineLabel.trim()
+          : "Ref. inicial";
+        return {
+          id: (acc && acc.id) || ("w_" + Date.now() + "_" + Math.random().toString(16).slice(2, 6)),
+          name: (acc && acc.name) || "Cuenta de ahorro",
+          bank: (acc && acc.bank) || "Banco",
+          balance: Number(bal.toFixed(2)),
+          baseline: base,
+          baselineLabel: baseLabel
+        };
+      }
+
       function createDefaultState() {
         const basePlan = createDefaultPlan();
+        const initialWealthAccounts = [
+          normalizeWealthAccount({ id: "w_otro_banco", name: "Ahorro en Otro Banco", bank: "Otro Banco", balance: 600, baseline: 600, baselineLabel: "Ref. inicial" }),
+          normalizeWealthAccount({ id: "w_b100_save", name: "B100 · Cuenta Save / Health", bank: "B100", balance: 0, baseline: 0, baselineLabel: "Ref. inicial" }),
+          normalizeWealthAccount({ id: "w_openbank", name: "Openbank · Colchón", bank: "Openbank", balance: 0, baseline: 0, baselineLabel: "Ref. inicial" })
+        ];
         return {
           currentMonth: "2026-12",
           activeTab: "dashboard",
@@ -744,16 +772,17 @@
           months: {
             "2026-12": createDefaultMonthData(basePlan)
           },
-          wealthAccounts: [
-            { id: "w_otro_banco", name: "Ahorro en Otro Banco", bank: "Otro Banco", balance: 600 },
-            { id: "w_b100_save", name: "B100 · Cuenta Save / Health", bank: "B100", balance: 0 },
-            { id: "w_openbank", name: "Openbank · Colchón", bank: "Openbank", balance: 0 }
-          ]
+          wealthAccounts: initialWealthAccounts
         };
       }
 
       function clone(obj) {
         return JSON.parse(JSON.stringify(obj));
+      }
+
+      function normalizeWealthList(st) {
+        if (!st || !Array.isArray(st.wealthAccounts)) return;
+        st.wealthAccounts = st.wealthAccounts.map(acc => normalizeWealthAccount(acc));
       }
 
       function loadState() {
@@ -765,7 +794,11 @@
           if (!parsed || typeof parsed !== "object") return fallback;
           if (!parsed.defaultPlan) parsed.defaultPlan = createDefaultPlan();
           if (!parsed.months || typeof parsed.months !== "object") parsed.months = {};
-          if (!Array.isArray(parsed.wealthAccounts)) parsed.wealthAccounts = fallback.wealthAccounts;
+          if (!Array.isArray(parsed.wealthAccounts)) {
+            parsed.wealthAccounts = fallback.wealthAccounts;
+          } else {
+            normalizeWealthList(parsed);
+          }
           if (!parsed.currentMonth) parsed.currentMonth = "2026-12";
           if (!parsed.activeTab) parsed.activeTab = "dashboard";
           ensureMonth(parsed, parsed.currentMonth);
@@ -852,6 +885,12 @@
         return num.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
       }
 
+      function fmtSignedEur(val) {
+        const num = Number(val) || 0;
+        const sign = num > 0 ? "+" : "";
+        return sign + fmtEur(num);
+      }
+
       function showToast(msg) {
         const el = document.getElementById("toastBox");
         if (!el) return;
@@ -911,6 +950,63 @@
         return { spent, count, budget, remaining, usedPct, dailySuggested, remDays, paceStatus, paceLabel };
       }
 
+      function getAccountDeltaInfo(acc) {
+        const bal = Number((Number(acc && acc.balance) || 0).toFixed(2));
+        const base = (acc && typeof acc.baseline === "number" && Number.isFinite(acc.baseline))
+          ? Number(acc.baseline.toFixed(2))
+          : bal;
+        const diff = Number((bal - base).toFixed(2));
+        const pct = base > 0 ? Number(((diff / base) * 100).toFixed(1)) : 0;
+        let status = "flat";
+        let badge = "SIN CAMBIOS";
+        let label = "Sin variación";
+        if (diff > 0.009) {
+          status = "ok";
+          badge = "AHORRADO +" + fmtEur(diff);
+          label = "Ahorrado";
+        } else if (diff < -0.009) {
+          status = "over";
+          badge = "DESAHORRADO " + fmtEur(diff);
+          label = "Desahorrado";
+        }
+        return { balance: bal, baseline: base, diff, pct, status, badge, label };
+      }
+
+      function getWealthDeltaInfo() {
+        const list = Array.isArray(state.wealthAccounts) ? state.wealthAccounts : [];
+        let totalWealth = 0;
+        let totalBaseline = 0;
+        let savingCount = 0;
+        let disSavingCount = 0;
+
+        list.forEach(acc => {
+          const info = getAccountDeltaInfo(acc);
+          totalWealth += info.balance;
+          totalBaseline += info.baseline;
+          if (info.diff > 0.009) savingCount++;
+          else if (info.diff < -0.009) disSavingCount++;
+        });
+
+        totalWealth = Number(totalWealth.toFixed(2));
+        totalBaseline = Number(totalBaseline.toFixed(2));
+        const diff = Number((totalWealth - totalBaseline).toFixed(2));
+        const pct = totalBaseline > 0 ? Number(((diff / totalBaseline) * 100).toFixed(1)) : 0;
+
+        let status = "flat";
+        let title = "Sin variación global";
+        let badge = "EQUILIBRADO";
+        if (diff > 0.009) {
+          status = "ok";
+          title = "Total ahorrado";
+          badge = "AHORRANDO";
+        } else if (diff < -0.009) {
+          status = "over";
+          title = "Total desahorrado";
+          badge = "DESAHORRANDO";
+        }
+
+        return { totalWealth, totalBaseline, diff, pct, status, title, badge, savingCount, disSavingCount };
+      }
 
       function downloadBlobFile(content, filename, mimeType) {
         const blob = new Blob([content], { type: mimeType });
@@ -962,10 +1058,13 @@
         });
         lines.push("");
 
-        const totalWealth = state.wealthAccounts.reduce((s, a) => s + (Number(a.balance) || 0), 0);
-        lines.push("PATRIMONIO ACUMULADO: " + fmtEur(totalWealth));
+        const wInfo = getWealthDeltaInfo();
+        lines.push("PATRIMONIO ACUMULADO: " + fmtEur(wInfo.totalWealth));
+        lines.push(`- Suma de referencias: ${fmtEur(wInfo.totalBaseline)}`);
+        lines.push(`- Balance global: ${wInfo.title} (${fmtSignedEur(wInfo.diff)})`);
         state.wealthAccounts.forEach(acc => {
-          lines.push(`- ${acc.name} (${acc.bank || "Banco"}): ${fmtEur(acc.balance)}`);
+          const aInfo = getAccountDeltaInfo(acc);
+          lines.push(`- ${acc.name} (${acc.bank || "Banco"}): ${fmtEur(aInfo.balance)} | Ref.: ${fmtEur(aInfo.baseline)} | ${aInfo.label}: ${fmtSignedEur(aInfo.diff)}`);
         });
         lines.push("");
 
@@ -1000,10 +1099,9 @@
         const savingPockets = mData.plan.pockets.filter(p => p.role === "saving");
         const spendingPockets = mData.plan.pockets.filter(p => p.role !== "saving");
         const totalSaving = savingPockets.reduce((s, p) => s + (Number(p.amount) || 0), 0);
-        const totalBudget = spendingPockets.reduce((s, p) => s + (Number(p.amount) || 0), 0);
         const totalSpent = mData.transactions.filter(t => t.kind === "expense").reduce((s, t) => s + (Number(t.amount) || 0), 0);
         const totalFree = spendingPockets.reduce((s, p) => s + getPocketStats(mData, p).remaining, 0);
-        const totalWealth = state.wealthAccounts.reduce((s, a) => s + (Number(a.balance) || 0), 0);
+        const wInfo = getWealthDeltaInfo();
 
         const pocketRows = spendingPockets.map(p => {
           const st = getPocketStats(mData, p);
@@ -1016,11 +1114,17 @@
           </tr>`;
         }).join("");
 
-        const wealthRows = state.wealthAccounts.map(acc => `<tr>
-          <td>${escapeHtmlStr(acc.name)}</td>
-          <td>${escapeHtmlStr(acc.bank || "")}</td>
-          <td style="font-weight:700">${fmtEur(acc.balance)}</td>
-        </tr>`).join("");
+        const wealthRows = state.wealthAccounts.map(acc => {
+          const aInfo = getAccountDeltaInfo(acc);
+          const color = aInfo.diff < 0 ? "#dc2626" : aInfo.diff > 0 ? "#16a34a" : "#475569";
+          return `<tr>
+            <td>${escapeHtmlStr(acc.name)}</td>
+            <td>${escapeHtmlStr(acc.bank || "")}</td>
+            <td>${fmtEur(aInfo.baseline)}</td>
+            <td style="font-weight:700">${fmtEur(aInfo.balance)}</td>
+            <td style="color:${color};font-weight:700">${fmtSignedEur(aInfo.diff)}</td>
+          </tr>`;
+        }).join("");
 
         const txRows = mData.transactions.length === 0
           ? `<tr><td colspan="4">Sin movimientos registrados en este mes.</td></tr>`
@@ -1066,7 +1170,8 @@
       <div class="kpi"><div class="kpi-lbl">Ahorro asignado</div><div class="kpi-val" style="color:#16a34a">${fmtEur(totalSaving)}</div></div>
       <div class="kpi"><div class="kpi-lbl">Gastado</div><div class="kpi-val">${fmtEur(totalSpent)}</div></div>
       <div class="kpi"><div class="kpi-lbl">Libre para gastar</div><div class="kpi-val" style="color:${totalFree < 0 ? "#dc2626" : "#16a34a"}">${fmtEur(totalFree)}</div></div>
-      <div class="kpi"><div class="kpi-lbl">Patrimonio total</div><div class="kpi-val" style="color:#2563eb">${fmtEur(totalWealth)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Patrimonio total</div><div class="kpi-val" style="color:#2563eb">${fmtEur(wInfo.totalWealth)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">${escapeHtmlStr(wInfo.title)}</div><div class="kpi-val" style="color:${wInfo.diff < 0 ? "#dc2626" : "#16a34a"}">${fmtSignedEur(wInfo.diff)}</div></div>
     </div>
 
     <h2>Topes y Bolsillos de Gasto</h2>
@@ -1075,9 +1180,9 @@
       <tbody>${pocketRows}</tbody>
     </table>
 
-    <h2>Patrimonio Acumulado</h2>
+    <h2>Patrimonio Acumulado por Cuenta (Ref. total: ${fmtEur(wInfo.totalBaseline)})</h2>
     <table>
-      <thead><tr><th>Cuenta / Hucha</th><th>Entidad</th><th>Saldo</th></tr></thead>
+      <thead><tr><th>Cuenta / Hucha</th><th>Entidad</th><th>Referencia</th><th>Saldo actual</th><th>Ahorrado / Desahorrado</th></tr></thead>
       <tbody>${wealthRows}</tbody>
     </table>
 
@@ -1103,6 +1208,7 @@
         downloadBlobFile(doc, `control-cuentas-${state.currentMonth}.html`, "text/html;charset=utf-8");
         showToast("Archivo .HTML exportado (incluye copia restaurable).");
       }
+
       function exportFullBackupJson() {
         const today = new Date().toISOString().slice(0, 10);
         const payload = JSON.stringify(state, null, 2);
@@ -1147,7 +1253,11 @@
                   `Se han detectado ${monthCount} mes(es) y ${wealthCount} cuenta(s) de patrimonio en "${file.name}". ¿Quieres restaurar estos datos en este dispositivo?`,
                   "Sí, restaurar datos",
                   () => {
-                    if (!Array.isArray(parsed.wealthAccounts)) parsed.wealthAccounts = [];
+                    if (!Array.isArray(parsed.wealthAccounts)) {
+                      parsed.wealthAccounts = [];
+                    } else {
+                      normalizeWealthList(parsed);
+                    }
                     if (!parsed.currentMonth) parsed.currentMonth = "2026-12";
                     if (!parsed.activeTab) parsed.activeTab = "dashboard";
                     ensureMonth(parsed, parsed.currentMonth);
@@ -1168,7 +1278,6 @@
         }
         inp.click();
       }
-
 
       function renderQuickBar(mData) {
         const bar = document.getElementById("quickBar");
@@ -1890,22 +1999,76 @@
         const container = document.getElementById("panel-wealth");
         container.innerHTML = "";
 
-        const totalWealth = state.wealthAccounts.reduce((s, a) => s + (Number(a.balance) || 0), 0);
+        const wInfo = getWealthDeltaInfo();
         const monthlySaving = mData.plan.pockets.filter(p => p.role === "saving").reduce((s, p) => s + (Number(p.amount) || 0), 0);
 
+        // 1. Tarjeta General: Total acumulado + Suma de ahorros/desahorros
         const topCard = el("div", "card");
-        topCard.appendChild(el("span", "badge save", "PATRIMONIO Y AHORRO ACUMULADO"));
-        topCard.appendChild(el("h2", "card-title", "Total acumulado en tus cuentas"));
-        const bigTot = el("div", "big-amount ok", fmtEur(totalWealth));
-        bigTot.style.marginTop = "6px";
+        const topHdr = el("div", "card-header");
+        const topLeft = el("div");
+        topLeft.appendChild(el("span", "badge save", "PATRIMONIO Y AHORRO ACUMULADO"));
+        topLeft.appendChild(el("h2", "card-title", "Total acumulado en tus cuentas"));
+        topHdr.appendChild(topLeft);
+
+        const globalPillClass = wInfo.status === "ok" ? "ok" : wInfo.status === "over" ? "over" : "warn";
+        topHdr.appendChild(el("span", "pace-pill " + globalPillClass, wInfo.badge));
+        topCard.appendChild(topHdr);
+
+        const bigTot = el("div", "big-amount ok", fmtEur(wInfo.totalWealth));
+        bigTot.style.marginTop = "4px";
         topCard.appendChild(bigTot);
-        topCard.appendChild(el("div", "card-sub", "Suma de saldos en otros bancos, huchas y cuentas de ahorro."));
+        topCard.appendChild(el("div", "card-sub", "Suma de saldos actuales · Base total de referencia: " + fmtEur(wInfo.totalBaseline)));
+
+        const globalDeltaBox = el("div", "daily-box");
+        globalDeltaBox.style.marginTop = "12px";
+        globalDeltaBox.style.borderColor = wInfo.status === "ok"
+          ? "rgba(34,197,94,0.45)"
+          : wInfo.status === "over"
+            ? "rgba(239,68,68,0.45)"
+            : "rgba(255,255,255,0.14)";
+
+        const gdLeft = el("div");
+        const gdTitle = wInfo.status === "ok"
+          ? "Balance total: Vas ahorrando (" + (wInfo.pct >= 0 ? "+" : "") + wInfo.pct + "%)"
+          : wInfo.status === "over"
+            ? "Balance total: Vas desahorrando (" + wInfo.pct + "%)"
+            : "Balance total: Sin cambios respecto a las referencias";
+        gdLeft.appendChild(el("div", "stat-label", gdTitle));
+        gdLeft.appendChild(el("div", "card-sub", wInfo.savingCount + " subiendo · " + wInfo.disSavingCount + " bajando"));
+
+        const gdRight = el("div", "daily-val " + (wInfo.status === "ok" ? "ok" : wInfo.status === "over" ? "over" : ""), fmtSignedEur(wInfo.diff));
+        globalDeltaBox.appendChild(gdLeft);
+        globalDeltaBox.appendChild(gdRight);
+        topCard.appendChild(globalDeltaBox);
 
         const btnRow = el("div", "btn-row");
         const addAccBtn = el("button", "btn primary small", "+ Añadir cuenta / hucha");
         addAccBtn.type = "button";
         addAccBtn.addEventListener("click", () => openWealthAccountModal(null));
         btnRow.appendChild(addAccBtn);
+
+        if (state.wealthAccounts.length > 0) {
+          const resetAllRefsBtn = el("button", "btn small", "📌 Fijar todas hoy");
+          resetAllRefsBtn.type = "button";
+          resetAllRefsBtn.addEventListener("click", () => {
+            const todayStr = "Ref. " + new Date().toLocaleDateString("es-ES");
+            openConfirm(
+              "Fijar referencia en todas las cuentas",
+              `¿Quieres fijar el saldo actual de cada cuenta como nueva referencia (${todayStr}) para empezar a medir ahorro/desahorro desde hoy?`,
+              "Sí, fijar todas",
+              () => {
+                state.wealthAccounts.forEach(acc => {
+                  acc.baseline = Number((Number(acc.balance) || 0).toFixed(2));
+                  acc.baselineLabel = todayStr;
+                });
+                saveState();
+                renderWealth(mData);
+                showToast("Referencias actualizadas en todas las cuentas.");
+              }
+            );
+          });
+          btnRow.appendChild(resetAllRefsBtn);
+        }
 
         if (monthlySaving > 0) {
           const pushSaveBtn = el("button", "btn success small", "Sumar ahorro del mes (+" + fmtEur(monthlySaving) + ")");
@@ -1935,19 +2098,47 @@
         topCard.appendChild(btnRow);
         container.appendChild(topCard);
 
+        // 2. Tarjeta Individual por Cuenta / Hucha con su propio Ahorrado / Desahorrado
         state.wealthAccounts.forEach((acc, idx) => {
+          const aInfo = getAccountDeltaInfo(acc);
           const card = el("div", "card");
+
           const hdr = el("div", "card-header");
           const left = el("div");
           left.appendChild(el("span", "badge custom", acc.bank || "Banco"));
           left.appendChild(el("h3", "card-title", acc.name || "Cuenta de ahorro"));
-          const pct = totalWealth > 0 ? Math.round(((Number(acc.balance) || 0) / totalWealth) * 100) : 0;
-          left.appendChild(el("div", "card-sub", pct + "% del patrimonio total"));
+          const pct = wInfo.totalWealth > 0 ? Math.round((aInfo.balance / wInfo.totalWealth) * 100) : 0;
+          left.appendChild(el("div", "card-sub", pct + "% del total · " + (acc.baselineLabel || "Ref.") + ": " + fmtEur(aInfo.baseline)));
           hdr.appendChild(left);
 
-          const right = el("div", "big-amount ok", fmtEur(acc.balance));
+          const right = el("div");
+          right.style.textAlign = "right";
+          right.appendChild(el("div", "big-amount " + (aInfo.status === "over" ? "over" : "ok"), fmtEur(aInfo.balance)));
           hdr.appendChild(right);
           card.appendChild(hdr);
+
+          // Barra/Caja individual de ahorro o desahorro de esta cuenta
+          const accDeltaBox = el("div", "daily-box");
+          accDeltaBox.style.margin = "8px 0";
+          accDeltaBox.style.borderColor = aInfo.status === "ok"
+            ? "rgba(34,197,94,0.45)"
+            : aInfo.status === "over"
+              ? "rgba(239,68,68,0.45)"
+              : "rgba(255,255,255,0.12)";
+
+          const adLeft = el("div");
+          const adTitle = aInfo.status === "ok"
+            ? "Ahorrado en esta cuenta (" + (aInfo.pct >= 0 ? "+" : "") + aInfo.pct + "%)"
+            : aInfo.status === "over"
+              ? "Desahorrado en esta cuenta (" + aInfo.pct + "%)"
+              : "Sin cambios en esta cuenta";
+          adLeft.appendChild(el("div", "stat-label", adTitle));
+          adLeft.appendChild(el("div", "card-sub", "Inicial: " + fmtEur(aInfo.baseline) + " → Actual: " + fmtEur(aInfo.balance)));
+
+          const adRight = el("div", "daily-val " + (aInfo.status === "ok" ? "ok" : aInfo.status === "over" ? "over" : ""), fmtSignedEur(aInfo.diff));
+          accDeltaBox.appendChild(adLeft);
+          accDeltaBox.appendChild(adRight);
+          card.appendChild(accDeltaBox);
 
           const row = el("div", "btn-row");
           const plusBtn = el("button", "btn small success", "+ Sumar");
@@ -1957,6 +2148,24 @@
           const minusBtn = el("button", "btn small", "− Retirar");
           minusBtn.type = "button";
           minusBtn.addEventListener("click", () => openWealthAdjustModal(acc.id, "sub"));
+
+          const refBtn = el("button", "btn small", "📌 Fijar ref.");
+          refBtn.type = "button";
+          refBtn.addEventListener("click", () => {
+            const todayStr = "Ref. " + new Date().toLocaleDateString("es-ES");
+            openConfirm(
+              "Fijar referencia de " + acc.name,
+              `¿Quieres poner el saldo actual (${fmtEur(aInfo.balance)}) como nueva referencia de "${acc.name}"?`,
+              "Sí, fijar referencia",
+              () => {
+                acc.baseline = aInfo.balance;
+                acc.baselineLabel = todayStr;
+                saveState();
+                renderWealth(mData);
+                showToast("Referencia fijada en " + acc.name + ".");
+              }
+            );
+          });
 
           const editBtn = el("button", "btn small", "Editar");
           editBtn.type = "button";
@@ -1980,6 +2189,7 @@
 
           row.appendChild(plusBtn);
           row.appendChild(minusBtn);
+          row.appendChild(refBtn);
           row.appendChild(editBtn);
           row.appendChild(delBtn);
           card.appendChild(row);
@@ -2031,24 +2241,43 @@
         g3.appendChild(balInp);
         body.appendChild(g3);
 
+        const g4 = el("div", "field-group");
+        g4.appendChild(el("label", "field-label", "Saldo inicial / referencia (€)"));
+        const baseInp = el("input", "input");
+        baseInp.type = "number";
+        baseInp.inputMode = "decimal";
+        baseInp.step = "0.01";
+        baseInp.value = existing ? String(typeof existing.baseline === "number" ? existing.baseline : (existing.balance || 0)) : "";
+        baseInp.placeholder = "Dejar vacío para usar el saldo actual";
+        g4.appendChild(baseInp);
+        body.appendChild(g4);
+
         const saveBtn = el("button", "btn primary", "Guardar");
         saveBtn.type = "button";
         saveBtn.style.width = "100%";
         saveBtn.addEventListener("click", () => {
           const cleanName = (nameInp.value || "").trim() || "Cuenta de ahorro";
           const cleanBank = (bankInp.value || "").trim() || "Banco";
-          const cleanBal = parseFloat(String(balInp.value).replace(",", ".")) || 0;
+          const cleanBal = Number((parseFloat(String(balInp.value).replace(",", ".")) || 0).toFixed(2));
+          const rawBase = String(baseInp.value || "").trim();
+          const cleanBase = rawBase === ""
+            ? cleanBal
+            : Number((parseFloat(rawBase.replace(",", ".")) || 0).toFixed(2));
+
           if (existing) {
             existing.name = cleanName;
             existing.bank = cleanBank;
             existing.balance = cleanBal;
+            existing.baseline = cleanBase;
           } else {
-            state.wealthAccounts.push({
+            state.wealthAccounts.push(normalizeWealthAccount({
               id: "w_" + Date.now(),
               name: cleanName,
               bank: cleanBank,
-              balance: cleanBal
-            });
+              balance: cleanBal,
+              baseline: cleanBase,
+              baselineLabel: "Ref. " + new Date().toLocaleDateString("es-ES")
+            }));
           }
           saveState();
           modal.classList.remove("open");
