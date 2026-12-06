@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e3a5f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Destino Cultura" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>Ficha de Tránsito · Destino Cultura</title>
+  <style>
+    :root {
+      --bg-outer: #ebe5d8;
+      --paper: #faf6ed;
+      --paper-tint: #f3ecdd;
+      --ink: #1f242c;
+      --ink-soft: #57606e;
+      --cobalt: #1e3a5f;
+      --cobalt-soft: #e6ecf4;
+      --gold: #9a7428;
+      --gold-bg: #f6eedc;
+      --line: #d8cfc0;
+      --rule-blue: rgba(30, 58, 95, 0.08);
+      --shadow: 0 18px 42px rgba(24, 34, 48, 0.14), 0 2px 8px rgba(24, 34, 48, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 14px;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(154, 116, 40, 0.10), transparent 42%),
+        radial-gradient(circle at 85% 85%, rgba(30, 58, 95, 0.10), transparent 45%),
+        var(--bg-outer);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+    }
+
+    .widget-card {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      background-color: var(--paper);
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 27px,
+        var(--rule-blue) 28px
+      );
+      border: 1px solid #cfc4b0;
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 20px 20px 26px;
+      overflow: hidden;
+    }
+
+    .widget-card::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 1px solid rgba(154, 116, 40, 0.28);
+      border-radius: 16px;
+      pointer-events: none;
+    }
+
+    .watermark {
+      position: absolute;
+      right: -12px;
+      bottom: 24px;
+      width: 138px;
+      height: 138px;
+      opacity: 0.065;
+      pointer-events: none;
+      color: var(--cobalt);
+    }
+
+    .catalog-hole {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--bg-outer);
+      border: 1px solid #c5b9a3;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.16);
+      margin: 16px auto 0;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--cobalt);
+      position: relative;
+      z-index: 1;
+    }
+
+    .call-number {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--cobalt);
+      font-weight: 700;
+      background: var(--cobalt-soft);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .postmark {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: var(--gold-bg);
+      border: 1px dashed rgba(154, 116, 40, 0.55);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .title-block {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .app-emblem {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(30, 58, 95, 0.14);
+      border: 1px solid rgba(154, 116, 40, 0.35);
+      object-fit: cover;
+      background: var(--paper);
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--cobalt);
+      letter-spacing: -0.01em;
+    }
+
+    .title-block p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--ink-soft);
+      line-height: 1.35;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 12px 0 6px;
+      scrollbar-width: none;
+      position: relative;
+      z-index: 1;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #fff;
+    }
+
+    .quote-box {
+      position: relative;
+      z-index: 1;
+      margin-top: 10px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--gold);
+      border-radius: 14px;
+      padding: 18px 16px 16px;
+      min-height: 158px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .quote-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .quote-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--gold);
+    }
+
+    .custom-badge {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--cobalt);
+      background: var(--cobalt-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .quote-text {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 17.5px;
+      line-height: 1.48;
+      color: var(--ink);
+    }
+
+    .quote-footer {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--ink-soft);
+    }
+
+    .icon-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--cobalt);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-btn.fav-active {
+      background: var(--gold-bg);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .mini-btn.danger-btn {
+      color: #8b2e2e;
+      border-color: rgba(139, 46, 46, 0.3);
+      background: #fdf4f4;
+    }
+
+    .primary-actions {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-next {
+      background: var(--cobalt);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-breathe {
+      background: var(--gold-bg);
+      color: var(--gold);
+      border: 1px solid rgba(154, 116, 40, 0.45);
+      border-radius: 12px;
+      padding: 12px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .secondary-bar {
+      position: relative;
+      z-index: 1;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--cobalt);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 2px;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 28, 40, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--paper);
+      border: 1px solid #cfc4b0;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .modal-card h2 {
+      margin: 0 0 6px;
+      font-family: Georgia, serif;
+      font-size: 18px;
+      color: var(--cobalt);
+    }
+
+    .modal-card p {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--ink-soft);
+      line-height: 1.45;
+    }
+
+    .breath-circle {
+      width: 122px;
+      height: 122px;
+      margin: 14px auto;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--cobalt-soft), #d6e2f0);
+      border: 2px solid var(--cobalt);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 4s ease-in-out;
+    }
+
+    .breath-circle.expand {
+      transform: scale(1.16);
+    }
+
+    .breath-phase {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cobalt);
+    }
+
+    .breath-timer {
+      font-family: ui-monospace, monospace;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 13.5px;
+      background: #fff;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--cobalt);
+      color: #fff;
+      font-size: 12.5px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <main class="widget-card" aria-label="Ficha de ánimo y enfoque">
+    <svg class="watermark" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.5">
+      <circle cx="84" cy="36" r="24" stroke-dasharray="4 3"/>
+      <line x1="56" y1="30" x2="112" y2="30"/>
+      <line x1="56" y1="42" x2="112" y2="42"/>
+      <path d="M18 86 C32 80, 48 82, 60 90 C72 82, 88 80, 102 86 L102 52 C88 46, 72 48, 60 56 C48 48, 32 46, 18 52 Z"/>
+      <line x1="60" y1="56" x2="60" y2="90"/>
+    </svg>
+
+    <div class="header-meta">
+      <span class="call-number">SIGNATURA · CULT-2026</span>
+      <span class="postmark">Tránsito → Cultura</span>
+    </div>
+
+    <div class="title-block">
+      <img class="app-emblem" src="./icon-192.png" alt="Icono Destino Cultura" />
+      <div>
+        <h1>Ex-Libris de Tránsito</h1>
+        <p>Cumples tu turno, proteges tu energía y sigues rumbo a tu plaza.</p>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-cat="all">Todas</button>
+      <button class="tab-btn" data-cat="correos">En Correos de paso</button>
+      <button class="tab-btn" data-cat="cultura">Destino: Cultura</button>
+      <button class="tab-btn" data-cat="calma">Calma y límites</button>
+      <button class="tab-btn" data-cat="favs">Guardadas</button>
+    </div>
+
+    <section class="quote-box" aria-live="polite">
+      <div>
+        <div class="quote-top-row">
+          <span class="quote-tag" id="quoteTag">Destino: Cultura</span>
+          <span class="custom-badge" id="customBadge" style="display:none;">Su nota</span>
+        </div>
+        <p class="quote-text" id="quoteText"></p>
+      </div>
+      <div class="quote-footer">
+        <span id="quoteCounter">1 / 30</span>
+        <div class="icon-actions">
+          <button class="mini-btn danger-btn" id="deleteBtn" style="display:none;" title="Borrar nota propia">Borrar</button>
+          <button class="mini-btn" id="favBtn" title="Guardar frase">☆ Guardar</button>
+          <button class="mini-btn" id="copyBtn" title="Copiar frase">Copiar</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="primary-actions">
+      <button class="btn-next" id="nextBtn">Siguiente ficha →</button>
+      <button class="btn-breathe" id="breatheBtn">Soltar el turno (45s)</button>
+    </div>
+
+    <div class="secondary-bar">
+      <button class="link-btn" id="addModalBtn">+ Añadir nota propia</button>
+      <button class="link-btn" id="installModalBtn">Guardar en el móvil</button>
+    </div>
+
+    <div class="catalog-hole" aria-hidden="true"></div>
+  </main>
+
+  <div class="modal-backdrop" id="breatheModal">
+    <div class="modal-card">
+      <h2>Soltar el turno</h2>
+      <p>45 segundos para dejar las prisas y los encargos de Correos fuera antes de abrir el temario.</p>
+      <div class="breath-circle" id="breathCircle">
+        <span class="breath-phase" id="breathPhase">Inspira</span>
+        <span class="breath-timer" id="breathTimer">45s</span>
+      </div>
+      <div class="modal-actions">
+        <button class="mini-btn" id="closeBreatheBtn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal-card">
+      <h2>Nueva ficha personal</h2>
+      <p>Quedará guardada en su navegador (y en el acceso directo de su móvil) aunque cierre la página.</p>
+      <select id="newCat">
+        <option value="cultura">Destino: Cultura</option>
+        <option value="correos">En Correos de paso</option>
+        <option value="calma">Calma y límites</option>
+      </select>
+      <textarea id="newText" rows="3" placeholder="Ej.: Cada tema repasado hoy me acerca un paso más a bibliotecas y museos..."></textarea>
+      <div class="modal-actions">
+        <button class="mini-btn" id="cancelAddBtn">Cancelar</button>
+        <button class="btn-next" id="saveAddBtn" style="padding:8px 14px;">Guardar ficha</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="installModal">
+    <div class="modal-card" style="text-align:left;">
+      <h2 style="text-align:center;">Tenerla como app en el móvil</h2>
+      <p><strong>En Android (Chrome):</strong> Pulsa los tres puntos arriba a la derecha y elige <em>«Añadir a pantalla de inicio»</em>. Sus notas y favoritas se guardan en este navegador.</p>
+      <p><strong>En iPhone (Safari):</strong> Pulsa el icono de compartir abajo y elige <em>«Añadir a pantalla de inicio»</em>.</p>
+      <div class="modal-actions">
+        <button class="btn-next" id="closeInstallBtn" style="padding:8px 16px;">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const defaultQuotes = [
+      {
+            "id": 1,
+            "cat": "correos",
+            "label": "En Correos de paso",
+            "text": "En Correos estás de paso; tu verdadero destino está en el Ministerio de Cultura."
+      },
+      {
+            "id": 2,
+            "cat": "correos",
+            "label": "En Correos de paso",
+            "text": "Que otros intenten cargarte su trabajo habla de su comodidad, no de tu obligación."
+      },
+      {
+            "id": 3,
+            "cat": "correos",
+            "label": "En Correos de paso",
+            "text": "No necesitas demostrar nada a quien solo quiere delegar lo suyo y dar lecciones desde la barrera."
+      },
+      {
+            "id": 4,
+            "cat": "correos",
+            "label": "En Correos de paso",
+            "text": "Haz tu parte con profesionalidad, marca tu ritmo y no cargues con mochilas que no llevan tu nombre."
+      },
+      {
+            "id": 5,
+            "cat": "correos",
+            "label": "En Correos de paso",
+            "text": "Cuando alguien te diga cómo hacer lo que ya sabes, asiente con calma y guarda tu energía para tus apuntes."
+      },
+      {
+            "id": 6,
+            "cat": "correos",
+            "label": "En Correos de paso",
+            "text": "Este puesto es un puente temporal; no te instales emocionalmente en lo que solo es un tramo."
+      },
+      {
+            "id": 7,
+            "cat": "correos",
+            "label": "En Correos de paso",
+            "text": "Que alguien te explique lo obvio no convierte su opinión en ley ni tu trabajo en deficiente."
+      },
+      {
+            "id": 8,
+            "cat": "correos",
+            "label": "En Correos de paso",
+            "text": "Cumples tu jornada con dignidad y cabeza alta, sabiendo que tu meta real está en otro sitio."
+      },
+      {
+            "id": 9,
+            "cat": "correos",
+            "label": "En Correos de paso",
+            "text": "Dejar caer un encargo extra no es ser mala compañera; es cuidar lo que a ti te toca sacar adelante."
+      },
+      {
+            "id": 10,
+            "cat": "correos",
+            "label": "En Correos de paso",
+            "text": "Cada día que pasa en Correos es un día menos en el camino hacia tu destino."
+      },
+      {
+            "id": 11,
+            "cat": "cultura",
+            "label": "Destino: Cultura",
+            "text": "Cada hora que sacas para estudiar te acerca a un lugar donde se cuida el patrimonio, los libros y el saber."
+      },
+      {
+            "id": 12,
+            "cat": "cultura",
+            "label": "Destino: Cultura",
+            "text": "Tu paciencia y tu constancia valen oro; en Cultura tendrán el espacio que merecen."
+      },
+      {
+            "id": 13,
+            "cat": "cultura",
+            "label": "Destino: Cultura",
+            "text": "Hoy clasificas envíos de paso; mañana estarás rodeada de archivos, museos y proyectos culturales."
+      },
+      {
+            "id": 14,
+            "cat": "cultura",
+            "label": "Destino: Cultura",
+            "text": "No te midas por la prisa de un turno, mídete por la constancia con la que preparas tu oposición."
+      },
+      {
+            "id": 15,
+            "cat": "cultura",
+            "label": "Destino: Cultura",
+            "text": "Quien tiene un propósito claro no pierde el norte por el ruido del camino."
+      },
+      {
+            "id": 16,
+            "cat": "cultura",
+            "label": "Destino: Cultura",
+            "text": "Imagínate cruzando la puerta de tu destino en Cultura: ese futuro se construye en las páginas que lees hoy."
+      },
+      {
+            "id": 17,
+            "cat": "cultura",
+            "label": "Destino: Cultura",
+            "text": "El temario pesa a ratos, pero pesa mucho más quedarse a medias cuando tienes tu meta tan clara."
+      },
+      {
+            "id": 18,
+            "cat": "cultura",
+            "label": "Destino: Cultura",
+            "text": "Tu sensibilidad, tu cuidado por los detalles y tus ganas de aprender encajan de lleno en el ámbito cultural."
+      },
+      {
+            "id": 19,
+            "cat": "cultura",
+            "label": "Destino: Cultura",
+            "text": "Un esquema bien hecho hoy es un ladrillo firme en tu plaza del Ministerio de Cultura."
+      },
+      {
+            "id": 20,
+            "cat": "cultura",
+            "label": "Destino: Cultura",
+            "text": "No tienes que correr más que nadie; solo tienes que seguir avanzando sin soltar el hilo."
+      },
+      {
+            "id": 21,
+            "cat": "calma",
+            "label": "Calma y límites",
+            "text": "Ser buena compañera no significa decir que sí a todo ni absorber las prisas de los demás."
+      },
+      {
+            "id": 22,
+            "cat": "calma",
+            "label": "Calma y límites",
+            "text": "«Ahora mismo estoy con lo mío, en cuanto termine lo veo» es una frase completa y elegante."
+      },
+      {
+            "id": 23,
+            "cat": "calma",
+            "label": "Calma y límites",
+            "text": "Tu mente es un espacio valioso: no dejes que los encargos ajenos ocupen el sitio de tu temario."
+      },
+      {
+            "id": 24,
+            "cat": "calma",
+            "label": "Calma y límites",
+            "text": "Al cruzar la puerta de salida, el turno termina. Tu tarde te pertenece a ti y a tu futuro."
+      },
+      {
+            "id": 25,
+            "cat": "calma",
+            "label": "Calma y límites",
+            "text": "Paso firme, cabeza tranquila y mirada puesta en tu plaza."
+      },
+      {
+            "id": 26,
+            "cat": "calma",
+            "label": "Calma y límites",
+            "text": "Respirar hondo antes de contestar te devuelve el mando de tu calma."
+      },
+      {
+            "id": 27,
+            "cat": "calma",
+            "label": "Calma y límites",
+            "text": "No tienes que llevarte a casa el tono ni la comodidad de quienes te rodean en el trabajo."
+      },
+      {
+            "id": 28,
+            "cat": "calma",
+            "label": "Calma y límites",
+            "text": "Poner un límite suave y firme a tiempo te ahorra horas de cansancio por la tarde."
+      },
+      {
+            "id": 29,
+            "cat": "calma",
+            "label": "Calma y límites",
+            "text": "Descansar también es parte del estudio: cuida tu cabeza para poder seguir mañana."
+      },
+      {
+            "id": 30,
+            "cat": "calma",
+            "label": "Calma y límites",
+            "text": "Hoy has hecho lo que tocaba; lo que quede suelto fuera de tu horario no es tuyo."
+      }
+];
+
+    let customQuotes = JSON.parse(localStorage.getItem("cultura_custom_quotes") || "[]");
+    let favIds = JSON.parse(localStorage.getItem("cultura_fav_ids") || "[1, 11]");
+    let currentCat = "all";
+    let currentIndex = 0;
+
+    const quoteTag = document.getElementById("quoteTag");
+    const customBadge = document.getElementById("customBadge");
+    const quoteText = document.getElementById("quoteText");
+    const quoteCounter = document.getElementById("quoteCounter");
+    const favBtn = document.getElementById("favBtn");
+    const deleteBtn = document.getElementById("deleteBtn");
+    const toast = document.getElementById("toast");
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function getAllQuotes() {
+      return [...defaultQuotes, ...customQuotes];
+    }
+
+    function getFilteredQuotes() {
+      const all = getAllQuotes();
+      if (currentCat === "all") return all;
+      if (currentCat === "favs") return all.filter(q => favIds.includes(q.id));
+      return all.filter(q => q.cat === currentCat);
+    }
+
+    function renderQuote() {
+      const list = getFilteredQuotes();
+      if (list.length === 0) {
+        quoteTag.textContent = currentCat === "favs" ? "Guardadas" : "Sin fichas";
+        customBadge.style.display = "none";
+        deleteBtn.style.display = "none";
+        quoteText.textContent = currentCat === "favs"
+          ? "Aún no tienes fichas guardadas. Pulsa «Guardar» en cualquier frase que quieras tener a mano."
+          : "No hay fichas en esta vista todavía.";
+        quoteCounter.textContent = "0 / 0";
+        favBtn.classList.remove("fav-active");
+        favBtn.textContent = "☆ Guardar";
+        return;
+      }
+      if (currentIndex >= list.length) currentIndex = 0;
+      const item = list[currentIndex];
+      const isCustom = !!item.custom;
+      quoteTag.textContent = item.label;
+      customBadge.style.display = isCustom ? "inline-block" : "none";
+      deleteBtn.style.display = isCustom ? "inline-block" : "none";
+      quoteText.textContent = "«" + item.text + "»";
+      quoteCounter.textContent = `${currentIndex + 1} / ${list.length}`;
+      const isFav = favIds.includes(item.id);
+      favBtn.classList.toggle("fav-active", isFav);
+      favBtn.textContent = isFav ? "★ Guardada" : "☆ Guardar";
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentCat = btn.dataset.cat;
+        currentIndex = 0;
+        renderQuote();
+      });
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      const list = getFilteredQuotes();
+      if (list.length > 0) {
+        currentIndex = (currentIndex + 1) % list.length;
+        renderQuote();
+      }
+    });
+
+    favBtn.addEventListener("click", () => {
+      const list = getFilteredQuotes();
+      if (!list.length) return;
+      const item = list[currentIndex];
+      if (favIds.includes(item.id)) {
+        favIds = favIds.filter(id => id !== item.id);
+        showToast("Quitada de guardadas");
+      } else {
+        favIds.push(item.id);
+        showToast("Ficha guardada");
+      }
+      localStorage.setItem("cultura_fav_ids", JSON.stringify(favIds));
+      renderQuote();
+    });
+
+    deleteBtn.addEventListener("click", () => {
+      const list = getFilteredQuotes();
+      if (!list.length) return;
+      const item = list[currentIndex];
+      if (!item.custom) return;
+      customQuotes = customQuotes.filter(q => q.id !== item.id);
+      favIds = favIds.filter(id => id !== item.id);
+      localStorage.setItem("cultura_custom_quotes", JSON.stringify(customQuotes));
+      localStorage.setItem("cultura_fav_ids", JSON.stringify(favIds));
+      showToast("Nota borrada");
+      renderQuote();
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", () => {
+      const list = getFilteredQuotes();
+      if (!list.length) return;
+      navigator.clipboard?.writeText(list[currentIndex].text);
+      showToast("Frase copiada");
+    });
+
+    const breatheModal = document.getElementById("breatheModal");
+    const breathCircle = document.getElementById("breathCircle");
+    const breathPhase = document.getElementById("breathPhase");
+    const breathTimer = document.getElementById("breathTimer");
+    let breathInterval = null;
+
+    document.getElementById("breatheBtn").addEventListener("click", () => {
+      breatheModal.classList.add("open");
+      let remaining = 45;
+      breathTimer.textContent = remaining + "s";
+      breathPhase.textContent = "Inspira";
+      breathCircle.classList.add("expand");
+
+      clearInterval(breathInterval);
+      breathInterval = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) {
+          clearInterval(breathInterval);
+          breathTimer.textContent = "Listo";
+          breathPhase.textContent = "Turno suelto";
+          breathCircle.classList.remove("expand");
+          return;
+        }
+        breathTimer.textContent = remaining + "s";
+        const cycle = (45 - remaining) % 9;
+        if (cycle < 4) {
+          breathPhase.textContent = "Inspira";
+          breathCircle.classList.add("expand");
+        } else {
+          breathPhase.textContent = "Suelta";
+          breathCircle.classList.remove("expand");
+        }
+      }, 1000);
+    });
+
+    document.getElementById("closeBreatheBtn").addEventListener("click", () => {
+      clearInterval(breathInterval);
+      breatheModal.classList.remove("open");
+    });
+
+    const addModal = document.getElementById("addModal");
+    document.getElementById("addModalBtn").addEventListener("click", () => addModal.classList.add("open"));
+    document.getElementById("cancelAddBtn").addEventListener("click", () => addModal.classList.remove("open"));
+    document.getElementById("saveAddBtn").addEventListener("click", () => {
+      const text = document.getElementById("newText").value.trim();
+      const cat = document.getElementById("newCat").value;
+      const labels = { cultura: "Destino: Cultura", correos: "En Correos de paso", calma: "Calma y límites" };
+      if (!text) return;
+      customQuotes.push({ id: Date.now(), cat, label: labels[cat], text, custom: true });
+      localStorage.setItem("cultura_custom_quotes", JSON.stringify(customQuotes));
+      document.getElementById("newText").value = "";
+      addModal.classList.remove("open");
+      showToast("Ficha guardada en su móvil");
+      renderQuote();
+    });
+
+    const installModal = document.getElementById("installModal");
+    document.getElementById("installModalBtn").addEventListener("click", () => installModal.classList.add("open"));
+    document.getElementById("closeInstallBtn").addEventListener("click", () => installModal.classList.remove("open"));
+
+    renderQuote();
+  </script>
+</body>
+</html>
