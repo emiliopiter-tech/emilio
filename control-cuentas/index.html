@@ -2070,30 +2070,7 @@
           btnRow.appendChild(resetAllRefsBtn);
         }
 
-        if (monthlySaving > 0) {
-          const pushSaveBtn = el("button", "btn success small", "Sumar ahorro del mes (+" + fmtEur(monthlySaving) + ")");
-          pushSaveBtn.type = "button";
-          pushSaveBtn.addEventListener("click", () => {
-            const targetAcc = state.wealthAccounts[1] || state.wealthAccounts[0];
-            if (!targetAcc) {
-              openWealthAccountModal(null);
-              return;
-            }
-            targetAcc.balance = Number(((Number(targetAcc.balance) || 0) + monthlySaving).toFixed(2));
-            mData.transactions.unshift({
-              id: "tx_" + Date.now(),
-              kind: "transfer",
-              pocketId: null,
-              amount: monthlySaving,
-              note: "Ahorro del mes pasado a " + targetAcc.name,
-              dateStr: new Date().toLocaleDateString("es-ES")
-            });
-            saveState();
-            renderAll();
-            showToast("Sumados +" + fmtEur(monthlySaving) + " a " + targetAcc.name + ".");
-          });
-          btnRow.appendChild(pushSaveBtn);
-        }
+
 
         topCard.appendChild(btnRow);
         container.appendChild(topCard);
@@ -2149,6 +2126,27 @@
           minusBtn.type = "button";
           minusBtn.addEventListener("click", () => openWealthAdjustModal(acc.id, "sub"));
 
+          const isB100Acc = /b100/i.test(String(acc.bank || "") + " " + String(acc.name || "") + " " + String(acc.id || ""));
+          let addMonthlySaveBtn = null;
+          if (isB100Acc && monthlySaving > 0) {
+            addMonthlySaveBtn = el("button", "btn small success", "+ Ahorro mes (" + fmtEur(monthlySaving) + ")");
+            addMonthlySaveBtn.type = "button";
+            addMonthlySaveBtn.addEventListener("click", () => {
+              acc.balance = Number(((Number(acc.balance) || 0) + monthlySaving).toFixed(2));
+              mData.transactions.unshift({
+                id: "tx_" + Date.now(),
+                kind: "transfer",
+                pocketId: null,
+                amount: monthlySaving,
+                note: "Ahorro del mes pasado a " + acc.name,
+                dateStr: new Date().toLocaleDateString("es-ES")
+              });
+              saveState();
+              renderAll();
+              showToast("Sumados +" + fmtEur(monthlySaving) + " directamente en " + acc.name + ".");
+            });
+          }
+
           const refBtn = el("button", "btn small", "📌 Fijar ref.");
           refBtn.type = "button";
           refBtn.addEventListener("click", () => {
@@ -2189,6 +2187,7 @@
 
           row.appendChild(plusBtn);
           row.appendChild(minusBtn);
+          if (addMonthlySaveBtn) row.appendChild(addMonthlySaveBtn);
           row.appendChild(refBtn);
           row.appendChild(editBtn);
           row.appendChild(delBtn);
