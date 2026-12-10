@@ -8,11 +8,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Destino Cultura" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <title>Ficha de Tránsito · Destino Cultura</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <title>Ficha de Tránsito · Para Isabel</title>
   <style>
     :root {
       --bg-outer: #ebe5d8;
@@ -141,8 +140,11 @@
     }
 
     .app-emblem {
+      display: block;
       width: 48px;
       height: 48px;
+      min-width: 48px;
+      min-height: 48px;
       border-radius: 12px;
       flex-shrink: 0;
       box-shadow: 0 3px 8px rgba(30, 58, 95, 0.14);
@@ -167,37 +169,35 @@
       line-height: 1.35;
     }
 
-    .tabs {
+    .mode-bar {
       display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding: 12px 0 6px;
-      scrollbar-width: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
       position: relative;
       z-index: 1;
     }
 
-    .tabs::-webkit-scrollbar {
-      display: none;
+    .mode-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--cobalt);
+      background: var(--cobalt-soft);
+      padding: 5px 10px;
+      border-radius: 999px;
     }
 
-    .tab-btn {
-      flex: 0 0 auto;
-      border: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.72);
-      color: var(--ink-soft);
+    .mode-select {
+      width: auto;
+      margin: 0;
+      padding: 5px 10px;
       font-size: 12px;
       font-weight: 600;
-      padding: 6px 11px;
       border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .tab-btn.active {
-      background: var(--cobalt);
-      border-color: var(--cobalt);
-      color: #fff;
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--ink);
+      border: 1px solid var(--line);
     }
 
     .quote-box {
@@ -209,7 +209,7 @@
       border-left: 4px solid var(--gold);
       border-radius: 14px;
       padding: 18px 16px 16px;
-      min-height: 158px;
+      min-height: 168px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -451,7 +451,7 @@
   </style>
 </head>
 <body>
-  <main class="widget-card" aria-label="Ficha de ánimo y enfoque">
+  <main class="widget-card" aria-label="Ficha aleatoria de ánimo y estudio para Isabel">
     <svg class="watermark" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.5">
       <circle cx="84" cy="36" r="24" stroke-dasharray="4 3"/>
       <line x1="56" y1="30" x2="112" y2="30"/>
@@ -461,36 +461,46 @@
     </svg>
 
     <div class="header-meta">
-      <span class="call-number">SIGNATURA · CULT-2026</span>
+      <span class="call-number">EX-LIBRIS · ISABEL</span>
       <span class="postmark">Tránsito → Cultura</span>
     </div>
 
     <div class="title-block">
-      <img class="app-emblem" src="./icon-192.png" alt="Icono Destino Cultura" />
+      <img
+        class="app-emblem"
+        id="appIconImg"
+        src="icon-192.png"
+        onerror="this.onerror=null; this.src='data:image/png;base64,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';"
+        alt="Icono Destino Cultura"
+        width="48"
+        height="48"
+      />
       <div>
-        <h1>Ex-Libris de Tránsito</h1>
-        <p>Cumples tu turno, proteges tu energía y sigues rumbo a tu plaza.</p>
+        <h1>Para Isabel · Destino Cultura</h1>
+        <p>Un empujón al azar para tu turno y tu estudio rumbo a tu plaza.</p>
       </div>
     </div>
 
-    <div class="tabs" role="tablist">
-      <button class="tab-btn active" data-cat="all">Todas</button>
-      <button class="tab-btn" data-cat="correos">En Correos de paso</button>
-      <button class="tab-btn" data-cat="cultura">Destino: Cultura</button>
-      <button class="tab-btn" data-cat="calma">Calma y límites</button>
-      <button class="tab-btn" data-cat="favs">Guardadas</button>
+    <div class="mode-bar">
+      <span class="mode-pill" id="modeBadge">Modo: Aleatorio</span>
+      <select class="mode-select" id="poolSelect" aria-label="Seleccionar conjunto de frases">
+        <option value="random_all">Al azar · Todas</option>
+        <option value="random_estudio">Al azar · Solo estudio</option>
+        <option value="favs">Guardadas</option>
+        <option value="mine">Mis notas</option>
+      </select>
     </div>
 
     <section class="quote-box" aria-live="polite">
       <div>
         <div class="quote-top-row">
-          <span class="quote-tag" id="quoteTag">Destino: Cultura</span>
-          <span class="custom-badge" id="customBadge" style="display:none;">Su nota</span>
+          <span class="quote-tag" id="quoteTag">Fuerza de estudio</span>
+          <span class="custom-badge" id="customBadge" style="display:none;">Nota de Isabel</span>
         </div>
         <p class="quote-text" id="quoteText"></p>
       </div>
       <div class="quote-footer">
-        <span id="quoteCounter">1 / 30</span>
+        <span id="quoteInfo">Ficha al azar · 45 disponibles</span>
         <div class="icon-actions">
           <button class="mini-btn danger-btn" id="deleteBtn" style="display:none;" title="Borrar nota propia">Borrar</button>
           <button class="mini-btn" id="favBtn" title="Guardar frase">☆ Guardar</button>
@@ -500,7 +510,7 @@
     </section>
 
     <div class="primary-actions">
-      <button class="btn-next" id="nextBtn">Siguiente ficha →</button>
+      <button class="btn-next" id="nextBtn">Sorpréndeme 🎲</button>
       <button class="btn-breathe" id="breatheBtn">Soltar el turno (45s)</button>
     </div>
 
@@ -515,7 +525,7 @@
   <div class="modal-backdrop" id="breatheModal">
     <div class="modal-card">
       <h2>Soltar el turno</h2>
-      <p>45 segundos para dejar las prisas y los encargos de Correos fuera antes de abrir el temario.</p>
+      <p>45 segundos para dejar Correos fuera antes de abrir el temario.</p>
       <div class="breath-circle" id="breathCircle">
         <span class="breath-phase" id="breathPhase">Inspira</span>
         <span class="breath-timer" id="breathTimer">45s</span>
@@ -529,13 +539,14 @@
   <div class="modal-backdrop" id="addModal">
     <div class="modal-card">
       <h2>Nueva ficha personal</h2>
-      <p>Quedará guardada en su navegador (y en el acceso directo de su móvil) aunque cierre la página.</p>
+      <p>Quedará guardada en tu navegador (y en el acceso directo de tu móvil) aunque cierres la página.</p>
       <select id="newCat">
+        <option value="estudio">Fuerza de estudio</option>
         <option value="cultura">Destino: Cultura</option>
         <option value="correos">En Correos de paso</option>
         <option value="calma">Calma y límites</option>
       </select>
-      <textarea id="newText" rows="3" placeholder="Ej.: Cada tema repasado hoy me acerca un paso más a bibliotecas y museos..."></textarea>
+      <textarea id="newText" rows="3" placeholder="Ej.: Hoy repaso el tema 4 y me acerco un paso más a mi plaza..."></textarea>
       <div class="modal-actions">
         <button class="mini-btn" id="cancelAddBtn">Cancelar</button>
         <button class="btn-next" id="saveAddBtn" style="padding:8px 14px;">Guardar ficha</button>
@@ -546,7 +557,7 @@
   <div class="modal-backdrop" id="installModal">
     <div class="modal-card" style="text-align:left;">
       <h2 style="text-align:center;">Tenerla como app en el móvil</h2>
-      <p><strong>En Android (Chrome):</strong> Pulsa los tres puntos arriba a la derecha y elige <em>«Añadir a pantalla de inicio»</em>. Sus notas y favoritas se guardan en este navegador.</p>
+      <p><strong>En Android (Chrome):</strong> Pulsa los tres puntos arriba a la derecha y elige <em>«Añadir a pantalla de inicio»</em>. Tus notas y favoritas se guardan en este navegador.</p>
       <p><strong>En iPhone (Safari):</strong> Pulsa el icono de compartir abajo y elige <em>«Añadir a pantalla de inicio»</em>.</p>
       <div class="modal-actions">
         <button class="btn-next" id="closeInstallBtn" style="padding:8px 16px;">Entendido</button>
@@ -562,7 +573,7 @@
             "id": 1,
             "cat": "correos",
             "label": "En Correos de paso",
-            "text": "En Correos estás de paso; tu verdadero destino está en el Ministerio de Cultura."
+            "text": "Isabel, en Correos estás de paso; tu verdadero destino está en el Ministerio de Cultura."
       },
       {
             "id": 2,
@@ -592,7 +603,7 @@
             "id": 6,
             "cat": "correos",
             "label": "En Correos de paso",
-            "text": "Este puesto es un puente temporal; no te instales emocionalmente en lo que solo es un tramo."
+            "text": "Este puesto es un puente temporal, Isabel; no te instales emocionalmente en lo que solo es un tramo."
       },
       {
             "id": 7,
@@ -616,13 +627,13 @@
             "id": 10,
             "cat": "correos",
             "label": "En Correos de paso",
-            "text": "Cada día que pasa en Correos es un día menos en el camino hacia tu destino."
+            "text": "Cada día que pasa en Correos es un día menos en el camino hacia tu destino en Cultura."
       },
       {
             "id": 11,
             "cat": "cultura",
             "label": "Destino: Cultura",
-            "text": "Cada hora que sacas para estudiar te acerca a un lugar donde se cuida el patrimonio, los libros y el saber."
+            "text": "Isabel, cada hora que sacas para estudiar te acerca a un lugar donde se cuida el patrimonio, los libros y el saber."
       },
       {
             "id": 12,
@@ -646,13 +657,13 @@
             "id": 15,
             "cat": "cultura",
             "label": "Destino: Cultura",
-            "text": "Quien tiene un propósito claro no pierde el norte por el ruido del camino."
+            "text": "Quien tiene un propósito claro como el tuyo no pierde el norte por el ruido del camino."
       },
       {
             "id": 16,
             "cat": "cultura",
             "label": "Destino: Cultura",
-            "text": "Imagínate cruzando la puerta de tu destino en Cultura: ese futuro se construye en las páginas que lees hoy."
+            "text": "Imagínate cruzando la puerta de tu destino en Cultura, Isabel: ese futuro se construye en las páginas que lees hoy."
       },
       {
             "id": 17,
@@ -680,77 +691,171 @@
       },
       {
             "id": 21,
+            "cat": "estudio",
+            "label": "Fuerza de estudio",
+            "text": "Isabel, aunque hoy solo saques cuarenta minutos de estudio después del turno, estás sumando y manteniendo el hábito vivo."
+      },
+      {
+            "id": 22,
+            "cat": "estudio",
+            "label": "Fuerza de estudio",
+            "text": "La oposición no la gana quien nunca se cansa, sino quien vuelve a sentarse frente al temario incluso los días espesos."
+      },
+      {
+            "id": 23,
+            "cat": "estudio",
+            "label": "Fuerza de estudio",
+            "text": "Cada vuelta al temario fija ideas que hoy parecen sueltas; confía en el proceso aunque ahora no veas todo el mapa."
+      },
+      {
+            "id": 24,
+            "cat": "estudio",
+            "label": "Fuerza de estudio",
+            "text": "Un tema subrayado, un esquema limpio o veinte preguntas de test: hoy ya cuenta, Isabel."
+      },
+      {
+            "id": 25,
+            "cat": "estudio",
+            "label": "Fuerza de estudio",
+            "text": "Que un artículo o un bloque se resista no significa que no valgas; significa que estás entrenando la memoria donde más importa."
+      },
+      {
+            "id": 26,
+            "cat": "estudio",
+            "label": "Fuerza de estudio",
+            "text": "Estudiar trabajando tiene doble mérito: cada página que avanzas vale por dos."
+      },
+      {
+            "id": 27,
+            "cat": "estudio",
+            "label": "Fuerza de estudio",
+            "text": "No te exijas estudiar perfecta todos los días; exígete únicamente no abandonar tu mesa de estudio."
+      },
+      {
+            "id": 28,
+            "cat": "estudio",
+            "label": "Fuerza de estudio",
+            "text": "Hoy te cuesta concentrarte, pero dentro de unos meses agradecerás haber aguantado esta tarde frente a los apuntes."
+      },
+      {
+            "id": 29,
+            "cat": "estudio",
+            "label": "Fuerza de estudio",
+            "text": "El repaso silencioso de hoy es la seguridad con la que marcarás las respuestas el día del examen."
+      },
+      {
+            "id": 30,
+            "cat": "estudio",
+            "label": "Fuerza de estudio",
+            "text": "Isabel, tu futuro yo funcionaria de Cultura te está dando las gracias por cada rato que le robas al cansancio."
+      },
+      {
+            "id": 31,
+            "cat": "estudio",
+            "label": "Fuerza de estudio",
+            "text": "No mires todo lo que queda de temario; mira solo el epígrafe que tienes delante ahora mismo."
+      },
+      {
+            "id": 32,
+            "cat": "estudio",
+            "label": "Fuerza de estudio",
+            "text": "La constancia tranquila vence al agobio: paso a paso, tema a tema, plaza a plaza."
+      },
+      {
+            "id": 33,
+            "cat": "estudio",
+            "label": "Fuerza de estudio",
+            "text": "Cuando cierres el libro hoy, recuerda que estás un peldaño más arriba que ayer."
+      },
+      {
+            "id": 34,
+            "cat": "estudio",
+            "label": "Fuerza de estudio",
+            "text": "Cada ley, cada fecha y cada concepto que hoy repasas es una llave para abrir la puerta de tu plaza."
+      },
+      {
+            "id": 35,
+            "cat": "estudio",
+            "label": "Fuerza de estudio",
+            "text": "Puedes con esto, Isabel: tienes cabeza, tienes fondo y tienes un motivo precioso para seguir."
+      },
+      {
+            "id": 36,
             "cat": "calma",
             "label": "Calma y límites",
             "text": "Ser buena compañera no significa decir que sí a todo ni absorber las prisas de los demás."
       },
       {
-            "id": 22,
+            "id": 37,
             "cat": "calma",
             "label": "Calma y límites",
             "text": "«Ahora mismo estoy con lo mío, en cuanto termine lo veo» es una frase completa y elegante."
       },
       {
-            "id": 23,
+            "id": 38,
             "cat": "calma",
             "label": "Calma y límites",
-            "text": "Tu mente es un espacio valioso: no dejes que los encargos ajenos ocupen el sitio de tu temario."
+            "text": "Tu mente es un espacio valioso, Isabel: no dejes que los encargos ajenos ocupen el sitio de tu temario."
       },
       {
-            "id": 24,
+            "id": 39,
             "cat": "calma",
             "label": "Calma y límites",
-            "text": "Al cruzar la puerta de salida, el turno termina. Tu tarde te pertenece a ti y a tu futuro."
+            "text": "Al cruzar la puerta de salida, el turno termina. Tu tarde te pertenece a ti y a tu estudio."
       },
       {
-            "id": 25,
+            "id": 40,
             "cat": "calma",
             "label": "Calma y límites",
             "text": "Paso firme, cabeza tranquila y mirada puesta en tu plaza."
       },
       {
-            "id": 26,
+            "id": 41,
             "cat": "calma",
             "label": "Calma y límites",
             "text": "Respirar hondo antes de contestar te devuelve el mando de tu calma."
       },
       {
-            "id": 27,
+            "id": 42,
             "cat": "calma",
             "label": "Calma y límites",
             "text": "No tienes que llevarte a casa el tono ni la comodidad de quienes te rodean en el trabajo."
       },
       {
-            "id": 28,
+            "id": 43,
             "cat": "calma",
             "label": "Calma y límites",
-            "text": "Poner un límite suave y firme a tiempo te ahorra horas de cansancio por la tarde."
+            "text": "Poner un límite suave y firme a tiempo te ahorra horas de cansancio para estudiar por la tarde."
       },
       {
-            "id": 29,
+            "id": 44,
             "cat": "calma",
             "label": "Calma y límites",
-            "text": "Descansar también es parte del estudio: cuida tu cabeza para poder seguir mañana."
+            "text": "Descansar también es parte del estudio: cuida tu cabeza para poder rendir mañana."
       },
       {
-            "id": 30,
+            "id": 45,
             "cat": "calma",
             "label": "Calma y límites",
             "text": "Hoy has hecho lo que tocaba; lo que quede suelto fuera de tu horario no es tuyo."
       }
 ];
 
-    let customQuotes = JSON.parse(localStorage.getItem("cultura_custom_quotes") || "[]");
-    let favIds = JSON.parse(localStorage.getItem("cultura_fav_ids") || "[1, 11]");
-    let currentCat = "all";
-    let currentIndex = 0;
+    let customQuotes = JSON.parse(localStorage.getItem("isabel_cultura_custom_quotes") || "[]");
+    let favIds = JSON.parse(localStorage.getItem("isabel_cultura_fav_ids") || "[1, 11, 21]");
+    let currentPool = "random_all";
+    let currentQuote = null;
+    let lastQuoteId = null;
 
+    const modeBadge = document.getElementById("modeBadge");
+    const poolSelect = document.getElementById("poolSelect");
     const quoteTag = document.getElementById("quoteTag");
     const customBadge = document.getElementById("customBadge");
     const quoteText = document.getElementById("quoteText");
-    const quoteCounter = document.getElementById("quoteCounter");
+    const quoteInfo = document.getElementById("quoteInfo");
     const favBtn = document.getElementById("favBtn");
     const deleteBtn = document.getElementById("deleteBtn");
+    const nextBtn = document.getElementById("nextBtn");
     const toast = document.getElementById("toast");
 
     function showToast(msg) {
@@ -763,90 +868,111 @@
       return [...defaultQuotes, ...customQuotes];
     }
 
-    function getFilteredQuotes() {
+    function getPoolList() {
       const all = getAllQuotes();
-      if (currentCat === "all") return all;
-      if (currentCat === "favs") return all.filter(q => favIds.includes(q.id));
-      return all.filter(q => q.cat === currentCat);
+      if (currentPool === "random_estudio") return all.filter(q => q.cat === "estudio");
+      if (currentPool === "favs") return all.filter(q => favIds.includes(q.id));
+      if (currentPool === "mine") return all.filter(q => !!q.custom);
+      return all;
     }
 
-    function renderQuote() {
-      const list = getFilteredQuotes();
-      if (list.length === 0) {
-        quoteTag.textContent = currentCat === "favs" ? "Guardadas" : "Sin fichas";
+    function pickRandomFrom(list, excludeId) {
+      if (!list.length) return null;
+      if (list.length === 1) return list[0];
+      const candidates = list.filter(q => q.id !== excludeId);
+      const source = candidates.length ? candidates : list;
+      return source[Math.floor(Math.random() * source.length)];
+    }
+
+    function updateHeaderMode() {
+      const isRandom = currentPool === "random_all" || currentPool === "random_estudio";
+      modeBadge.textContent = isRandom ? "Modo: Aleatorio" : "Modo: Selección";
+      nextBtn.textContent = isRandom ? "Sorpréndeme 🎲" : "Otra al azar 🎲";
+    }
+
+    function renderCurrentQuote() {
+      const list = getPoolList();
+      updateHeaderMode();
+
+      if (!list.length) {
+        quoteTag.textContent = currentPool === "favs" ? "Guardadas" : "Mis notas";
         customBadge.style.display = "none";
         deleteBtn.style.display = "none";
-        quoteText.textContent = currentCat === "favs"
-          ? "Aún no tienes fichas guardadas. Pulsa «Guardar» en cualquier frase que quieras tener a mano."
-          : "No hay fichas en esta vista todavía.";
-        quoteCounter.textContent = "0 / 0";
+        quoteText.textContent = currentPool === "favs"
+          ? "Aún no tienes fichas guardadas. Pulsa «Guardar» en cualquier frase para tenerla a mano."
+          : "Aún no has escrito notas propias. Pulsa «+ Añadir nota propia» para crear la primera.";
+        quoteInfo.textContent = "0 fichas";
         favBtn.classList.remove("fav-active");
         favBtn.textContent = "☆ Guardar";
+        currentQuote = null;
         return;
       }
-      if (currentIndex >= list.length) currentIndex = 0;
-      const item = list[currentIndex];
-      const isCustom = !!item.custom;
-      quoteTag.textContent = item.label;
+
+      if (!currentQuote || !list.some(q => q.id === currentQuote.id)) {
+        currentQuote = pickRandomFrom(list, lastQuoteId);
+      }
+
+      if (currentQuote) {
+        lastQuoteId = currentQuote.id;
+      }
+
+      const isCustom = !!currentQuote.custom;
+      quoteTag.textContent = currentQuote.label;
       customBadge.style.display = isCustom ? "inline-block" : "none";
       deleteBtn.style.display = isCustom ? "inline-block" : "none";
-      quoteText.textContent = "«" + item.text + "»";
-      quoteCounter.textContent = `${currentIndex + 1} / ${list.length}`;
-      const isFav = favIds.includes(item.id);
+      quoteText.textContent = "«" + currentQuote.text + "»";
+
+      const isRandom = currentPool === "random_all" || currentPool === "random_estudio";
+      quoteInfo.textContent = isRandom
+        ? `Ficha al azar · ${list.length} disponibles`
+        : `Al azar entre ${list.length}`;
+
+      const isFav = favIds.includes(currentQuote.id);
       favBtn.classList.toggle("fav-active", isFav);
       favBtn.textContent = isFav ? "★ Guardada" : "☆ Guardar";
     }
 
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentCat = btn.dataset.cat;
-        currentIndex = 0;
-        renderQuote();
-      });
+    poolSelect.addEventListener("change", () => {
+      currentPool = poolSelect.value;
+      currentQuote = null;
+      renderCurrentQuote();
     });
 
-    document.getElementById("nextBtn").addEventListener("click", () => {
-      const list = getFilteredQuotes();
-      if (list.length > 0) {
-        currentIndex = (currentIndex + 1) % list.length;
-        renderQuote();
-      }
+    nextBtn.addEventListener("click", () => {
+      const list = getPoolList();
+      if (!list.length) return;
+      currentQuote = pickRandomFrom(list, currentQuote ? currentQuote.id : lastQuoteId);
+      renderCurrentQuote();
     });
 
     favBtn.addEventListener("click", () => {
-      const list = getFilteredQuotes();
-      if (!list.length) return;
-      const item = list[currentIndex];
-      if (favIds.includes(item.id)) {
-        favIds = favIds.filter(id => id !== item.id);
+      if (!currentQuote) return;
+      if (favIds.includes(currentQuote.id)) {
+        favIds = favIds.filter(id => id !== currentQuote.id);
         showToast("Quitada de guardadas");
       } else {
-        favIds.push(item.id);
+        favIds.push(currentQuote.id);
         showToast("Ficha guardada");
       }
-      localStorage.setItem("cultura_fav_ids", JSON.stringify(favIds));
-      renderQuote();
+      localStorage.setItem("isabel_cultura_fav_ids", JSON.stringify(favIds));
+      renderCurrentQuote();
     });
 
     deleteBtn.addEventListener("click", () => {
-      const list = getFilteredQuotes();
-      if (!list.length) return;
-      const item = list[currentIndex];
-      if (!item.custom) return;
-      customQuotes = customQuotes.filter(q => q.id !== item.id);
-      favIds = favIds.filter(id => id !== item.id);
-      localStorage.setItem("cultura_custom_quotes", JSON.stringify(customQuotes));
-      localStorage.setItem("cultura_fav_ids", JSON.stringify(favIds));
+      if (!currentQuote || !currentQuote.custom) return;
+      const deletedId = currentQuote.id;
+      customQuotes = customQuotes.filter(q => q.id !== deletedId);
+      favIds = favIds.filter(id => id !== deletedId);
+      localStorage.setItem("isabel_cultura_custom_quotes", JSON.stringify(customQuotes));
+      localStorage.setItem("isabel_cultura_fav_ids", JSON.stringify(favIds));
+      currentQuote = null;
       showToast("Nota borrada");
-      renderQuote();
+      renderCurrentQuote();
     });
 
     document.getElementById("copyBtn").addEventListener("click", () => {
-      const list = getFilteredQuotes();
-      if (!list.length) return;
-      navigator.clipboard?.writeText(list[currentIndex].text);
+      if (!currentQuote) return;
+      navigator.clipboard?.writeText(currentQuote.text);
       showToast("Frase copiada");
     });
 
@@ -896,21 +1022,30 @@
     document.getElementById("saveAddBtn").addEventListener("click", () => {
       const text = document.getElementById("newText").value.trim();
       const cat = document.getElementById("newCat").value;
-      const labels = { cultura: "Destino: Cultura", correos: "En Correos de paso", calma: "Calma y límites" };
+      const labels = {
+        estudio: "Fuerza de estudio",
+        cultura: "Destino: Cultura",
+        correos: "En Correos de paso",
+        calma: "Calma y límites"
+      };
       if (!text) return;
-      customQuotes.push({ id: Date.now(), cat, label: labels[cat], text, custom: true });
-      localStorage.setItem("cultura_custom_quotes", JSON.stringify(customQuotes));
+      const created = { id: Date.now(), cat, label: labels[cat], text, custom: true };
+      customQuotes.push(created);
+      localStorage.setItem("isabel_cultura_custom_quotes", JSON.stringify(customQuotes));
       document.getElementById("newText").value = "";
       addModal.classList.remove("open");
-      showToast("Ficha guardada en su móvil");
-      renderQuote();
+      if (currentPool === "random_all" || (currentPool === "random_estudio" && cat === "estudio") || currentPool === "mine") {
+        currentQuote = created;
+      }
+      showToast("Ficha guardada en tu móvil");
+      renderCurrentQuote();
     });
 
     const installModal = document.getElementById("installModal");
     document.getElementById("installModalBtn").addEventListener("click", () => installModal.classList.add("open"));
     document.getElementById("closeInstallBtn").addEventListener("click", () => installModal.classList.remove("open"));
 
-    renderQuote();
+    renderCurrentQuote();
   </script>
 </body>
 </html>
