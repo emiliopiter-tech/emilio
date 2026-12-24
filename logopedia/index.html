@@ -1929,7 +1929,7 @@
             <button class="next-btn" onclick="nextStep()">Siguiente →</button>
           </div>
         `;
-        speak(item.question);
+        speak(currentMod === 'fillblank' ? `${item.before} ... ${item.after}` : item.question);
       } else if (currentMod === 'syllables') {
         builtSyllables = [];
         const poolItems = item.syllables.map((s, idx) => ({ s, idx }));

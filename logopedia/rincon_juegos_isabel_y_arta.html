@@ -796,7 +796,7 @@
         <div class="game-card" style="--card-accent:#4f46e5;--card-bg:#eef2ff;" onclick="openGame('memory')">
           <div class="game-icon-wrap"><img src="img_juegos/memory.webp" alt="Memoria por rondas" loading="lazy"></div>
           <h3>Memoria por rondas</h3>
-          <p>Encadena 4 rondas de parejas (6, 8 y 12 cartas) sin límite de fallos.</p>
+          <p>Encadena 6 rondas de parejas (6, 8 y 12 cartas) sin límite de fallos.</p>
           <span class="game-meta">Memoria · 6 rondas</span>
         </div>
         <div class="game-card" style="--card-accent:#0891b2;--card-bg:#ecfeff;" onclick="openGame('chain')">
@@ -1456,7 +1456,9 @@
       shadowDone = false;
       const s = SHADOW_ITEMS[shadowIdx];
       document.getElementById('shadow-score').textContent = `Ronda ${shadowIdx + 1} / ${SHADOW_ITEMS.length}`;
-      document.getElementById('shadow-sil').textContent = s.e;
+      const silEl = document.getElementById('shadow-sil');
+      silEl.textContent = s.e;
+      silEl.style.filter = '';
       document.getElementById('shadow-msg').className = 'msg-box';
       const opts = shuffle([{ e: s.e, w: s.w }, ...s.dist]);
       document.getElementById('shadow-options').innerHTML = opts.map(o =>
@@ -1561,7 +1563,7 @@
       memCards = shuffle([...base, ...base].map((c, idx) => ({ ...c, idx, rev: false, ok: false })));
       memOpen = []; memFound = 0; memLock = false;
       document.getElementById('mem-grid').style.gridTemplateColumns = base.length === 6 ? 'repeat(4, 1fr)' : 'repeat(3, 1fr)';
-      document.getElementById('mem-score').textContent = `Ronda ${memRound} / 4 · 0 / ${base.length}`;
+      document.getElementById('mem-score').textContent = `Ronda ${memRound} / ${MEM_ROUNDS.length} · 0 / ${base.length}`;
       document.getElementById('mem-msg').className = 'msg-box';
       renderMemory();
     }
@@ -1584,7 +1586,7 @@
         if (memCards[a].n === memCards[b].n) {
           setTimeout(() => {
             memCards[a].ok = memCards[b].ok = true; memOpen = []; memFound++; memLock = false;
-            document.getElementById('mem-score').textContent = `Ronda ${memRound} / 4 · ${memFound} / ${totalPairs}`;
+            document.getElementById('mem-score').textContent = `Ronda ${memRound} / ${MEM_ROUNDS.length} · ${memFound} / ${totalPairs}`;
             playChime(); renderMemory();
             if (memFound === totalPairs) {
               const m = document.getElementById('mem-msg');
@@ -1615,7 +1617,7 @@
       { word: 'CASA', emoji: '🏠', start: 'CA', end: 'SA' },
       { word: 'SAPO', emoji: '🐸', start: 'SA', end: 'PO' },
       { word: 'POLLO', emoji: '🐔', start: 'PO', end: 'LLO' },
-      { word: 'LLORAR', emoji: '😢', start: 'LLO', end: 'RAR' },
+      { word: 'LLOROSO', emoji: '😢', start: 'LLO', end: 'SO' },
       { word: 'LLOVIZNA', emoji: '🌧️', start: 'LLO', end: 'NA' },
       { word: 'LLAVE', emoji: '🔑', start: 'LLA', end: 'VE' },
       { word: 'VELA', emoji: '🕯️', start: 'VE', end: 'LA' },
