@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4f46e5" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Isabel y Arta" />
+  <title>Rincón de Juegos · Isabel y Arta</title>
+  <style>
+    :root {
+      --navy: #17264b;
+      --primary: #4f46e5;
+      --secondary: #db2777;
+      --accent: #0891b2;
+      --success: #059669;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 22px;
+      --shadow: 0 12px 28px -8px rgba(23, 38, 75, 0.14), 0 4px 10px -4px rgba(23, 38, 75, 0.06);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(160deg, #fef9c3 0%, #eef2ff 50%, #fce7f3 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 2px solid #fde68a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(23, 38, 75, 0.12);
+    }
+
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .brand h1 { margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--navy); }
+    .brand span { display: block; font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .pill-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn-games { background: #fef3c7; color: #92400e; border: 1.5px solid #fde68a; }
+    .btn-sound { background: #eef2ff; color: var(--primary); border: 1.5px solid #c7d2fe; }
+    .btn-back-main { background: #17264b; color: #fff; }
+
+    main {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 14px 52px;
+      flex: 1;
+    }
+
+    .hero {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      text-align: center;
+      border: 2px solid rgba(245, 158, 11, 0.25);
+    }
+
+    .hero h2 { margin: 0 0 6px; font-size: 1.4rem; color: var(--navy); }
+    .hero p { margin: 0; color: var(--muted); font-size: 0.96rem; }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 16px;
+    }
+
+    .game-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .game-card:hover { transform: translateY(-4px); border-color: var(--card-accent, var(--primary)); }
+
+    .game-icon-wrap {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 12px;
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--card-bg, #eef2ff);
+      box-shadow: 0 6px 14px rgba(23, 38, 75, 0.10);
+    }
+
+    .game-icon-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .game-card h3 { margin: 0 0 6px; font-size: 1.15rem; color: var(--navy); }
+    .game-card p { margin: 0 0 10px; font-size: 0.88rem; color: var(--muted); line-height: 1.4; }
+    .game-meta {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--navy);
+    }
+
+    .game-panel {
+      display: none;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .game-panel.active { display: block; }
+
+    .panel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .back-btn {
+      background: #f1f5f9;
+      color: var(--navy);
+      border: none;
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .badge-score {
+      background: #fef3c7;
+      color: #92400e;
+      border: 2px solid #fde68a;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    /* ENCUENTRA EL INTRUSO */
+    .intruder-prompt {
+      text-align: center;
+      background: #fffbeb;
+      border: 2px solid #fde68a;
+      border-radius: 18px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-weight: 800;
+      color: var(--navy);
+      font-size: 1.02rem;
+    }
+
+    .intruder-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 560px) {
+      .intruder-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .intruder-card {
+      background: #f8fafc;
+      border: 3px solid #e2e8f0;
+      border-radius: 22px;
+      padding: 20px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    .intruder-card .e { font-size: 3rem; line-height: 1; }
+    .intruder-card .w { font-size: 0.9rem; font-weight: 800; color: var(--navy); }
+    .intruder-card.ok { background: #d1fae5; border-color: #059669; }
+    .intruder-card.no { background: #fee2e2; border-color: #ef4444; }
+
+    /* CLASIFICAR */
+    .classify-current {
+      background: #eef2ff;
+      border: 2.5px solid #c7d2fe;
+      border-radius: 22px;
+      padding: 18px;
+      text-align: center;
+      max-width: 420px;
+      margin: 0 auto 16px;
+    }
+
+    .classify-current .big-e { font-size: 3.6rem; line-height: 1.1; }
+    .classify-current .big-w { font-size: 1.3rem; font-weight: 900; color: var(--navy); margin-top: 4px; }
+
+    .classify-bins {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .bin-btn {
+      border-radius: 22px;
+      padding: 20px 12px;
+      border: 3px solid rgba(15, 23, 42, 0.14);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: var(--navy);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .bin-btn .be { font-size: 2.4rem; }
+    .bin-btn.ok { outline: 4px solid #059669; }
+    .bin-btn.no { outline: 4px solid #ef4444; }
+
+    /* COMPLETA LA FRASE */
+    .sentence-box {
+      background: #f0fdf4;
+      border: 2.5px solid #bbf7d0;
+      border-radius: 22px;
+      padding: 20px;
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 16px;
+    }
+
+    .sentence-text {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--navy);
+      line-height: 1.5;
+    }
+
+    .blank-pill {
+      display: inline-block;
+      min-width: 110px;
+      padding: 2px 12px;
+      border-bottom: 4px solid var(--primary);
+      color: var(--primary);
+      background: #eef2ff;
+      border-radius: 10px;
+    }
+
+    .options-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 88px);
+      justify-content: center;
+      gap: 10px;
+      width: fit-content;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    .options-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 88px);
+      justify-content: center;
+      gap: 10px;
+      width: fit-content;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    .opt-card {
+      width: 88px;
+      height: 88px;
+      background: #fff;
+      border: 3px solid var(--border);
+      border-radius: 18px;
+      padding: 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-weight: 800;
+      color: var(--navy);
+      font-size: 0.78rem;
+    }
+
+    .opt-card .oe { font-size: 2.2rem; line-height: 1.05; }
+    .opt-card.ok { background: #d1fae5; border-color: #059669; color: #065f46; }
+    .opt-card.no { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+
+    /* SECUENCIAS DE 3 PASOS */
+    .seq-slots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 660px;
+      margin: 0 auto 14px;
+    }
+
+    .seq-slot {
+      min-height: 132px;
+      border-radius: 20px;
+      border: 3px dashed #94a3b8;
+      background: #f8fafc;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .seq-slot.filled {
+      border-style: solid;
+      border-color: var(--accent);
+      background: #ecfeff;
+    }
+
+    .seq-pool {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      max-width: 660px;
+      margin: 0 auto;
+    }
+
+    .seq-piece {
+      min-width: 140px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      border: 3px solid #cbd5e1;
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .seq-piece.selected { border-color: var(--secondary); box-shadow: 0 0 0 4px rgba(219, 39, 119, 0.22); }
+    .seq-piece.used { opacity: 0.25; pointer-events: none; }
+
+    /* ¿QUÉ FALTA? */
+    .missing-stage {
+      background: #fffbeb;
+      border: 3px solid #fde68a;
+      border-radius: 24px;
+      padding: 18px;
+      max-width: 600px;
+      margin: 0 auto 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .stage-item {
+      background: #fff;
+      border: 2.5px solid #fcd34d;
+      border-radius: 18px;
+      padding: 14px 8px;
+      text-align: center;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .stage-item.hidden-slot {
+      background: #fef3c7;
+      border-style: dashed;
+      color: #b45309;
+    }
+
+    .stage-item .se { font-size: 2.5rem; display: block; }
+
+    /* SOMBRA / SILUETA */
+    .shadow-target {
+      background: #f8fafc;
+      border: 3px solid #cbd5e1;
+      border-radius: 22px;
+      padding: 20px;
+      text-align: center;
+      max-width: 300px;
+      margin: 0 auto 16px;
+    }
+
+    .shadow-target .sil {
+      font-size: 4.2rem;
+      filter: brightness(0) opacity(0.75);
+      display: block;
+    }
+
+    /* PUZLE DE MADERA */
+    .wood-board {
+      background: linear-gradient(145deg, #d97706, #92400e);
+      border-radius: 20px;
+      padding: 12px;
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.28), 0 8px 20px rgba(120, 53, 15, 0.22);
+      border: 4px solid #78350f;
+      display: grid;
+      grid-template-columns: repeat(3, 88px);
+      justify-content: center;
+      gap: 10px;
+      width: fit-content;
+      max-width: 100%;
+      margin: 0 auto 14px;
+    }
+
+    .wood-slot {
+      width: 88px;
+      height: 88px;
+      border-radius: 18px;
+      background: rgba(69, 26, 3, 0.42);
+      border: 3px dashed rgba(254, 243, 199, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 6px;
+    }
+
+    .wood-slot .silhouette { font-size: 2.3rem; filter: brightness(0) opacity(0.28); user-select: none; }
+    .wood-slot.filled {
+      background: linear-gradient(145deg, #fef3c7, #fde68a);
+      border: 3px solid #f59e0b;
+      animation: popIn 0.25s ease;
+    }
+    .wood-slot.filled .piece-emoji { font-size: 2.3rem; line-height: 1.1; }
+    .wood-slot.filled .piece-name { font-size: 0.76rem; font-weight: 800; color: #78350f; margin-top: 2px; }
+
+    .wood-tray {
+      display: grid;
+      grid-template-columns: repeat(3, 88px);
+      justify-content: center;
+      gap: 10px;
+      width: fit-content;
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 12px;
+      background: #fffbeb;
+      border: 2px solid #fde68a;
+      border-radius: 20px;
+    }
+
+    .wood-piece {
+      width: 88px;
+      height: 88px;
+      padding: 6px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #fef3c7, #fcd34d);
+      border: 3px solid #d97706;
+      box-shadow: 0 5px 0 #b45309;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .wood-piece.selected {
+      border-color: #db2777;
+      box-shadow: 0 0 0 4px rgba(219, 39, 119, 0.28), 0 5px 0 #be185d;
+      transform: scale(1.06);
+    }
+    .wood-piece.used { opacity: 0.2; pointer-events: none; }
+    .wood-piece span.emoji { font-size: 2.3rem; }
+    .wood-piece span.label { font-size: 0.8rem; font-weight: 800; color: #78350f; }
+
+    /* MEMORIA POR RONDAS */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .mem-card {
+      aspect-ratio: 1 / 1;
+      border-radius: 20px;
+      border: 3px solid #c7d2fe;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff;
+      font-size: 2.2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      padding: 6px;
+    }
+
+    .mem-card.rev { background: #fff; border-color: #4f46e5; color: var(--navy); }
+    .mem-card.ok { background: #d1fae5; border-color: #059669; color: #065f46; }
+    .mem-card small { font-size: 0.78rem; font-weight: 800; margin-top: 2px; }
+
+    /* CADENA DE PALABRAS */
+    .chain-target {
+      background: #eef2ff;
+      border: 2.5px solid #c7d2fe;
+      border-radius: 20px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .chain-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      padding: 12px;
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 18px;
+      margin-bottom: 14px;
+      min-height: 68px;
+      align-items: center;
+    }
+
+    .chain-chip {
+      background: #fff;
+      border: 2px solid #4f46e5;
+      color: var(--navy);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .chain-options {
+      display: grid;
+      grid-template-columns: repeat(3, 94px);
+      justify-content: center;
+      gap: 10px;
+      width: fit-content;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    .chain-opt {
+      width: 94px;
+      height: 92px;
+      background: #fff;
+      border: 2.5px solid var(--border);
+      border-radius: 18px;
+      padding: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--navy);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .chain-opt.ok { background: #d1fae5; border-color: #059669; color: #065f46; }
+    .chain-opt.no { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+
+    /* LOTO DE ESCUCHA */
+    .bingo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 520px;
+      margin: 0 auto 14px;
+    }
+
+    .bingo-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 20px;
+      border: 3px solid #cbd5e1;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .bingo-cell span.e { font-size: 2.3rem; }
+    .bingo-cell span.w { font-size: 0.85rem; font-weight: 800; color: var(--navy); margin-top: 4px; }
+    .bingo-cell.marked {
+      background: #d1fae5;
+      border-color: #059669;
+      box-shadow: inset 0 0 0 3px #a7f3d0;
+    }
+
+    .msg-box {
+      margin-top: 16px;
+      padding: 13px 16px;
+      border-radius: 16px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1rem;
+      display: none;
+    }
+    .msg-box.ok { display: block; background: #d1fae5; color: #065f46; }
+    .msg-box.info { display: block; background: #fef3c7; color: #92400e; }
+
+    .center-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .cta-btn {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      border: none;
+      border-radius: 16px;
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.22);
+    }
+
+    .soft-btn {
+      background: #eef2ff;
+      color: var(--navy);
+      border: 2px solid #c7d2fe;
+      border-radius: 16px;
+      padding: 11px 18px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.8); }
+      70% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand" onclick="openMenu()">
+      <div class="brand-icon"><img src="img/logo_juegos.webp" alt="El Rincón de Isabel" /></div>
+      <div>
+        <h1>El Rincón de Isabel</h1>
+        <span>Juegos</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="pill-btn btn-games" onclick="openMenu()">← Juegos</button>
+      <button class="pill-btn btn-sound" id="sound-toggle" onclick="toggleSound()">🔊 Sonido: Sí</button>
+      <a class="pill-btn btn-back-main" href="index.html">← App principal</a>
+    </div>
+  </header>
+
+  <main>
+    <div id="menu-view">
+      <div class="hero">
+        <h2>¡A jugar tranquila, Isabel! 🌈</h2>
+        <p>Elige el juego que te apetezca. Todos son claros, con rondas cortas y sin reloj.</p>
+      </div>
+      <div class="menu-grid">
+        <div class="game-card" style="--card-accent:#eab308;--card-bg:#fef9c3;" onclick="openGame('intruder')">
+          <div class="game-icon-wrap"><img src="img_juegos/intruder.webp" alt="Encuentra el intruso" loading="lazy"></div>
+          <h3>Encuentra el intruso</h3>
+          <p>Mira las imágenes y toca la que es diferente o no encaja en el grupo.</p>
+          <span class="game-meta">Atención · 14 rondas</span>
+        </div>
+        <div class="game-card" style="--card-accent:#10b981;--card-bg:#d1fae5;" onclick="openGame('classify')">
+          <div class="game-icon-wrap"><img src="img_juegos/classify.webp" alt="Clasifica en su grupo" loading="lazy"></div>
+          <h3>Clasifica en su grupo</h3>
+          <p>Lleva cada dibujo a la cesta correcta (comida, animales, ropa, casa...).</p>
+          <span class="game-meta">Vocabulario · 4 paquetes</span>
+        </div>
+        <div class="game-card" style="--card-accent:#16a34a;--card-bg:#dcfce7;" onclick="openGame('sentence')">
+          <div class="game-icon-wrap"><img src="img_juegos/sentence.webp" alt="Completa la frase" loading="lazy"></div>
+          <h3>Completa la frase</h3>
+          <p>Lee o escucha la frase cotidiana y elige la imagen que completa el hueco.</p>
+          <span class="game-meta">Lenguaje · 12 frases</span>
+        </div>
+        <div class="game-card" style="--card-accent:#0284c7;--card-bg:#e0f2fe;" onclick="openGame('sequence')">
+          <div class="game-icon-wrap"><img src="img_juegos/sequence.webp" alt="Secuencias de 3 pasos" loading="lazy"></div>
+          <h3>Secuencias de 3 pasos</h3>
+          <p>Ordena qué pasa primero, en medio y al final en rutinas muy claras.</p>
+          <span class="game-meta">Razonamiento · 7 historias</span>
+        </div>
+        <div class="game-card" style="--card-accent:#f59e0b;--card-bg:#fef3c7;" onclick="openGame('missing')">
+          <div class="game-icon-wrap"><img src="img_juegos/missing.webp" alt="¿Qué falta?" loading="lazy"></div>
+          <h3>¿Qué falta?</h3>
+          <p>Observa los dibujos, tápate un momento y adivina cuál ha desaparecido.</p>
+          <span class="game-meta">Observación · 9 rondas</span>
+        </div>
+        <div class="game-card" style="--card-accent:#475569;--card-bg:#f1f5f9;" onclick="openGame('shadow')">
+          <div class="game-icon-wrap"><img src="img_juegos/shadow.webp" alt="Sombra o silueta" loading="lazy"></div>
+          <h3>Sombra o silueta</h3>
+          <p>Empareja cada objeto o animal con su contorno oscuro.</p>
+          <span class="game-meta">Percepción · 12 rondas</span>
+        </div>
+        <div class="game-card" style="--card-accent:#d97706;--card-bg:#fef3c7;" onclick="openGame('wood')">
+          <div class="game-icon-wrap"><img src="img_juegos/wood.webp" alt="Puzle de madera" loading="lazy"></div>
+          <h3>Puzle de madera</h3>
+          <p>Encaja piezas grandes en su silueta con sonido suave de madera.</p>
+          <span class="game-meta">Puzle · 6 tableros</span>
+        </div>
+        <div class="game-card" style="--card-accent:#4f46e5;--card-bg:#eef2ff;" onclick="openGame('memory')">
+          <div class="game-icon-wrap"><img src="img_juegos/memory.webp" alt="Memoria por rondas" loading="lazy"></div>
+          <h3>Memoria por rondas</h3>
+          <p>Encadena 4 rondas de parejas (6, 8 y 12 cartas) sin límite de fallos.</p>
+          <span class="game-meta">Memoria · 6 rondas</span>
+        </div>
+        <div class="game-card" style="--card-accent:#0891b2;--card-bg:#ecfeff;" onclick="openGame('chain')">
+          <div class="game-icon-wrap"><img src="img_juegos/chain.webp" alt="Cadena de palabras" loading="lazy"></div>
+          <h3>Cadena de palabras</h3>
+          <p>Construye una cadena de 6 palabras que empiezan por la sílaba final.</p>
+          <span class="game-meta">Logopedia · Juego largo</span>
+        </div>
+        <div class="game-card" style="--card-accent:#db2777;--card-bg:#fdf2f8;" onclick="openGame('bingo')">
+          <div class="game-icon-wrap"><img src="img_juegos/bingo.webp" alt="Loto de escucha" loading="lazy"></div>
+          <h3>Loto de escucha</h3>
+          <p>Escucha la palabra mezclada y marca las 9 casillas del cartón.</p>
+          <span class="game-meta">Audición · 3 cartones</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENCUENTRA EL INTRUSO -->
+    <div id="intruder-panel" class="game-panel">
+      <div class="panel-top">
+        <strong style="color:var(--navy);">🔎 Encuentra el intruso</strong>
+        <span class="badge-score" id="intruder-score">Ronda 1 / 8</span>
+      </div>
+      <div class="intruder-prompt" id="intruder-prompt">Toca el que NO encaja con los demás:</div>
+      <div class="intruder-grid" id="intruder-grid"></div>
+      <div class="msg-box" id="intruder-msg"></div>
+      <div class="center-actions">
+        <button class="soft-btn" onclick="speakIntruder()">🔊 Escuchar pista</button>
+        <button class="cta-btn" onclick="nextIntruderRound()">Siguiente ronda →</button>
+      </div>
+    </div>
+
+    <!-- CLASIFICA EN SU GRUPO -->
+    <div id="classify-panel" class="game-panel">
+      <div class="panel-top">
+        <strong style="color:var(--navy);">🧺 Clasifica en su grupo</strong>
+        <span class="badge-score" id="classify-score">Tarjeta 1 / 8</span>
+      </div>
+      <div class="classify-current">
+        <div class="big-e" id="cls-emoji">🍎</div>
+        <div class="big-w" id="cls-word">Manzana</div>
+        <button class="soft-btn" style="margin-top:8px;" onclick="speakClassifyWord()">🔊 Escuchar</button>
+      </div>
+      <div class="classify-bins" id="classify-bins"></div>
+      <div class="msg-box" id="classify-msg"></div>
+      <div class="center-actions">
+        <button class="cta-btn" onclick="nextClassifyPack()">Cambiar categorías 🔄</button>
+      </div>
+    </div>
+
+    <!-- COMPLETA LA FRASE -->
+    <div id="sentence-panel" class="game-panel">
+      <div class="panel-top">
+        <strong style="color:var(--navy);">💬 Completa la frase</strong>
+        <span class="badge-score" id="sentence-score">Frase 1 / 6</span>
+      </div>
+      <div class="sentence-box">
+        <div class="sentence-text" id="sentence-text"></div>
+        <button class="soft-btn" style="margin-top:10px;" onclick="speakSentence()">🔊 Escuchar frase</button>
+      </div>
+      <div class="options-3" id="sentence-options"></div>
+      <div class="msg-box" id="sentence-msg"></div>
+      <div class="center-actions">
+        <button class="cta-btn" onclick="nextSentence()">Siguiente frase →</button>
+      </div>
+    </div>
+
+    <!-- SECUENCIAS DE 3 PASOS -->
+    <div id="sequence-panel" class="game-panel">
+      <div class="panel-top">
+        <strong style="color:var(--navy);">🔢 Secuencias de 3 pasos</strong>
+        <span class="badge-score" id="sequence-score">Historia 1 / 4</span>
+      </div>
+      <p style="text-align:center;margin:0 0 12px;color:var(--muted);font-weight:700;" id="sequence-title"></p>
+      <div class="seq-slots" id="seq-slots"></div>
+      <div class="seq-pool" id="seq-pool"></div>
+      <div class="msg-box" id="sequence-msg"></div>
+      <div class="center-actions">
+        <button class="soft-btn" onclick="initSequence(seqIdx)">Reiniciar historia</button>
+        <button class="cta-btn" onclick="initSequence((seqIdx + 1) % SEQ_STORIES.length)">Siguiente historia →</button>
+      </div>
+    </div>
+
+    <!-- ¿QUÉ FALTA? -->
+    <div id="missing-panel" class="game-panel">
+      <div class="panel-top">
+        <strong style="color:var(--navy);">👀 ¿Qué falta?</strong>
+        <span class="badge-score" id="missing-score">Ronda 1 / 5</span>
+      </div>
+      <div class="missing-stage" id="missing-stage"></div>
+      <div class="options-3" id="missing-options"></div>
+      <div class="msg-box" id="missing-msg"></div>
+      <div class="center-actions">
+        <button class="soft-btn" onclick="hideMissingItem()">🙈 Tapar un dibujo</button>
+        <button class="cta-btn" onclick="initMissing((missingIdx + 1) % MISSING_ROUNDS.length)">Siguiente ronda →</button>
+      </div>
+    </div>
+
+    <!-- SOMBRA O SILUETA -->
+    <div id="shadow-panel" class="game-panel">
+      <div class="panel-top">
+        <strong style="color:var(--navy);">🕶️ Sombra o silueta</strong>
+        <span class="badge-score" id="shadow-score">Ronda 1 / 6</span>
+      </div>
+      <div class="shadow-target">
+        <span class="sil" id="shadow-sil">🐶</span>
+        <small style="color:var(--muted);font-weight:800;">¿A quién pertenece esta sombra?</small>
+      </div>
+      <div class="options-3" id="shadow-options"></div>
+      <div class="msg-box" id="shadow-msg"></div>
+      <div class="center-actions">
+        <button class="cta-btn" onclick="initShadow((shadowIdx + 1) % SHADOW_ITEMS.length)">Siguiente sombra →</button>
+      </div>
+    </div>
+
+    <!-- PUZLE DE MADERA -->
+    <div id="wood-panel" class="game-panel">
+      <div class="panel-top">
+        <strong style="color:var(--navy);">🪵 Puzle de madera</strong>
+        <span class="badge-score" id="wood-score">Tablero 1 / 4</span>
+      </div>
+      <p style="text-align:center;margin:0 0 14px;color:var(--muted);font-weight:600;">
+        Toca una pieza de abajo y luego pulsa su silueta en la madera.
+      </p>
+      <div class="wood-board cols-3" id="wood-board"></div>
+      <div class="wood-tray" id="wood-tray"></div>
+      <div class="msg-box" id="wood-msg"></div>
+      <div class="center-actions">
+        <button class="cta-btn" onclick="nextWoodBoard()">Siguiente tablero →</button>
+      </div>
+    </div>
+
+    <!-- MEMORIA POR RONDAS -->
+    <div id="memory-panel" class="game-panel">
+      <div class="panel-top">
+        <strong style="color:var(--navy);">🃏 Memoria por rondas</strong>
+        <span class="badge-score" id="mem-score">Ronda 1 / 6 · 0 / 3</span>
+      </div>
+      <div class="memory-grid" id="mem-grid"></div>
+      <div class="msg-box" id="mem-msg"></div>
+      <div class="center-actions">
+        <button class="soft-btn" onclick="initMemory(memRound)">Repetir ronda</button>
+        <button class="cta-btn" onclick="initMemory((memRound % 6) + 1)">Siguiente ronda →</button>
+      </div>
+    </div>
+
+    <!-- CADENA DE PALABRAS -->
+    <div id="chain-panel" class="game-panel">
+      <div class="panel-top">
+        <strong style="color:var(--navy);">🔗 Cadena de palabras</strong>
+        <span class="badge-score" id="chain-score">Cadena: 1 / 6</span>
+      </div>
+      <div class="chain-target">
+        <div style="font-size:0.85rem;color:var(--muted);font-weight:700;">Busca una palabra que empiece por:</div>
+        <div style="font-size:2.2rem;font-weight:900;color:var(--primary);" id="chain-syl">MA</div>
+        <button class="soft-btn" style="margin-top:8px;" onclick="speakChainPrompt()">🔊 Escuchar pista</button>
+      </div>
+      <div class="chain-strip" id="chain-strip"></div>
+      <div class="chain-options" id="chain-options"></div>
+      <div class="msg-box" id="chain-msg"></div>
+      <div class="center-actions">
+        <button class="cta-btn" onclick="initChain()">Nueva cadena 🔄</button>
+      </div>
+    </div>
+
+    <!-- LOTO DE ESCUCHA -->
+    <div id="bingo-panel" class="game-panel">
+      <div class="panel-top">
+        <strong style="color:var(--navy);">🎧 Loto de escucha</strong>
+        <span class="badge-score" id="bingo-score">Marcadas: 0 / 9</span>
+      </div>
+      <div class="chain-target">
+        <div style="font-size:0.85rem;color:var(--muted);font-weight:700;">Toca en el cartón (orden mezclado):</div>
+        <div style="font-size:1.6rem;font-weight:900;color:var(--secondary);" id="bingo-target">—</div>
+        <button class="soft-btn" style="margin-top:8px;" onclick="speakBingoTarget()">🔊 Repetir palabra</button>
+      </div>
+      <div class="bingo-grid" id="bingo-grid"></div>
+      <div class="msg-box" id="bingo-msg"></div>
+      <div class="center-actions">
+        <button class="cta-btn" onclick="initBingo()">Nuevo cartón 🔄</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let soundOn = true;
+    let audioCtx = null;
+
+    function unlockAudio() {
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('sound-toggle').textContent = soundOn ? '🔊 Sonido: Sí' : '🔇 Sonido: No';
+      if (soundOn) playChime();
+    }
+
+    function speakSoft(text) {
+      if (!soundOn || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'es-ES';
+        u.rate = 0.88;
+        u.pitch = 1.02;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function playWoodClack() {
+      if (!soundOn) return;
+      unlockAudio();
+      if (!audioCtx) return;
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(240, audioCtx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 0.08);
+      g.gain.setValueAtTime(0.22, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.09);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + 0.1);
+    }
+
+    function playChime() {
+      if (!soundOn) return;
+      unlockAudio();
+      if (!audioCtx) return;
+      [523.25, 659.25, 783.99].forEach((f, i) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(f, audioCtx.currentTime + i * 0.1);
+        g.gain.setValueAtTime(0.11, audioCtx.currentTime + i * 0.1);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.1 + 0.28);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(audioCtx.currentTime + i * 0.1);
+        o.stop(audioCtx.currentTime + i * 0.1 + 0.3);
+      });
+    }
+
+    function shuffle(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function openMenu() {
+      document.getElementById('menu-view').style.display = 'block';
+      document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
+    }
+
+    function openGame(name) {
+      unlockAudio();
+      document.getElementById('menu-view').style.display = 'none';
+      document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(name + '-panel').classList.add('active');
+      if (name === 'intruder') initIntruder(0);
+      if (name === 'classify') initClassify(0);
+      if (name === 'sentence') initSentence(0);
+      if (name === 'sequence') initSequence(0);
+      if (name === 'missing') initMissing(0);
+      if (name === 'shadow') initShadow(0);
+      if (name === 'wood') initWood();
+      if (name === 'memory') initMemory(1);
+      if (name === 'chain') initChain();
+      if (name === 'bingo') initBingo();
+    }
+
+    /* -------- ENCUENTRA EL INTRUSO -------- */
+    const INTRUDER_ROUNDS = [
+      { prompt: '¿Cuál NO es una fruta?', hint: 'Hay tres frutas y un zapato.', items: [{ e: '🍎', w: 'Manzana', bad: false }, { e: '🍌', w: 'Plátano', bad: false }, { e: '🍓', w: 'Fresa', bad: false }, { e: '👟', w: 'Zapato', bad: true }] },
+      { prompt: '¿Cuál es el insecto diferente?', hint: 'Hay tres abejas y una mariquita.', items: [{ e: '🐝', w: 'Abeja', bad: false }, { e: '🐝', w: 'Abeja', bad: false }, { e: '🐝', w: 'Abeja', bad: false }, { e: '🐞', w: 'Mariquita', bad: true }] },
+      { prompt: '¿Cuál NO es un animal?', hint: 'Mira cuál no está vivo.', items: [{ e: '🐶', w: 'Perro', bad: false }, { e: '🐱', w: 'Gato', bad: false }, { e: '🐰', w: 'Conejo', bad: false }, { e: '🎧', w: 'Música', bad: true }] },
+      { prompt: '¿Cuál NO sirve para la lluvia o el frío?', hint: 'Uno se come.', items: [{ e: '☂️', w: 'Paraguas', bad: false }, { e: '🧥', w: 'Abrigo', bad: false }, { e: '🧣', w: 'Bufanda', bad: false }, { e: '🍦', w: 'Helado', bad: true }] },
+      { prompt: '¿Cuál NO es un medio de transporte?', hint: 'Hay tres para viajar y una flor.', items: [{ e: '🚌', w: 'Autobús', bad: false }, { e: '🚲', w: 'Bici', bad: false }, { e: '🚆', w: 'Tren', bad: false }, { e: '🌻', w: 'Flor', bad: true }] },
+      { prompt: '¿Cuál NO va en el baño?', hint: 'Uno es para comer.', items: [{ e: '🧼', w: 'Jabón', bad: false }, { e: '🪥', w: 'Cepillo', bad: false }, { e: '🧺', w: 'Toalla', bad: false }, { e: '🍕', w: 'Pizza', bad: true }] },
+      { prompt: '¿Cuál es la flor diferente?', hint: 'Hay cinco girasoles y una rosa.', items: [{ e: '🌻', w: 'Girasol', bad: false }, { e: '🌻', w: 'Girasol', bad: false }, { e: '🌻', w: 'Girasol', bad: false }, { e: '🌻', w: 'Girasol', bad: false }, { e: '🌻', w: 'Girasol', bad: false }, { e: '🌸', w: 'Flor rosa', bad: true }] },
+      { prompt: '¿Cuál NO es ropa?', hint: 'Uno es un animal.', items: [{ e: '👕', w: 'Camiseta', bad: false }, { e: '👖', w: 'Pantalón', bad: false }, { e: '🧦', w: 'Calcetín', bad: false }, { e: '🧢', w: 'Gorra', bad: false }, { e: '👟', w: 'Zapatilla', bad: false }, { e: '🐢', w: 'Tortuga', bad: true }] },
+      { prompt: '¿Cuál NO es comida salada o dulce?', hint: 'Uno es para escribir.', items: [{ e: '🍕', w: 'Pizza', bad: false }, { e: '🍞', w: 'Pan', bad: false }, { e: '🧀', w: 'Queso', bad: false }, { e: '✏️', w: 'Lápiz', bad: true }] },
+      { prompt: '¿Cuál NO vive en el agua?', hint: 'Hay tres acuáticos y un pájaro.', items: [{ e: '🐟', w: 'Pez', bad: false }, { e: '🐙', w: 'Pulpo', bad: false }, { e: '🦀', w: 'Cangrejo', bad: false }, { e: '🐦', w: 'Pájaro', bad: true }] },
+      { prompt: '¿Cuál NO es del cielo o de noche?', hint: 'Uno es una fruta.', items: [{ e: '🌙', w: 'Luna', bad: false }, { e: '⭐', w: 'Estrella', bad: false }, { e: '☁️', w: 'Nube', bad: false }, { e: '🍊', w: 'Naranja', bad: true }] },
+      { prompt: '¿Cuál NO es un cubierto o vaso?', hint: 'Uno es una llave.', items: [{ e: '🥄', w: 'Cuchara', bad: false }, { e: '🍴', w: 'Tenedor', bad: false }, { e: '🥛', w: 'Vaso', bad: false }, { e: '🔑', w: 'Llave', bad: true }] },
+      { prompt: '¿Cuál NO es un instrumento o sonido?', hint: 'Uno es una verdura.', items: [{ e: '🎸', w: 'Guitarra', bad: false }, { e: '🥁', w: 'Tambor', bad: false }, { e: '🎧', w: 'Cascos', bad: false }, { e: '🥕', w: 'Zanahoria', bad: true }] },
+      { prompt: '¿Cuál NO es un mueble o habitación?', hint: 'Uno es un coche.', items: [{ e: '🛏️', w: 'Cama', bad: false }, { e: '🪑', w: 'Silla', bad: false }, { e: '🚪', w: 'Puerta', bad: false }, { e: '🚗', w: 'Coche', bad: true }] }
+    ];
+    let intruderIdx = 0, intruderItems = [], intruderDone = false;
+
+    function initIntruder(idx = 0) {
+      intruderIdx = idx % INTRUDER_ROUNDS.length;
+      const r = INTRUDER_ROUNDS[intruderIdx];
+      intruderItems = shuffle(r.items);
+      intruderDone = false;
+      document.getElementById('intruder-score').textContent = `Ronda ${intruderIdx + 1} / ${INTRUDER_ROUNDS.length}`;
+      document.getElementById('intruder-prompt').textContent = r.prompt;
+      const grid = document.getElementById('intruder-grid');
+      grid.className = intruderItems.length > 4 ? 'intruder-grid cols-3' : 'intruder-grid';
+      grid.innerHTML = intruderItems.map((it, i) =>
+        `<button class="intruder-card" id="icard-${i}" onclick="pickIntruder(${i})">
+          <span class="e">${it.e}</span>
+          <span class="w">${it.w}</span>
+        </button>`
+      ).join('');
+      document.getElementById('intruder-msg').className = 'msg-box';
+    }
+
+    function pickIntruder(i) {
+      if (intruderDone) return;
+      const it = intruderItems[i];
+      const card = document.getElementById('icard-' + i);
+      const msg = document.getElementById('intruder-msg');
+      if (it.bad) {
+        intruderDone = true;
+        card.classList.add('ok');
+        playChime();
+        msg.className = 'msg-box ok';
+        msg.textContent = `¡Exacto! ${it.w} era el intruso.`;
+        speakSoft(`Muy bien, era ${it.w}`);
+      } else {
+        card.classList.add('no');
+        msg.className = 'msg-box info';
+        msg.textContent = `${it.w} sí encaja en el grupo. Busca el diferente.`;
+      }
+    }
+
+    function speakIntruder() {
+      const r = INTRUDER_ROUNDS[intruderIdx];
+      speakSoft(`${r.prompt} ${r.hint}`);
+    }
+
+    function nextIntruderRound() { initIntruder((intruderIdx + 1) % INTRUDER_ROUNDS.length); }
+
+    /* -------- CLASIFICA EN SU GRUPO -------- */
+    const CLASSIFY_PACKS = [
+      {
+        bins: [
+          { id: 'food', name: 'Comida', e: '🍽️', bg: '#fef3c7' },
+          { id: 'animal', name: 'Animales', e: '🐾', bg: '#d1fae5' }
+        ],
+        items: [
+          { e: '🍎', w: 'Manzana', bin: 'food' }, { e: '🐶', w: 'Perro', bin: 'animal' },
+          { e: '🍕', w: 'Pizza', bin: 'food' }, { e: '🐝', w: 'Abeja', bin: 'animal' },
+          { e: '🍓', w: 'Fresa', bin: 'food' }, { e: '🐱', w: 'Gato', bin: 'animal' },
+          { e: '🍌', w: 'Plátano', bin: 'food' }, { e: '🐢', w: 'Tortuga', bin: 'animal' },
+          { e: '🍞', w: 'Pan', bin: 'food' }, { e: '🐟', w: 'Pez', bin: 'animal' }
+        ]
+      },
+      {
+        bins: [
+          { id: 'clothes', name: 'Ropa', e: '👕', bg: '#e0e7ff' },
+          { id: 'home', name: 'Cosas de casa', e: '🏠', bg: '#fce7f3' }
+        ],
+        items: [
+          { e: '👖', w: 'Pantalón', bin: 'clothes' }, { e: '🧼', w: 'Jabón', bin: 'home' },
+          { e: '🧥', w: 'Abrigo', bin: 'clothes' }, { e: '🛏️', w: 'Cama', bin: 'home' },
+          { e: '👟', w: 'Zapatilla', bin: 'clothes' }, { e: '🧺', w: 'Toalla', bin: 'home' },
+          { e: '🧦', w: 'Calcetín', bin: 'clothes' }, { e: '🪥', w: 'Cepillo', bin: 'home' },
+          { e: '🧢', w: 'Gorra', bin: 'clothes' }, { e: '🔑', w: 'Llave', bin: 'home' }
+        ]
+      },
+      {
+        bins: [
+          { id: 'transport', name: 'Transporte', e: '🚌', bg: '#e0f2fe' },
+          { id: 'nature', name: 'Naturaleza', e: '🌻', bg: '#dcfce7' }
+        ],
+        items: [
+          { e: '🚌', w: 'Autobús', bin: 'transport' }, { e: '🌻', w: 'Girasol', bin: 'nature' },
+          { e: '🚲', w: 'Bici', bin: 'transport' }, { e: '🌙', w: 'Luna', bin: 'nature' },
+          { e: '🚆', w: 'Tren', bin: 'transport' }, { e: '⭐', w: 'Estrella', bin: 'nature' },
+          { e: '🚗', w: 'Coche', bin: 'transport' }, { e: '🌸', w: 'Flor', bin: 'nature' }
+        ]
+      },
+      {
+        bins: [
+          { id: 'fruit', name: 'Frutas', e: '🍓', bg: '#ffe4e6' },
+          { id: 'objects', name: 'Objetos', e: '📦', bg: '#f1f5f9' }
+        ],
+        items: [
+          { e: '🍎', w: 'Manzana', bin: 'fruit' }, { e: '📖', w: 'Libro', bin: 'objects' },
+          { e: '🍊', w: 'Naranja', bin: 'fruit' }, { e: '🎧', w: 'Cascos', bin: 'objects' },
+          { e: '🍇', w: 'Uvas', bin: 'fruit' }, { e: '☂️', w: 'Paraguas', bin: 'objects' },
+          { e: '🍉', w: 'Sandía', bin: 'fruit' }, { e: '✏️', w: 'Lápiz', bin: 'objects' }
+        ]
+      }
+    ];
+    let clsPackIdx = 0, clsItems = [], clsPos = 0;
+
+    function initClassify(packIdx = 0) {
+      clsPackIdx = packIdx % CLASSIFY_PACKS.length;
+      clsItems = shuffle(CLASSIFY_PACKS[clsPackIdx].items);
+      clsPos = 0;
+      document.getElementById('classify-msg').className = 'msg-box';
+      renderClassify();
+    }
+
+    function renderClassify() {
+      const pack = CLASSIFY_PACKS[clsPackIdx];
+      const msg = document.getElementById('classify-msg');
+      if (clsPos >= clsItems.length) {
+        document.getElementById('classify-score').textContent = `¡Completado! ${clsItems.length} / ${clsItems.length}`;
+        document.getElementById('cls-emoji').textContent = '🎉';
+        document.getElementById('cls-word').textContent = '¡Todas clasificadas!';
+        document.getElementById('classify-bins').innerHTML = '';
+        msg.className = 'msg-box ok';
+        msg.textContent = '¡Muy bien, Isabel! Pulsa «Cambiar categorías» para seguir.';
+        playChime();
+        return;
+      }
+      const cur = clsItems[clsPos];
+      document.getElementById('classify-score').textContent = `Tarjeta ${clsPos + 1} / ${clsItems.length}`;
+      document.getElementById('cls-emoji').textContent = cur.e;
+      document.getElementById('cls-word').textContent = cur.w;
+      document.getElementById('classify-bins').innerHTML = pack.bins.map(b =>
+        `<button class="bin-btn" style="background:${b.bg};" onclick="pickClassifyBin('${b.id}', this)">
+          <span class="be">${b.e}</span><span>${b.name}</span>
+        </button>`
+      ).join('');
+    }
+
+    function pickClassifyBin(binId, btn) {
+      const cur = clsItems[clsPos];
+      const msg = document.getElementById('classify-msg');
+      if (!cur) return;
+      if (cur.bin === binId) {
+        btn.classList.add('ok');
+        playChime();
+        msg.className = 'msg-box ok';
+        msg.textContent = `¡Sí! ${cur.w} va ahí.`;
+        clsPos++;
+        setTimeout(() => { msg.className = 'msg-box'; renderClassify(); if (clsItems[clsPos]) speakSoft(clsItems[clsPos].w); }, 550);
+      } else {
+        btn.classList.add('no');
+        msg.className = 'msg-box info';
+        msg.textContent = 'Esa cesta es otra. Prueba la de al lado con calma.';
+        setTimeout(() => btn.classList.remove('no'), 450);
+      }
+    }
+
+    function speakClassifyWord() { if (clsItems[clsPos]) speakSoft(clsItems[clsPos].w); }
+    function nextClassifyPack() { initClassify((clsPackIdx + 1) % CLASSIFY_PACKS.length); }
+
+    /* -------- COMPLETA LA FRASE -------- */
+    const SENTENCES = [
+      { before: 'Para lavarme los dientes uso el ', after: '.', answer: 'cepillo', e: '🪥', opts: [{ w: 'cepillo', e: '🪥' }, { w: 'plátano', e: '🍌' }, { w: 'balón', e: '⚽' }, { w: 'libro', e: '📖' }] },
+      { before: 'Si llueve en la calle abro el ', after: '.', answer: 'paraguas', e: '☂️', opts: [{ w: 'paraguas', e: '☂️' }, { w: 'cuchara', e: '🥄' }, { w: 'almohada', e: '🛏️' }, { w: 'pez', e: '🐟' }] },
+      { before: 'Por la noche duermo en la ', after: '.', answer: 'cama', e: '🛏️', opts: [{ w: 'cama', e: '🛏️' }, { w: 'bicicleta', e: '🚲' }, { w: 'fresa', e: '🍓' }, { w: 'llave', e: '🔑' }] },
+      { before: 'Para escuchar música me pongo los ', after: '.', answer: 'cascos', e: '🎧', opts: [{ w: 'cascos', e: '🎧' }, { w: 'zapatos', e: '👟' }, { w: 'huevos', e: '🥚' }, { w: 'sol', e: '☀️' }] },
+      { before: 'Me seco las manos con la ', after: '.', answer: 'toalla', e: '🧺', opts: [{ w: 'toalla', e: '🧺' }, { w: 'estrella', e: '⭐' }, { w: 'silla', e: '🪑' }, { w: 'tren', e: '🚆' }] },
+      { before: 'Para beber agua uso un ', after: '.', answer: 'vaso', e: '🥛', opts: [{ w: 'vaso', e: '🥛' }, { w: 'gato', e: '🐱' }, { w: 'abrigo', e: '🧥' }, { w: 'flor', e: '🌸' }] },
+      { before: 'Para abrir la puerta busco la ', after: '.', answer: 'llave', e: '🔑', opts: [{ w: 'llave', e: '🔑' }, { w: 'sandía', e: '🍉' }, { w: 'nube', e: '☁️' }, { w: 'bici', e: '🚲' }] },
+      { before: 'En la sopa uso una ', after: '.', answer: 'cuchara', e: '🥄', opts: [{ w: 'cuchara', e: '🥄' }, { w: 'gorra', e: '🧢' }, { w: 'rana', e: '🐸' }, { w: 'luna', e: '🌙' }] },
+      { before: 'Si hace mucho frío me pongo el ', after: '.', answer: 'abrigo', e: '🧥', opts: [{ w: 'abrigo', e: '🧥' }, { w: 'helado', e: '🍦' }, { w: 'vaso', e: '🥛' }, { w: 'perro', e: '🐶' }] },
+      { before: 'Para leer un cuento abro el ', after: '.', answer: 'libro', e: '📖', opts: [{ w: 'libro', e: '📖' }, { w: 'jabón', e: '🧼' }, { w: 'queso', e: '🧀' }, { w: 'bus', e: '🚌' }] },
+      { before: 'El perro mueve la ', after: '.', answer: 'cola', e: '🐶', opts: [{ w: 'cola', e: '🐶' }, { w: 'mesa', e: '🪑' }, { w: 'uvas', e: '🍇' }, { w: 'vela', e: '🕯️' }] },
+      { before: 'En el cielo de día brilla el ', after: '.', answer: 'sol', e: '☀️', opts: [{ w: 'sol', e: '☀️' }, { w: 'pan', e: '🍞' }, { w: 'zapato', e: '👟' }, { w: 'gato', e: '🐱' }] }
+    ];
+    let sentIdx = 0, sentDone = false;
+
+    function initSentence(idx = 0) {
+      sentIdx = idx % SENTENCES.length;
+      sentDone = false;
+      const s = SENTENCES[sentIdx];
+      document.getElementById('sentence-score').textContent = `Frase ${sentIdx + 1} / ${SENTENCES.length}`;
+      document.getElementById('sentence-text').innerHTML = `${s.before}<span class="blank-pill" id="sent-blank">_____</span>${s.after}`;
+      document.getElementById('sentence-msg').className = 'msg-box';
+      const opts = shuffle(s.opts);
+      const grid = document.getElementById('sentence-options');
+      grid.className = 'options-4';
+      grid.innerHTML = opts.map(o =>
+        `<button class="opt-card" onclick="pickSentence('${o.w}', this)"><span class="oe">${o.e}</span><span>${o.w}</span></button>`
+      ).join('');
+    }
+
+    function pickSentence(w, btn) {
+      if (sentDone) return;
+      const s = SENTENCES[sentIdx];
+      const msg = document.getElementById('sentence-msg');
+      if (w === s.answer) {
+        sentDone = true;
+        btn.classList.add('ok');
+        document.getElementById('sent-blank').textContent = `${s.e} ${w}`;
+        playChime();
+        msg.className = 'msg-box ok';
+        msg.textContent = '¡Muy bien! La frase queda completa.';
+        speakSoft(`${s.before}${w}${s.after}`);
+      } else {
+        btn.classList.add('no');
+        msg.className = 'msg-box info';
+        msg.textContent = 'Prueba otra palabra que encaje mejor.';
+      }
+    }
+
+    function speakSentence() {
+      const s = SENTENCES[sentIdx];
+      speakSoft(`${s.before} punto punto ${s.after}`);
+    }
+
+    function nextSentence() { initSentence((sentIdx + 1) % SENTENCES.length); }
+
+    /* -------- SECUENCIAS DE 3 PASOS -------- */
+    const SEQ_STORIES = [
+      { title: 'Hacer un zumo', steps: [{ e: '🍊', t: '1. Partir naranja' }, { e: '🥤', t: '2. Exprimir' }, { e: '😋', t: '3. Beber' }] },
+      { title: 'Lavarse las manos', steps: [{ e: '🚿', t: '1. Mojar' }, { e: '🧼', t: '2. Enjabonar' }, { e: '🧺', t: '3. Secar' }] },
+      { title: 'Ir a dormir', steps: [{ e: '👕', t: '1. Pijama' }, { e: '🪥', t: '2. Dientes' }, { e: '🌙', t: '3. Dormir' }] },
+      { title: 'Plantar una flor', steps: [{ e: '🌱', t: '1. Semilla' }, { e: '💧', t: '2. Regar' }, { e: '🌻', t: '3. Florecer' }] },
+      { title: 'Hacer una tostada', steps: [{ e: '🍞', t: '1. Rebanada' }, { e: '🔥', t: '2. Tostar' }, { e: '🍽️', t: '3. Comer' }] },
+      { title: 'Salir de paseo', steps: [{ e: '🧦', t: '1. Calcetines' }, { e: '👟', t: '2. Zapatillas' }, { e: '🚶', t: '3. Caminar' }] },
+      { title: 'Enviar una carta', steps: [{ e: '✏️', t: '1. Escribir' }, { e: '✉️', t: '2. Meter en sobre' }, { e: '📮', t: '3. Echar al buzón' }] }
+    ];
+    let seqIdx = 0, seqPlaced = [], seqPool = [], seqSelected = null;
+
+    function initSequence(idx = 0) {
+      seqIdx = idx % SEQ_STORIES.length;
+      const st = SEQ_STORIES[seqIdx];
+      seqPlaced = [null, null, null];
+      seqSelected = null;
+      seqPool = shuffle(st.steps.map((s, i) => ({ ...s, id: i })));
+      document.getElementById('sequence-score').textContent = `Historia ${seqIdx + 1} / ${SEQ_STORIES.length}`;
+      document.getElementById('sequence-title').textContent = `Ordena: ${st.title}`;
+      document.getElementById('sequence-msg').className = 'msg-box';
+      renderSequence();
+    }
+
+    function renderSequence() {
+      const labels = ['Primero', 'Después', 'Al final'];
+      document.getElementById('seq-slots').innerHTML = [0, 1, 2].map(slot => {
+        const p = seqPlaced[slot];
+        return `<div class="seq-slot ${p ? 'filled' : ''}" onclick="placeSeq(${slot})">
+          <small style="color:var(--muted);font-weight:800;">${labels[slot]}</small>
+          ${p ? `<span style="font-size:2.2rem;">${p.e}</span><strong>${p.t}</strong>` : '<span style="color:#94a3b8;">Toca aquí</span>'}
+        </div>`;
+      }).join('');
+
+      document.getElementById('seq-pool').innerHTML = seqPool.map(p => {
+        const used = seqPlaced.some(x => x && x.id === p.id);
+        const sel = seqSelected === p.id;
+        return `<button class="seq-piece ${used ? 'used' : ''} ${sel ? 'selected' : ''}" onclick="selectSeq(${p.id})">
+          <span style="font-size:2rem;">${p.e}</span><span>${p.t}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function selectSeq(id) { seqSelected = id; renderSequence(); }
+
+    function placeSeq(slot) {
+      const msg = document.getElementById('sequence-msg');
+      if (seqSelected === null) { msg.className = 'msg-box info'; msg.textContent = 'Primero toca un paso de abajo.'; return; }
+      const item = seqPool.find(x => x.id === seqSelected);
+      seqPlaced[slot] = item;
+      seqSelected = null;
+      playWoodClack();
+      renderSequence();
+      if (seqPlaced.every(Boolean)) {
+        const ok = seqPlaced.every((p, i) => p.id === i);
+        if (ok) {
+          playChime();
+          msg.className = 'msg-box ok';
+          msg.textContent = '¡Orden perfecto! Muy bien, Isabel.';
+          speakSoft('¡Orden perfecto!');
+        } else {
+          msg.className = 'msg-box info';
+          msg.textContent = 'Algún paso no está en su sitio. Pulsa «Reiniciar historia» para probar.';
+        }
+      }
+    }
+
+    /* -------- ¿QUÉ FALTA? -------- */
+    const MISSING_ROUNDS = [
+      { items: [{ e: '🍎', w: 'Manzana' }, { e: '🐶', w: 'Perro' }, { e: '⭐', w: 'Estrella' }], distractors: [{ e: '🍌', w: 'Plátano' }, { e: '🚌', w: 'Autobús' }] },
+      { items: [{ e: '🐝', w: 'Abeja' }, { e: '🌻', w: 'Girasol' }, { e: '🍯', w: 'Miel' }], distractors: [{ e: '🐱', w: 'Gato' }, { e: '👟', w: 'Zapato' }] },
+      { items: [{ e: '🧼', w: 'Jabón' }, { e: '🧺', w: 'Toalla' }, { e: '🪥', w: 'Cepillo' }], distractors: [{ e: '🍕', w: 'Pizza' }, { e: '🌙', w: 'Luna' }] },
+      { items: [{ e: '🚲', w: 'Bici' }, { e: '🎈', w: 'Globo' }, { e: '☀️', w: 'Sol' }], distractors: [{ e: '🍓', w: 'Fresa' }, { e: '🛏️', w: 'Cama' }] },
+      { items: [{ e: '🎧', w: 'Música' }, { e: '📖', w: 'Libro' }, { e: '☕', w: 'Taza' }], distractors: [{ e: '🐢', w: 'Tortuga' }, { e: '☂️', w: 'Paraguas' }] },
+      { items: [{ e: '🍞', w: 'Pan' }, { e: '🧀', w: 'Queso' }, { e: '🥛', w: 'Leche' }], distractors: [{ e: '🔑', w: 'Llave' }, { e: '🐟', w: 'Pez' }] },
+      { items: [{ e: '🧥', w: 'Abrigo' }, { e: '🧢', w: 'Gorra' }, { e: '🧣', w: 'Bufanda' }], distractors: [{ e: '🍊', w: 'Naranja' }, { e: '🎸', w: 'Guitarra' }] },
+      { items: [{ e: '🐟', w: 'Pez' }, { e: '🐙', w: 'Pulpo' }, { e: '🦀', w: 'Cangrejo' }], distractors: [{ e: '🚪', w: 'Puerta' }, { e: '🍌', w: 'Plátano' }] },
+      { items: [{ e: '✏️', w: 'Lápiz' }, { e: '✉️', w: 'Carta' }, { e: '📮', w: 'Buzón' }], distractors: [{ e: '🍓', w: 'Fresa' }, { e: '🐱', w: 'Gato' }] }
+    ];
+    let missingIdx = 0, missingHidden = -1, missingDone = false;
+
+    function initMissing(idx = 0) {
+      missingIdx = idx % MISSING_ROUNDS.length;
+      missingHidden = -1;
+      missingDone = false;
+      document.getElementById('missing-score').textContent = `Ronda ${missingIdx + 1} / ${MISSING_ROUNDS.length}`;
+      document.getElementById('missing-msg').className = 'msg-box info';
+      document.getElementById('missing-msg').textContent = 'Fíjate en los 3 dibujos y pulsa «Tapar un dibujo».';
+      document.getElementById('missing-options').innerHTML = '';
+      renderMissing();
+    }
+
+    function renderMissing() {
+      const r = MISSING_ROUNDS[missingIdx];
+      document.getElementById('missing-stage').innerHTML = r.items.map((it, i) =>
+        i === missingHidden
+          ? `<div class="stage-item hidden-slot"><span class="se">❓</span><span>¿Cuál falta?</span></div>`
+          : `<div class="stage-item"><span class="se">${it.e}</span><span>${it.w}</span></div>`
+      ).join('');
+    }
+
+    function hideMissingItem() {
+      if (missingHidden !== -1) return;
+      const r = MISSING_ROUNDS[missingIdx];
+      missingHidden = Math.floor(Math.random() * r.items.length);
+      renderMissing();
+      const target = r.items[missingHidden];
+      const opts = shuffle([target, ...r.distractors]);
+      document.getElementById('missing-options').innerHTML = opts.map(o =>
+        `<button class="opt-card" onclick="pickMissing('${o.w}', '${target.w}', this)"><span class="oe">${o.e}</span><span>${o.w}</span></button>`
+      ).join('');
+      document.getElementById('missing-msg').textContent = '¿Qué dibujo ha desaparecido?';
+    }
+
+    function pickMissing(w, targetW, btn) {
+      if (missingDone) return;
+      const msg = document.getElementById('missing-msg');
+      if (w === targetW) {
+        missingDone = true;
+        btn.classList.add('ok');
+        missingHidden = -1;
+        renderMissing();
+        playChime();
+        msg.className = 'msg-box ok';
+        msg.textContent = `¡Sí! Era ${w}.`;
+        speakSoft(`Muy bien, era ${w}`);
+      } else {
+        btn.classList.add('no');
+        msg.className = 'msg-box info';
+        msg.textContent = 'Ese estaba ahí. Prueba otro.';
+      }
+    }
+
+    /* -------- SOMBRA O SILUETA -------- */
+    const SHADOW_ITEMS = [
+      { e: '🐶', w: 'Perro', dist: [{ e: '🐱', w: 'Gato' }, { e: '🍎', w: 'Manzana' }] },
+      { e: '🐝', w: 'Abeja', dist: [{ e: '🚲', w: 'Bici' }, { e: '🌙', w: 'Luna' }] },
+      { e: '🍎', w: 'Manzana', dist: [{ e: '👟', w: 'Zapato' }, { e: '⭐', w: 'Estrella' }] },
+      { e: '🚲', w: 'Bici', dist: [{ e: '🍓', w: 'Fresa' }, { e: '🐶', w: 'Perro' }] },
+      { e: '☂️', w: 'Paraguas', dist: [{ e: '🪥', w: 'Cepillo' }, { e: '🐝', w: 'Abeja' }] },
+      { e: '🌙', w: 'Luna', dist: [{ e: '🎈', w: 'Globo' }, { e: '🐱', w: 'Gato' }] },
+      { e: '🐟', w: 'Pez', dist: [{ e: '🍞', w: 'Pan' }, { e: '🔑', w: 'Llave' }] },
+      { e: '🎸', w: 'Guitarra', dist: [{ e: '🍊', w: 'Naranja' }, { e: '🐢', w: 'Tortuga' }] },
+      { e: '🔑', w: 'Llave', dist: [{ e: '🎧', w: 'Cascos' }, { e: '🍓', w: 'Fresa' }] },
+      { e: '🚌', w: 'Autobús', dist: [{ e: '🌸', w: 'Flor' }, { e: '🥛', w: 'Vaso' }] },
+      { e: '🐢', w: 'Tortuga', dist: [{ e: '🧢', w: 'Gorra' }, { e: '📖', w: 'Libro' }] },
+      { e: '🌻', w: 'Girasol', dist: [{ e: '👟', w: 'Zapato' }, { e: '🐟', w: 'Pez' }] }
+    ];
+    let shadowIdx = 0, shadowDone = false;
+
+    function initShadow(idx = 0) {
+      shadowIdx = idx % SHADOW_ITEMS.length;
+      shadowDone = false;
+      const s = SHADOW_ITEMS[shadowIdx];
+      document.getElementById('shadow-score').textContent = `Ronda ${shadowIdx + 1} / ${SHADOW_ITEMS.length}`;
+      document.getElementById('shadow-sil').textContent = s.e;
+      document.getElementById('shadow-msg').className = 'msg-box';
+      const opts = shuffle([{ e: s.e, w: s.w }, ...s.dist]);
+      document.getElementById('shadow-options').innerHTML = opts.map(o =>
+        `<button class="opt-card" onclick="pickShadow('${o.w}', '${s.w}', this)"><span class="oe">${o.e}</span><span>${o.w}</span></button>`
+      ).join('');
+    }
+
+    function pickShadow(w, targetW, btn) {
+      if (shadowDone) return;
+      const msg = document.getElementById('shadow-msg');
+      if (w === targetW) {
+        shadowDone = true;
+        btn.classList.add('ok');
+        document.getElementById('shadow-sil').style.filter = 'none';
+        playChime();
+        msg.className = 'msg-box ok';
+        msg.textContent = `¡Exacto! Era ${w}.`;
+        speakSoft(w);
+      } else {
+        btn.classList.add('no');
+        msg.className = 'msg-box info';
+        msg.textContent = 'Esa silueta es distinta. Inténtalo de nuevo.';
+      }
+    }
+
+    /* -------- PUZLE DE MADERA -------- */
+    const WOOD_BOARDS = [
+      { title: 'Animales', pieces: [{ e: '🐶', n: 'Perro' }, { e: '🐱', n: 'Gato' }, { e: '🐰', n: 'Conejo' }, { e: '🐢', n: 'Tortuga' }, { e: '🦋', n: 'Mariposa' }, { e: '🐸', n: 'Rana' }] },
+      { title: 'Frutas', pieces: [{ e: '🍎', n: 'Manzana' }, { e: '🍌', n: 'Plátano' }, { e: '🍓', n: 'Fresa' }, { e: '🍊', n: 'Naranja' }, { e: '🍉', n: 'Sandía' }, { e: '🍇', n: 'Uvas' }] },
+      { title: 'Aventura', pieces: [{ e: '🎧', n: 'Música' }, { e: '⭐', n: 'Estrella' }, { e: '🌈', n: 'Arcoíris' }, { e: '🚲', n: 'Bici' }, { e: '🎈', n: 'Globo' }, { e: '☀️', n: 'Sol' }] },
+      { title: 'Baño y calma', pieces: [{ e: '🧼', n: 'Jabón' }, { e: '🧺', n: 'Toalla' }, { e: '🪥', n: 'Cepillo' }, { e: '💧', n: 'Agua' }, { e: '🌙', n: 'Luna' }, { e: '🛏️', n: 'Cama' }] },
+      { title: 'Cocina', pieces: [{ e: '🍞', n: 'Pan' }, { e: '🧀', n: 'Queso' }, { e: '🥚', n: 'Huevo' }, { e: '🥛', n: 'Leche' }, { e: '🥄', n: 'Cuchara' }, { e: '🍕', n: 'Pizza' }] },
+      { title: 'Calle y ropa', pieces: [{ e: '👕', n: 'Camiseta' }, { e: '👖', n: 'Pantalón' }, { e: '🧥', n: 'Abrigo' }, { e: '👟', n: 'Zapatilla' }, { e: '🧢', n: 'Gorra' }, { e: '☂️', n: 'Paraguas' }] }
+    ];
+    let woodIdx = 0, woodPlaced = [], woodSelected = null;
+
+    function initWood() {
+      const boardData = WOOD_BOARDS[woodIdx];
+      woodPlaced = new Array(boardData.pieces.length).fill(false);
+      woodSelected = null;
+      document.getElementById('wood-score').textContent = `Tablero ${woodIdx + 1} / ${WOOD_BOARDS.length} · ${boardData.title}`;
+      document.getElementById('wood-msg').className = 'msg-box';
+      document.getElementById('wood-board').innerHTML = boardData.pieces.map((p, i) =>
+        `<div class="wood-slot" id="wslot-${i}" onclick="placeWood(${i})"><span class="silhouette">${p.e}</span></div>`
+      ).join('');
+      const trayOrder = shuffle(boardData.pieces.map((p, i) => ({ ...p, i })));
+      document.getElementById('wood-tray').innerHTML = trayOrder.map(p =>
+        `<button class="wood-piece" id="wpiece-${p.i}" onclick="selectWood(${p.i}, '${p.n}')"><span class="emoji">${p.e}</span><span class="label">${p.n}</span></button>`
+      ).join('');
+    }
+
+    function selectWood(i, name) {
+      if (woodPlaced[i]) return;
+      woodSelected = i;
+      document.querySelectorAll('.wood-piece').forEach(el => el.classList.remove('selected'));
+      const btn = document.getElementById('wpiece-' + i);
+      if (btn) btn.classList.add('selected');
+      speakSoft(name);
+    }
+
+    function placeWood(slotIdx) {
+      const msg = document.getElementById('wood-msg');
+      if (woodPlaced[slotIdx]) return;
+      if (woodSelected === null) { msg.className = 'msg-box info'; msg.textContent = 'Primero toca una pieza abajo.'; return; }
+      if (woodSelected === slotIdx) {
+        const piece = WOOD_BOARDS[woodIdx].pieces[slotIdx];
+        woodPlaced[slotIdx] = true;
+        const slotEl = document.getElementById('wslot-' + slotIdx);
+        slotEl.classList.add('filled');
+        slotEl.innerHTML = `<span class="piece-emoji">${piece.e}</span><span class="piece-name">${piece.n}</span>`;
+        const btn = document.getElementById('wpiece-' + slotIdx);
+        if (btn) { btn.classList.remove('selected'); btn.classList.add('used'); }
+        woodSelected = null;
+        playWoodClack();
+        if (woodPlaced.every(Boolean)) {
+          setTimeout(playChime, 180);
+          msg.className = 'msg-box ok';
+          msg.textContent = '¡Tablero completo! Pulsa Siguiente tablero para seguir.';
+        }
+      } else {
+        msg.className = 'msg-box info';
+        msg.textContent = 'Esa silueta es otra. Prueba con calma.';
+      }
+    }
+
+    function nextWoodBoard() { woodIdx = (woodIdx + 1) % WOOD_BOARDS.length; initWood(); }
+
+    /* -------- MEMORIA POR RONDAS -------- */
+    const MEM_ROUNDS = [
+      [{ e: '🐝', n: 'Abeja' }, { e: '🌻', n: 'Flor' }, { e: '🍯', n: 'Miel' }],
+      [{ e: '🐶', n: 'Perro' }, { e: '🎧', n: 'Música' }, { e: '⭐', n: 'Estrella' }, { e: '🚲', n: 'Bici' }],
+      [{ e: '🍓', n: 'Fresa' }, { e: '🍎', n: 'Manzana' }, { e: '🍌', n: 'Plátano' }, { e: '🍊', n: 'Naranja' }],
+      [{ e: '🧼', n: 'Jabón' }, { e: '🧺', n: 'Toalla' }, { e: '🪥', n: 'Cepillo' }, { e: '💧', n: 'Agua' }, { e: '🌙', n: 'Luna' }, { e: '🌈', n: 'Arcoíris' }],
+      [{ e: '🐟', n: 'Pez' }, { e: '🐙', n: 'Pulpo' }, { e: '🦀', n: 'Cangrejo' }, { e: '🐢', n: 'Tortuga' }],
+      [{ e: '🍞', n: 'Pan' }, { e: '🧀', n: 'Queso' }, { e: '🔑', n: 'Llave' }, { e: '☂️', n: 'Paraguas' }, { e: '🎸', n: 'Guitarra' }, { e: '🚌', n: 'Autobús' }]
+    ];
+    let memRound = 1, memCards = [], memOpen = [], memFound = 0, memLock = false;
+
+    function initMemory(r = 1) {
+      memRound = r;
+      const base = MEM_ROUNDS[(memRound - 1) % MEM_ROUNDS.length];
+      memCards = shuffle([...base, ...base].map((c, idx) => ({ ...c, idx, rev: false, ok: false })));
+      memOpen = []; memFound = 0; memLock = false;
+      document.getElementById('mem-grid').style.gridTemplateColumns = base.length === 6 ? 'repeat(4, 1fr)' : 'repeat(3, 1fr)';
+      document.getElementById('mem-score').textContent = `Ronda ${memRound} / 4 · 0 / ${base.length}`;
+      document.getElementById('mem-msg').className = 'msg-box';
+      renderMemory();
+    }
+
+    function renderMemory() {
+      document.getElementById('mem-grid').innerHTML = memCards.map((c, i) =>
+        (c.ok || c.rev)
+          ? `<div class="mem-card ${c.ok ? 'ok' : 'rev'}"><span>${c.e}</span><small>${c.n}</small></div>`
+          : `<div class="mem-card" onclick="flipMemory(${i})">✨</div>`
+      ).join('');
+    }
+
+    function flipMemory(i) {
+      const totalPairs = MEM_ROUNDS[(memRound - 1) % MEM_ROUNDS.length].length;
+      if (memLock || memCards[i].rev || memCards[i].ok) return;
+      memCards[i].rev = true; memOpen.push(i); renderMemory(); speakSoft(memCards[i].n);
+      if (memOpen.length === 2) {
+        memLock = true;
+        const [a, b] = memOpen;
+        if (memCards[a].n === memCards[b].n) {
+          setTimeout(() => {
+            memCards[a].ok = memCards[b].ok = true; memOpen = []; memFound++; memLock = false;
+            document.getElementById('mem-score').textContent = `Ronda ${memRound} / 4 · ${memFound} / ${totalPairs}`;
+            playChime(); renderMemory();
+            if (memFound === totalPairs) {
+              const m = document.getElementById('mem-msg');
+              m.className = 'msg-box ok';
+              m.textContent = memRound < 6 ? `¡Ronda ${memRound} lista! Pulsa Siguiente ronda.` : '¡Completaste las 6 rondas de memoria!';
+            }
+          }, 360);
+        } else {
+          setTimeout(() => { memCards[a].rev = memCards[b].rev = false; memOpen = []; memLock = false; renderMemory(); }, 850);
+        }
+      }
+    }
+
+    /* -------- CADENA DE PALABRAS -------- */
+    const CHAIN_POOL = [
+      { word: 'MAPA', emoji: '🗺️', start: 'MA', end: 'PA' },
+      { word: 'PALOMA', emoji: '🕊️', start: 'PA', end: 'MA' },
+      { word: 'PATO', emoji: '🦆', start: 'PA', end: 'TO' },
+      { word: 'MALETA', emoji: '🧳', start: 'MA', end: 'TA' },
+      { word: 'TAZA', emoji: '☕', start: 'TA', end: 'ZA' },
+      { word: 'ZAPATO', emoji: '👟', start: 'ZA', end: 'TO' },
+      { word: 'TOMATE', emoji: '🍅', start: 'TO', end: 'TE' },
+      { word: 'TORO', emoji: '🐂', start: 'TO', end: 'RO' },
+      { word: 'TELÉFONO', emoji: '📱', start: 'TE', end: 'NO' },
+      { word: 'NARANJA', emoji: '🍊', start: 'NA', end: 'JA' },
+      { word: 'JARRA', emoji: '🏺', start: 'JA', end: 'RA' },
+      { word: 'RANA', emoji: '🐸', start: 'RA', end: 'NA' },
+      { word: 'CASA', emoji: '🏠', start: 'CA', end: 'SA' },
+      { word: 'SAPO', emoji: '🐸', start: 'SA', end: 'PO' },
+      { word: 'POLLO', emoji: '🐔', start: 'PO', end: 'LLO' },
+      { word: 'LLORAR', emoji: '😢', start: 'LLO', end: 'RAR' },
+      { word: 'LLOVIZNA', emoji: '🌧️', start: 'LLO', end: 'NA' },
+      { word: 'LLAVE', emoji: '🔑', start: 'LLA', end: 'VE' },
+      { word: 'VELA', emoji: '🕯️', start: 'VE', end: 'LA' },
+      { word: 'LAGO', emoji: '🏞️', start: 'LA', end: 'GO' },
+      { word: 'GOTA', emoji: '💧', start: 'GO', end: 'TA' },
+      { word: 'PERRO', emoji: '🐶', start: 'PE', end: 'RO' },
+      { word: 'ROSA', emoji: '🌹', start: 'RO', end: 'SA' },
+      { word: 'ROCA', emoji: '🪨', start: 'RO', end: 'CA' },
+      { word: 'MESA', emoji: '🪑', start: 'ME', end: 'SA' },
+      { word: 'MONO', emoji: '🐒', start: 'MO', end: 'NO' },
+      { word: 'NOTA', emoji: '🎵', start: 'NO', end: 'TA' },
+      { word: 'NUBE', emoji: '☁️', start: 'NU', end: 'BE' },
+      { word: 'BESO', emoji: '💋', start: 'BE', end: 'SO' },
+      { word: 'SOFÁ', emoji: '🛋️', start: 'SO', end: 'FA' },
+      { word: 'FARO', emoji: '🚨', start: 'FA', end: 'RO' },
+      { word: 'FAMA', emoji: '⭐', start: 'FA', end: 'MA' },
+      { word: 'MAMA', emoji: '👩', start: 'MA', end: 'MA' },
+      { word: 'PALA', emoji: '🛠️', start: 'PA', end: 'LA' },
+      { word: 'SOPA', emoji: '🍲', start: 'SO', end: 'PA' }
+    ];
+    let chainList = [];
+
+    function initChain() {
+      const startPool = CHAIN_POOL.filter(c => CHAIN_POOL.some(x => x.word !== c.word && x.start === c.end));
+      const first = startPool[Math.floor(Math.random() * startPool.length)] || CHAIN_POOL[0];
+      chainList = [first];
+      renderChain();
+    }
+
+    function renderChain() {
+      const last = chainList[chainList.length - 1];
+      document.getElementById('chain-score').textContent = `Cadena: ${chainList.length} / 6`;
+      document.getElementById('chain-syl').textContent = last.end;
+      document.getElementById('chain-strip').innerHTML = chainList.map(c => `<span class="chain-chip">${c.emoji} ${c.word}</span>`).join('');
+      const msg = document.getElementById('chain-msg');
+      if (chainList.length >= 6) {
+        msg.className = 'msg-box ok';
+        msg.textContent = '¡Cadena de 6 palabras completada! Muy bien, Isabel.';
+        document.getElementById('chain-options').innerHTML = '';
+        playChime();
+        return;
+      }
+      const candidates = CHAIN_POOL.filter(c => !chainList.some(x => x.word === c.word));
+      const validNext = candidates.filter(c => c.start === last.end);
+      if (validNext.length === 0) {
+        msg.className = 'msg-box ok';
+        msg.textContent = '¡Buena cadena! No quedan más enlaces para esa sílaba. Pulsa «Nueva cadena».';
+        document.getElementById('chain-options').innerHTML = '';
+        playChime();
+        return;
+      }
+      msg.className = 'msg-box';
+      const correct = validNext[Math.floor(Math.random() * validNext.length)];
+      const distractors = shuffle(candidates.filter(c => c.word !== correct.word && c.start !== last.end)).slice(0, 2);
+      const opts = shuffle([correct, ...distractors]);
+      document.getElementById('chain-options').innerHTML = opts.map(o =>
+        `<button class="chain-opt" onclick="pickChain('${o.word}', '${correct.word}', this)">
+          <span style="font-size:1.55rem;line-height:1.05;">${o.emoji}</span><span>${o.word}</span>
+        </button>`
+      ).join('');
+    }
+
+    function pickChain(chosenWord, correctWord, btn) {
+      const msg = document.getElementById('chain-msg');
+      if (chosenWord === correctWord) {
+        btn.classList.add('ok');
+        const found = CHAIN_POOL.find(c => c.word === chosenWord);
+        chainList.push(found);
+        playChime();
+        speakSoft(found.word);
+        setTimeout(renderChain, 550);
+      } else {
+        btn.classList.add('no');
+        msg.className = 'msg-box info';
+        msg.textContent = `Fíjate en la sílaba ${document.getElementById('chain-syl').textContent} y prueba otra.`;
+      }
+    }
+
+    function speakChainPrompt() { speakSoft(`Busca una palabra que empiece por ${document.getElementById('chain-syl').textContent}`); }
+
+    /* -------- LOTO DE ESCUCHA (ORDEN MEZCLADO) -------- */
+    const BINGO_DECKS = [
+      [
+        { e: '🧼', w: 'Jabón' }, { e: '🧺', w: 'Toalla' }, { e: '🎧', w: 'Música' },
+        { e: '🍓', w: 'Fresa' }, { e: '🚌', w: 'Autobús' }, { e: '🌙', w: 'Luna' },
+        { e: '🐶', w: 'Perro' }, { e: '🍎', w: 'Manzana' }, { e: '⭐', w: 'Estrella' }
+      ],
+      [
+        { e: '🍞', w: 'Pan' }, { e: '🧀', w: 'Queso' }, { e: '🥛', w: 'Leche' },
+        { e: '🍌', w: 'Plátano' }, { e: '🍊', w: 'Naranja' }, { e: '🍇', w: 'Uvas' },
+        { e: '🐱', w: 'Gato' }, { e: '🐢', w: 'Tortuga' }, { e: '🐝', w: 'Abeja' }
+      ],
+      [
+        { e: '👕', w: 'Camiseta' }, { e: '👖', w: 'Pantalón' }, { e: '🧥', w: 'Abrigo' },
+        { e: '👟', w: 'Zapatilla' }, { e: '🧢', w: 'Gorra' }, { e: '☂️', w: 'Paraguas' },
+        { e: '🔑', w: 'Llave' }, { e: '📖', w: 'Libro' }, { e: '☀️', w: 'Sol' }
+      ]
+    ];
+    let bingoDeckIdx = 0;
+    let bingoBoard = [], bingoMarked = [], bingoCallOrder = [], bingoCallPos = 0;
+
+    function initBingo() {
+      const deck = BINGO_DECKS[bingoDeckIdx % BINGO_DECKS.length];
+      bingoDeckIdx++;
+      bingoBoard = shuffle(deck);
+      bingoMarked = new Array(9).fill(false);
+      bingoCallOrder = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+      bingoCallPos = 0;
+      document.getElementById('bingo-msg').className = 'msg-box';
+      renderBingo();
+      speakBingoTarget();
+    }
+
+    function renderBingo() {
+      const count = bingoMarked.filter(Boolean).length;
+      document.getElementById('bingo-score').textContent = `Marcadas: ${count} / 9`;
+      const targetIdx = bingoCallOrder[bingoCallPos];
+      const target = bingoBoard[targetIdx];
+      document.getElementById('bingo-target').textContent = count < 9 ? `🔊 ${target.w}` : '🎉 ¡Cartón completo!';
+      document.getElementById('bingo-grid').innerHTML = bingoBoard.map((item, i) =>
+        `<div class="bingo-cell ${bingoMarked[i] ? 'marked' : ''}" onclick="tapBingo(${i})">
+          <span class="e">${item.e}</span>
+          <span class="w">${item.w}</span>
+        </div>`
+      ).join('');
+    }
+
+    function tapBingo(i) {
+      const msg = document.getElementById('bingo-msg');
+      if (bingoMarked[i]) return;
+      const targetIdx = bingoCallOrder[bingoCallPos];
+      if (i === targetIdx) {
+        bingoMarked[i] = true;
+        playChime();
+        bingoCallPos++;
+        if (bingoCallPos >= bingoCallOrder.length) {
+          msg.className = 'msg-box ok';
+          msg.textContent = '¡Loto completo! ¡Muy bien, Isabel!';
+          speakSoft('¡Loto completo! Muy bien, Isabel.');
+          renderBingo();
+        } else {
+          msg.className = 'msg-box ok';
+          msg.textContent = `¡Bien! Marcaste ${bingoBoard[i].w}.`;
+          renderBingo();
+          setTimeout(speakBingoTarget, 450);
+        }
+      } else {
+        msg.className = 'msg-box info';
+        msg.textContent = `Esa es ${bingoBoard[i].w}. Busca ${bingoBoard[targetIdx].w}.`;
+        speakBingoTarget();
+      }
+    }
+
+    function speakBingoTarget() {
+      const t = bingoBoard[bingoCallOrder[bingoCallPos]];
+      if (t) speakSoft(t.w);
+    }
+  
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+  </script>
+</body>
+</html>

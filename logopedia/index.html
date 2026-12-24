@@ -1,0 +1,2534 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4f46e5" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Isabel y Arta" />
+  <title>Las aventuras de Isabel y Arta · Voz Mágica v30 (GitHub Ready)</title>
+  <style>
+    :root {
+      --navy: #17264b;
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --secondary: #db2777;
+      --accent: #0891b2;
+      --success: #059669;
+      --warning: #d97706;
+      --gold: #f59e0b;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 22px;
+      --shadow: 0 12px 28px -8px rgba(23, 38, 75, 0.12), 0 4px 10px -4px rgba(23, 38, 75, 0.05);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(160deg, #eef2ff 0%, #fdf2f8 52%, #ecfeff 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(23, 38, 75, 0.12);
+    }
+
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .active-section-wrap {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .active-section-wrap.visible { display: flex; }
+
+    .header-menu-btn {
+      background: linear-gradient(135deg, #17264b, #334155);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 10px rgba(23, 38, 75, 0.2);
+    }
+
+    .section-pill {
+      background: #eef2ff;
+      color: var(--primary-dark);
+      border: 1.5px solid #c7d2fe;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex-shrink: 1;
+      max-width: 100%;
+    }
+
+    .pill-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease;
+    }
+
+    .pill-btn:active { transform: scale(0.96); }
+
+    .btn-voice { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+    .btn-soft { background: #eef2ff; color: var(--primary-dark); border: 1.5px solid #c7d2fe; }
+
+    .stars-badge {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      border: 2px solid #fde68a;
+      white-space: nowrap;
+    }
+
+    .stars-badge.pulse {
+      animation: starPulse 0.55s ease;
+    }
+
+    @keyframes starPulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.16); background: #fde68a; }
+      100% { transform: scale(1); }
+    }
+
+    .visual-banner {
+      max-width: 920px;
+      width: 100%;
+      margin: 12px auto 0;
+      padding: 0 14px;
+    }
+
+    .visual-banner-inner {
+      position: relative;
+      width: 100%;
+      border-radius: 22px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #2e1065 0%, #4f46e5 48%, #db2777 100%);
+      box-shadow: var(--shadow);
+      border: 3px solid rgba(255, 255, 255, 0.95);
+      cursor: pointer;
+    }
+
+    .visual-banner-inner.compact { max-height: 140px; }
+    .visual-banner-img {
+      width: 100%;
+      height: auto;
+      max-height: 480px;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+      background: #1e1b4b;
+    }
+
+    .visual-banner-inner.compact .visual-banner-img {
+      object-position: 50% 17%;
+    }
+
+    .visual-banner-art {
+      min-height: 118px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      color: #fff;
+      background: radial-gradient(circle at 85% 20%, rgba(251, 191, 36, 0.35), transparent 45%),
+                  linear-gradient(135deg, #312e81 0%, #4f46e5 52%, #db2777 100%);
+    }
+
+    .banner-copy strong { display: block; font-size: 1.12rem; font-weight: 900; }
+    .banner-copy small { display: block; opacity: 0.92; font-size: 0.86rem; margin-top: 3px; }
+    .banner-emojis { font-size: 2.2rem; letter-spacing: 4px; flex-shrink: 0; }
+
+    .visual-banner-actions {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 3;
+    }
+
+    .banner-mini-btn {
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--navy);
+      border: 1px solid rgba(23, 38, 75, 0.14);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    main {
+      max-width: 920px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 14px 52px;
+      flex: 1;
+    }
+
+    .hero-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      border: 1px solid rgba(79, 70, 229, 0.12);
+    }
+
+    .hero-card h2 { margin: 0 0 6px; font-size: 1.35rem; color: var(--navy); }
+    .hero-card p { margin: 0; color: var(--muted); font-size: 0.94rem; line-height: 1.45; }
+
+    .cta-btn {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      border: none;
+      border-radius: 16px;
+      padding: 12px 18px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.24);
+    }
+
+    .cta-btn:active { transform: scale(0.96); }
+
+    .grid-menu {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+      gap: 14px;
+    }
+
+    .module-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      border: 2px solid transparent;
+      border-top: 5px solid var(--mod-accent, var(--primary));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .module-card:hover { transform: translateY(-3px); border-color: var(--mod-accent, var(--primary)); }
+
+    .module-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      margin-bottom: 10px;
+      background: color-mix(in srgb, var(--mod-accent, var(--primary)) 14%, #ffffff);
+      overflow: hidden;
+    }
+
+    .module-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 14px;
+      display: block;
+    }
+
+    .module-card h3 { margin: 0 0 5px; font-size: 1.12rem; font-weight: 800; color: var(--navy); }
+    .module-card p { margin: 0 0 12px; font-size: 0.88rem; color: var(--muted); line-height: 1.4; }
+
+    .module-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag { font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #f1f5f9; color: var(--navy); }
+    .count { font-size: 0.77rem; font-weight: 800; color: var(--secondary); }
+    .resume-chip { font-size: 0.74rem; font-weight: 800; color: #065f46; background: #d1fae5; padding: 3px 8px; border-radius: 999px; }
+
+    .game-container {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+
+    .game-container.active { display: block; }
+
+    .game-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .back-btn {
+      background: #f1f5f9;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 15px;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+    }
+
+    .progress-pill {
+      background: #eef2ff;
+      color: var(--primary-dark);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.86rem;
+    }
+
+    .caa-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+      padding: 8px 10px;
+      background: #fdf2f8;
+      border: 1.5px solid #fbcfe8;
+      border-radius: 14px;
+      align-items: center;
+    }
+
+    .caa-label { font-size: 0.74rem; font-weight: 800; color: #9d174d; margin-right: 4px; }
+
+    .caa-btn {
+      border: 1.5px solid #f472b6;
+      background: #fff;
+      color: #831843;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .block-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+      padding: 8px 10px;
+      background: #eef2ff;
+      border-radius: 16px;
+      align-items: center;
+      border: 1.5px solid #c7d2fe;
+    }
+
+    .block-tabs-label { font-size: 0.78rem; font-weight: 800; color: var(--primary-dark); margin-right: 4px; }
+
+    .block-tab {
+      border: 1.5px solid #c7d2fe;
+      background: #fff;
+      color: var(--navy);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .block-tab.active { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; border-color: transparent; }
+
+    .level-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+    }
+
+    .level-track { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .level-pill {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--navy);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .level-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .level-arrow { color: var(--muted); font-weight: 900; font-size: 0.85rem; }
+    .level-note { width: 100%; font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+
+    .rot-btn {
+      border: 1.5px solid #c7d2fe;
+      background: #eef2ff;
+      color: var(--primary-dark);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .hint-btn {
+      border: 1.5px solid #fde68a;
+      background: #fef3c7;
+      color: #92400e;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .prompt-box {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 20px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .emoji-hero { font-size: 3.5rem; display: block; margin-bottom: 8px; }
+
+    .slots-row, .syllables-pool {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .slot-box {
+      min-width: 78px;
+      height: 58px;
+      border-radius: 16px;
+      border: 3px dashed #94a3b8;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      padding: 0 14px;
+      cursor: pointer;
+    }
+
+    .slot-box.filled { border-style: solid; border-color: var(--primary); background: #eef2ff; }
+    .slot-box.guide { border-color: #f59e0b; background: #fffbeb; }
+
+    .syllable-tile {
+      min-width: 82px;
+      height: 58px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      font-size: 1.25rem;
+      font-weight: 800;
+      padding: 0 18px;
+      cursor: pointer;
+    }
+
+    .syllable-tile.used { opacity: 0.25; pointer-events: none; }
+
+    .mirror-stage, .scene-stage, .place-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mirror-badge, .mirror-video-wrap {
+      width: 184px;
+      height: 184px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 6px solid #fff;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #e0f2fe, #fce7f3);
+    }
+
+    .mirror-badge { font-size: 4.4rem; }
+
+    .mirror-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+
+    .timer-bar-wrap { width: 100%; max-width: 340px; height: 16px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .timer-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--success)); transition: width 0.1s linear; }
+
+    .options-list { display: flex; flex-direction: column; gap: 11px; }
+    .option-row { display: flex; gap: 9px; align-items: stretch; }
+
+    .option-btn {
+      flex: 1;
+      text-align: left;
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .option-btn.correct { background: #d1fae5; border-color: var(--success); color: #065f46; }
+    .option-btn.wrong { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+
+    .listen-mini-btn {
+      width: 54px;
+      border-radius: 18px;
+      border: 2px solid var(--border);
+      background: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .karaoke-box { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 18px; background: #f8fafc; border-radius: 20px; }
+    .k-word { font-size: 1.32rem; font-weight: 800; padding: 10px 14px; border-radius: 14px; background: #fff; border: 2px solid var(--border); cursor: pointer; }
+    .k-word.active { background: linear-gradient(135deg, var(--secondary), var(--primary)); color: #fff; border-color: transparent; transform: scale(1.07); }
+
+    .memory-grid {
+      display: grid;
+      gap: 10px;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .memory-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .memory-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+    .mem-card {
+      aspect-ratio: 1 / 1;
+      border-radius: 18px;
+      border: 3px solid #c7d2fe;
+      background: linear-gradient(135deg, var(--primary), #7c3aed);
+      color: #fff;
+      font-size: 1.7rem;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 6px;
+      text-align: center;
+    }
+
+    .mem-card.revealed { background: #fff; color: var(--text); border-color: var(--primary); }
+    .mem-card.matched { background: #d1fae5; color: #065f46; border-color: var(--success); }
+    .mem-card.wildcard { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; border-color: var(--gold); }
+
+    .scene-card-visual {
+      width: 100%;
+      max-width: 520px;
+      border-radius: 22px;
+      padding: 20px;
+      text-align: center;
+      border: 3px solid #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .scene-clues { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+    .clue-chip { background: rgba(255, 255, 255, 0.95); border-radius: 999px; padding: 7px 13px; font-size: 0.86rem; font-weight: 700; cursor: pointer; border: 1px solid rgba(15, 23, 42, 0.1); }
+
+    .place-board {
+      width: 100%;
+      max-width: 460px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      padding: 14px;
+      border-radius: 22px;
+      border: 3px solid #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .place-slot {
+      min-height: 108px;
+      border-radius: 18px;
+      border: 3px dashed rgba(30, 41, 59, 0.25);
+      background: rgba(255, 255, 255, 0.82);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .place-slot.filled { border-style: solid; border-color: var(--success); background: #fff; }
+    .place-tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 520px; }
+    .place-token { background: #fff; border: 3px solid #c7d2fe; border-radius: 18px; padding: 10px 14px; display: inline-flex; align-items: center; gap: 8px; font-weight: 800; cursor: pointer; }
+    .place-token.selected { border-color: var(--secondary); background: #fdf2f8; }
+    .place-token.used { opacity: 0.25; pointer-events: none; }
+
+    .seq-list { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+    .seq-slot { border: 2.5px dashed #94a3b8; border-radius: 16px; padding: 12px 14px; background: #f8fafc; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; font-weight: 700; }
+    .seq-slot.filled { border-style: solid; border-color: var(--primary); background: #eef2ff; }
+    .seq-slot.wrong-step { border-style: solid; border-color: #ef4444; background: #fee2e2; color: #991b1b; }
+    .seq-slot.correct-step { border-style: solid; border-color: var(--success); background: #d1fae5; color: #065f46; }
+    .seq-slot-badge { font-size: 0.78rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,0.85); }
+    .seq-pool { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px; }
+    .seq-chip { border: 2px solid #c7d2fe; background: #fff; color: var(--navy); border-radius: 16px; padding: 10px 14px; font-weight: 800; cursor: pointer; }
+    .seq-chip.used { opacity: 0.25; pointer-events: none; }
+
+    .sentence-frame { font-size: 1.15rem; font-weight: 800; color: var(--navy); background: #eef2ff; border: 2px solid #c7d2fe; border-radius: 18px; padding: 14px 16px; margin: 12px 0; }
+    .blank-pill { display: inline-block; min-width: 105px; padding: 2px 10px; border-bottom: 3px solid var(--secondary); color: var(--secondary); }
+
+    .feedback-banner { margin-top: 16px; padding: 14px 18px; border-radius: 16px; text-align: center; font-weight: 800; display: none; }
+    .feedback-banner.ok { display: block; background: #d1fae5; color: #065f46; }
+    .feedback-banner.try { display: block; background: #fef3c7; color: #92400e; }
+
+    .action-center { display: flex; justify-content: center; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+    .next-btn { background: linear-gradient(135deg, var(--success), #047857); color: #fff; border: none; border-radius: 16px; padding: 13px 22px; font-size: 0.98rem; font-weight: 800; cursor: pointer; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: #fff; border-radius: 24px; padding: 22px; max-width: 480px; width: 100%; text-align: center; max-height: 88vh; overflow-y: auto; }
+    .voice-list { display: flex; flex-direction: column; gap: 9px; margin: 14px 0; text-align: left; }
+    .voice-option { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 16px; border: 2px solid var(--border); background: #f8fafc; cursor: pointer; }
+    .voice-option.selected { border-color: var(--primary); background: #eef2ff; }
+    .medals-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 16px 0; }
+    .medal-item { padding: 14px; border-radius: 16px; background: #f8fafc; border: 2px solid var(--border); opacity: 0.45; }
+    .medal-item.unlocked { opacity: 1; background: #fefce8; border-color: #facc15; }
+
+    .game-header-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .game-section-title { font-size: 0.98rem; font-weight: 800; color: var(--navy); background: #eef2ff; border: 1.5px solid #c7d2fe; padding: 6px 12px; border-radius: 999px; }
+    .builder-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; width: 100%; margin: 12px 0; }
+    .builder-col { background: #f8fafc; border: 2px solid var(--border); border-radius: 18px; padding: 12px; }
+    .builder-col h4 { margin: 0 0 8px; font-size: 0.88rem; color: var(--primary-dark); text-transform: uppercase; letter-spacing: 0.03em; }
+    .builder-opts { display: flex; flex-direction: column; gap: 7px; }
+    .builder-chip { border: 2px solid #cbd5e1; background: #fff; color: var(--navy); border-radius: 14px; padding: 9px 10px; font-weight: 700; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+    .builder-chip.active { border-color: var(--primary); background: #eef2ff; color: var(--primary-dark); }
+    .builder-preview { width: 100%; background: linear-gradient(135deg, #eef2ff, #fdf2f8); border: 2px solid #c7d2fe; border-radius: 18px; padding: 16px; text-align: center; font-size: 1.2rem; font-weight: 800; color: var(--navy); margin-bottom: 10px; }
+    .mirror-svg-wrap { width: 184px; height: 184px; border-radius: 50%; overflow: hidden; border: 6px solid #fff; box-shadow: var(--shadow); display: flex; align-items: center; justify-content: center; background: #f0f9ff; }
+    .mirror-svg-mini { width: 64px; height: 64px; border-radius: 50%; overflow: hidden; border: 3px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.12); background: #f0f9ff; }
+
+    .arta-avatar-hero {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--secondary);
+      box-shadow: 0 6px 14px rgba(219, 39, 119, 0.22);
+      flex-shrink: 0;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+    .hero-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1 1 320px;
+    }
+    .arta-mini-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--primary);
+      vertical-align: middle;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+    .caa-arta-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-right: 4px;
+    }
+  
+    /* PORTADA PANTALLA COMPLETA */
+    #cover-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(180deg, #3b2676 0%, #6b3fa0 45%, #8ecae6 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      overflow: hidden;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #cover-splash.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #cover-splash img.cover-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+    @media (min-aspect-ratio: 3/4) {
+      #cover-splash img.cover-bg {
+        object-fit: contain;
+      }
+    }
+    .cover-actions {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 28px 20px 38px;
+      background: linear-gradient(to top, rgba(23, 38, 75, 0.82) 0%, rgba(23, 38, 75, 0.35) 60%, transparent 100%);
+      display: flex;
+      justify-content: center;
+    }
+    .cover-start-btn {
+      background: linear-gradient(135deg, #f59e0b 0%, #ec4899 100%);
+      color: #ffffff;
+      border: 4px solid #ffffff;
+      border-radius: 999px;
+      padding: 16px 46px;
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease;
+    }
+    .cover-start-btn:active {
+      transform: scale(0.95);
+    }
+    .btn-juegos {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1.5px solid #fde68a;
+      text-decoration: none;
+    }
+
+  </style>
+</head>
+<body>
+  <div id="cover-splash">
+    <img class="cover-bg" src="img/portada.webp" alt="Las aventuras de Isabel con Arta" />
+    <div class="cover-actions">
+      <button class="cover-start-btn" onclick="startAppFromCover()">🚀 Empezar</button>
+    </div>
+  </div>
+
+  <header>
+    <div class="header-left">
+      <div class="brand" id="brand-home" onclick="goHome()">
+        <div class="brand-icon"><img src="img/logo_principal.webp" alt="El Mundo de Isabel" /></div>
+        <div>
+          <h1>El Mundo de Isabel</h1>
+          <span>A tu ritmo con Arta</span>
+        </div>
+      </div>
+
+      <div class="active-section-wrap" id="active-section-wrap">
+        <button class="header-menu-btn" onclick="goHome()">← Menú</button>
+        <span class="section-pill" id="header-section-label">Sección</span>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <a class="pill-btn btn-juegos" href="rincon_juegos_isabel_y_arta.html">🎮 Juegos</a>
+      <button class="pill-btn btn-soft" onclick="openVoiceModal()">🎙️ Voz</button>
+      <button class="pill-btn btn-soft" onclick="openAdultModal()">🔒 Adultos</button>
+      <div class="stars-badge" id="stars-badge" onclick="openMedals()">⭐ <span id="star-count">0</span></div>
+    </div>
+  </header>
+
+  <div class="visual-banner" id="visual-banner">
+    <div class="visual-banner-inner" id="visual-banner-inner" onclick="speak('¡Las aventuras de Isabel con Arta! Vamos a jugar juntos.')">
+      <img src="img/banner.jpg" data-full="img/poster_full.jpg" data-crop="img/banner.jpg" alt="Las aventuras de Isabel con Arta" class="visual-banner-img" id="visual-banner-img" />
+      <div class="visual-banner-actions" onclick="event.stopPropagation()">
+        <button class="banner-mini-btn" onclick="toggleBannerPoster()" title="Ver póster completo / banner">🖼️ Póster</button>
+        <button class="banner-mini-btn" onclick="toggleBannerCompact()" title="Compactar">↕️</button>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <div id="home-view">
+      <div class="hero-card">
+        <div class="hero-left">
+          <img src="img/saludo_isabel.jpg" alt="Saludo de Isabel y Arta" class="arta-avatar-hero" onclick="speak('¡Hola Isabel! Soy Arta, vamos a jugar juntos.')" style="cursor:pointer;" />
+          <div>
+            <h2>¡Hola, Isabel! 👋</h2>
+            <p>Tienes <strong>12 retos de comunicación y lenguaje</strong> con Arta. Cada bloque cambia de orden al volver y guarda tu progreso.</p>
+          </div>
+        </div>
+        <button class="cta-btn" onclick="speak('¡Hola, Isabel! Qué bien verte. Hoy tenemos retos muy buenos con Arta.')">
+          🗣️ Escuchar saludo
+        </button>
+      </div>
+      <div class="grid-menu" id="modules-grid"></div>
+    </div>
+
+    <div id="game-view" class="game-container">
+      <div class="game-header">
+        <div class="game-header-left">
+          <button class="back-btn" onclick="goHome()">← Volver al menú</button>
+          <span class="game-section-title" id="game-section-title">Sección</span>
+        </div>
+        <span class="progress-pill" id="game-progress">1 / 1</span>
+      </div>
+      <div class="caa-bar">
+        <span class="caa-arta-wrap"><img src="img/arta_medallas.jpg" alt="Arta" class="arta-mini-avatar" /><span class="caa-label">💬 Ayuda rápida:</span></span>
+        <button class="caa-btn" onclick="speak('Pausa, por favor.'); showFeedback(false, '⏸️ Pausa pedida con calma.');">⏸️ Pausa</button>
+        <button class="caa-btn" onclick="speak('Repite más despacio, por favor.'); showFeedback(false, '🐢 Repetición solicitada.');">🐢 Más despacio</button>
+        <button class="caa-btn" onclick="speak('No lo entiendo, ¿me ayudas?'); showFeedback(false, '❓ Has pedido ayuda a Arta.');">❓ No entiendo</button>
+        <button class="caa-btn" onclick="speak('Agua un poco más tibia, por favor.'); showFeedback(false, '🌡️ Ajuste de temperatura.');">🌡️ Más tibia</button>
+        <button class="caa-btn" onclick="speak('Cambiamos de tema, por favor.'); showFeedback(false, '🔄 Cambio de bloque.');">🔄 Cambiar</button>
+      </div>
+      <div id="game-content"></div>
+      <div id="feedback-box" class="feedback-banner"></div>
+    </div>
+  </main>
+
+  <div id="voice-modal" class="modal-backdrop" onclick="closeBackdrop(event, 'voice-modal')">
+    <div class="modal-card">
+      <h2 style="margin-top:0;">🎙️ Voz y ritmo</h2>
+      <p style="color:var(--muted); font-size:0.9rem;">Elige la voz disponible o ajusta tono y velocidad.</p>
+      <div style="background:#f8fafc; padding:12px; border-radius:16px; margin-bottom:10px; text-align:left;">
+        <label style="font-size:0.85rem; font-weight:700; display:block; margin-bottom:6px;">Tono: <span id="pitch-label">1.00</span></label>
+        <input type="range" id="pitch-slider" min="0.85" max="1.2" step="0.05" value="1.0" style="width:100%;" oninput="updatePitch(this.value)">
+        <label style="font-size:0.85rem; font-weight:700; display:block; margin:10px 0 6px;">Velocidad: <span id="rate-label">0.92</span></label>
+        <input type="range" id="rate-slider" min="0.65" max="1.1" step="0.05" value="0.92" style="width:100%;" oninput="updateRate(this.value)">
+      </div>
+      <div class="voice-list" id="voice-list"></div>
+      <button class="cta-btn" style="width:100%; justify-content:center;" onclick="closeModal('voice-modal')">Listo</button>
+    </div>
+  </div>
+
+  <div id="adult-modal" class="modal-backdrop" onclick="closeBackdrop(event, 'adult-modal')">
+    <div class="modal-card">
+      <h2 style="margin-top:0;">🔒 Ajustes para mamá o logopeda</h2>
+      <div style="display:flex; flex-direction:column; gap:10px; margin:16px 0;">
+        <button class="pill-btn btn-soft" style="justify-content:center;" onclick="setPreset('calm')">🐢 Modo calma (0.72)</button>
+        <button class="pill-btn btn-soft" style="justify-content:center;" onclick="setPreset('normal')">⚡ Modo normal (0.92)</button>
+        <button class="pill-btn btn-soft" style="justify-content:center;" onclick="exportBackupJson()">💾 Exportar copia (JSON)</button>
+        <button class="pill-btn btn-soft" style="justify-content:center;" onclick="exportBackupTxt()">📄 Exportar resumen (TXT)</button>
+        <label class="pill-btn btn-soft" style="justify-content:center;">📥 Importar copia (JSON)<input type="file" id="import-json-input" accept=".json,application/json" style="display:none;" onchange="importBackupJson(event)"></label>
+        <button class="pill-btn" style="justify-content:center; background:#fee2e2; color:#991b1b;" onclick="resetStars()">🔄 Reiniciar estrellas y progreso</button>
+      </div>
+      <button class="cta-btn" style="width:100%; justify-content:center;" onclick="closeModal('adult-modal')">Cerrar</button>
+    </div>
+  </div>
+
+  <div id="medals-modal" class="modal-backdrop" onclick="closeBackdrop(event, 'medals-modal')">
+    <div class="modal-card">
+      <h2 style="margin-top:0;display:flex;align-items:center;justify-content:center;gap:8px;"><img src="img/arta_medallas.jpg" alt="Arta" class="arta-mini-avatar" />🏆 Medallas de Isabel y Arta</h2>
+      <div class="medals-grid" id="medals-grid"></div>
+      <button class="cta-btn" style="width:100%; justify-content:center;" onclick="closeModal('medals-modal')">Seguir jugando</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      stars: 'isabel_arta_stars_v30',
+      pitch: 'isabel_arta_pitch_v30',
+      rate: 'isabel_arta_rate_v30',
+      voice: 'isabel_arta_voice_v30',
+      level: 'isabel_arta_level_v30',
+      progress: 'isabel_arta_progress_v30',
+      awarded: 'isabel_arta_awarded_v30'
+    };
+
+    function safeGet(key, fallback = null) {
+      try { return localStorage.getItem(key) ?? fallback; } catch (e) { return fallback; }
+    }
+    function safeSet(key, value) {
+      try { localStorage.setItem(key, value); return true; } catch (e) { return false; }
+    }
+    function safeNumber(value, fallback, min, max) {
+      const n = Number(value);
+      return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+    }
+    function readJsonObj(key) {
+      try {
+        const value = JSON.parse(safeGet(key, '{}') || '{}');
+        return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+      } catch (e) { return {}; }
+    }
+
+    let stars = Math.floor(safeNumber(safeGet(STORAGE_KEYS.stars, '0'), 0, 0, 999999));
+    let speechPitch = safeNumber(safeGet(STORAGE_KEYS.pitch, '1.0'), 1.0, 0.5, 2);
+    let speechRate = safeNumber(safeGet(STORAGE_KEYS.rate, '0.92'), 0.92, 0.5, 2);
+    let savedVoiceName = safeGet(STORAGE_KEYS.voice, '') || '';
+    let currentLevel = Math.round(safeNumber(safeGet(STORAGE_KEYS.level, '2'), 2, 1, 3));
+    let savedProgress = readJsonObj(STORAGE_KEYS.progress);
+    let awardedSteps = readJsonObj(STORAGE_KEYS.awarded);
+
+    let availableVoices = [];
+    let selectedVoice = null;
+    let audioCtx = null;
+    let cameraStream = null;
+    let cameraActive = false;
+
+    document.getElementById('star-count').textContent = stars;
+    document.getElementById('pitch-slider').value = speechPitch;
+    document.getElementById('rate-slider').value = speechRate;
+    document.getElementById('pitch-label').textContent = speechPitch.toFixed(2);
+    document.getElementById('rate-label').textContent = speechRate.toFixed(2);
+
+    function escJs(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, ' ');
+    }
+
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices || !voices.length) return;
+      const es = voices.filter(v => v.lang.toLowerCase().startsWith('es'));
+      availableVoices = es.length ? es : voices;
+      if (savedVoiceName) {
+        const match = availableVoices.find(v => v.name === savedVoiceName);
+        if (match) { selectedVoice = match; return; }
+      }
+      const femaleHints = ['monica', 'mónica', 'helena', 'laura', 'paulina', 'lucia', 'lucía', 'elena', 'sabina', 'paloma', 'zira', 'female'];
+      selectedVoice =
+        availableVoices.find(v => femaleHints.some(h => v.name.toLowerCase().includes(h))) ||
+        availableVoices.find(v => v.lang === 'es-ES') ||
+        availableVoices[0] || null;
+    }
+
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function unlockAudio() {
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+    }
+
+    function playTone(freq, duration, type = 'sine', delay = 0) {
+      unlockAudio();
+      if (!audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    function playSuccess() {
+      playTone(523.25, 0.13, 'triangle', 0);
+      playTone(659.25, 0.13, 'triangle', 0.12);
+      playTone(783.99, 0.25, 'triangle', 0.24);
+    }
+
+    function playGentle() {
+      playTone(330, 0.16, 'sine', 0);
+      playTone(293.66, 0.2, 'sine', 0.15);
+    }
+
+    function speak(text, onEnd = null) {
+      unlockAudio();
+      if (!('speechSynthesis' in window)) {
+        if (onEnd) setTimeout(onEnd, 650);
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        loadVoices();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = (selectedVoice && selectedVoice.lang) ? selectedVoice.lang : 'es-ES';
+        utter.rate = speechRate;
+        utter.pitch = speechPitch;
+        if (selectedVoice) utter.voice = selectedVoice;
+        window._activeUtterance = utter;
+        utter.onend = () => { window._activeUtterance = null; if (onEnd) onEnd(); };
+        utter.onerror = () => { window._activeUtterance = null; if (onEnd) onEnd(); };
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        if (onEnd) onEnd();
+      }
+    }
+
+    function speakOptionResult(optionText, isCorrect, afterEnd = null, reasonText = '') {
+      const clean = String(optionText || '').replace(/^[^a-zA-ZÁÉÍÓÚÜÑáéíóúüñ¿¡]+/, '').trim();
+      if (isCorrect) {
+        const tail = reasonText ? ` ${reasonText}` : '';
+        speak(`¡Bien hecho! ${clean}.${tail}`, afterEnd);
+      } else {
+        const tail = reasonText ? ` ${reasonText}` : '';
+        speak(`${clean}.${tail}`, afterEnd);
+      }
+    }
+
+    function testVoice() {
+      playSuccess();
+      speak('¡Hola Isabel! Arta y yo estamos listos para jugar.');
+    }
+
+    function updatePitch(val) {
+      speechPitch = parseFloat(val);
+      safeSet(STORAGE_KEYS.pitch, speechPitch.toString());
+      document.getElementById('pitch-label').textContent = speechPitch.toFixed(2);
+      speak('Así suena este tono.');
+    }
+
+    function updateRate(val) {
+      speechRate = parseFloat(val);
+      safeSet(STORAGE_KEYS.rate, speechRate.toString());
+      document.getElementById('rate-label').textContent = speechRate.toFixed(2);
+    }
+
+    function setPreset(mode) {
+      speechRate = mode === 'calm' ? 0.72 : 0.92;
+      speechPitch = mode === 'calm' ? 0.95 : 1.0;
+      safeSet(STORAGE_KEYS.rate, speechRate.toString());
+      safeSet(STORAGE_KEYS.pitch, speechPitch.toString());
+      document.getElementById('rate-slider').value = speechRate;
+      document.getElementById('pitch-slider').value = speechPitch;
+      document.getElementById('rate-label').textContent = speechRate.toFixed(2);
+      document.getElementById('pitch-label').textContent = speechPitch.toFixed(2);
+      speak('Ajuste aplicado.');
+    }
+
+    let resetConfirmPending = false;
+    function resetStars() {
+      const btn = document.querySelector('#adult-modal button[onclick*="resetStars"]');
+      if (!resetConfirmPending) {
+        resetConfirmPending = true;
+        if (btn) btn.textContent = '⚠️ Pulsa otra vez para confirmar reinicio';
+        setTimeout(() => {
+          resetConfirmPending = false;
+          if (btn) btn.textContent = '🔄 Reiniciar estrellas y progreso';
+        }, 4000);
+        return;
+      }
+      resetConfirmPending = false;
+      if (btn) btn.textContent = '🔄 Reiniciar estrellas y progreso';
+      stars = 0;
+      savedProgress = {};
+      awardedSteps = {};
+      safeSet(STORAGE_KEYS.stars, '0');
+      safeSet(STORAGE_KEYS.progress, '{}');
+      safeSet(STORAGE_KEYS.awarded, '{}');
+      document.getElementById('star-count').textContent = '0';
+      renderModulesGrid();
+      closeModal('adult-modal');
+    }
+
+    function buildBackupPayload() {
+      return {
+        app: 'isabel_arta_logopedia',
+        version: 'v30_reparada_v2',
+        exportedAt: new Date().toISOString(),
+        stars,
+        speechPitch,
+        speechRate,
+        savedVoiceName,
+        currentLevel,
+        savedProgress,
+        awardedSteps
+      };
+    }
+
+    function downloadFile(content, filename, mime) {
+      try {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (e) {}
+    }
+
+    function exportBackupJson() {
+      const payload = JSON.stringify(buildBackupPayload(), null, 2);
+      downloadFile(payload, 'isabel_arta_backup_v30.json', 'application/json');
+      speak('Copia de seguridad guardada.');
+    }
+
+    function exportBackupTxt() {
+      const lines = [
+        'Las aventuras de Isabel y Arta · Respaldo',
+        `Fecha: ${new Date().toLocaleString('es-ES')}`,
+        `Estrellas: ${stars}`,
+        `Nivel: ${currentLevel}`,
+        `Voz: ${savedVoiceName || 'Por defecto'} (tono ${speechPitch.toFixed(2)}, velocidad ${speechRate.toFixed(2)})`,
+        `Pasos premiados: ${Object.keys(awardedSteps).length}`
+      ];
+      downloadFile(lines.join('\n'), 'isabel_arta_resumen_v30.txt', 'text/plain;charset=utf-8');
+      speak('Resumen exportado.');
+    }
+
+    function importBackupJson(ev) {
+      const file = ev && ev.target && ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || '{}'));
+          if (!data || typeof data !== 'object') return;
+          stars = Math.floor(safeNumber(data.stars, stars, 0, 999999));
+          speechPitch = safeNumber(data.speechPitch, speechPitch, 0.5, 2);
+          speechRate = safeNumber(data.speechRate, speechRate, 0.5, 2);
+          if (typeof data.savedVoiceName === 'string') savedVoiceName = data.savedVoiceName;
+          currentLevel = Math.round(safeNumber(data.currentLevel, currentLevel, 1, 3));
+          if (data.savedProgress && typeof data.savedProgress === 'object' && !Array.isArray(data.savedProgress)) {
+            savedProgress = data.savedProgress;
+          }
+          if (data.awardedSteps && typeof data.awardedSteps === 'object' && !Array.isArray(data.awardedSteps)) {
+            awardedSteps = data.awardedSteps;
+          }
+          safeSet(STORAGE_KEYS.stars, String(stars));
+          safeSet(STORAGE_KEYS.pitch, String(speechPitch));
+          safeSet(STORAGE_KEYS.rate, String(speechRate));
+          safeSet(STORAGE_KEYS.voice, savedVoiceName);
+          safeSet(STORAGE_KEYS.level, String(currentLevel));
+          safeSet(STORAGE_KEYS.progress, JSON.stringify(savedProgress));
+          safeSet(STORAGE_KEYS.awarded, JSON.stringify(awardedSteps));
+          document.getElementById('star-count').textContent = stars;
+          document.getElementById('pitch-slider').value = speechPitch;
+          document.getElementById('rate-slider').value = speechRate;
+          document.getElementById('pitch-label').textContent = speechPitch.toFixed(2);
+          document.getElementById('rate-label').textContent = speechRate.toFixed(2);
+          renderModulesGrid();
+          speak('Copia restaurada.');
+          closeModal('adult-modal');
+        } catch (e) {
+          speak('No se pudo leer el archivo de copia.');
+        } finally {
+          ev.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openVoiceModal() {
+      loadVoices();
+      const list = document.getElementById('voice-list');
+      if (!availableVoices.length) {
+        list.innerHTML = '<p style="color:var(--muted);font-size:0.88rem;">Tu navegador usa la voz por defecto del sistema.</p>';
+      } else {
+        list.innerHTML = availableVoices.map((v, i) => {
+          const active = selectedVoice && selectedVoice.name === v.name;
+          return `<div class="voice-option ${active ? 'selected' : ''}" onclick="chooseVoice(${i})"><div><strong>${active ? '✅ ' : ''}${v.name}</strong><br><small style="color:var(--muted)">${v.lang}</small></div><span style="font-size:0.82rem;font-weight:700;color:var(--primary)">Probar</span></div>`;
+        }).join('');
+      }
+      document.getElementById('voice-modal').classList.add('open');
+    }
+
+    function chooseVoice(i) {
+      selectedVoice = availableVoices[i];
+      savedVoiceName = selectedVoice.name;
+      safeSet(STORAGE_KEYS.voice, savedVoiceName);
+      openVoiceModal();
+      setTimeout(() => speak('¡Hola Isabel! ¿Qué te parece esta voz?'), 60);
+    }
+
+    function openAdultModal() { document.getElementById('adult-modal').classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function closeBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
+
+    function addStar(n = 1) {
+      stars += n;
+      safeSet(STORAGE_KEYS.stars, stars.toString());
+      document.getElementById('star-count').textContent = stars;
+      const badge = document.getElementById('stars-badge');
+      badge.classList.remove('pulse');
+      void badge.offsetWidth;
+      badge.classList.add('pulse');
+    }
+
+    function addStarOnce(stepKey, n = 1) {
+      if (awardedSteps[stepKey]) return false;
+      awardedSteps[stepKey] = true;
+      safeSet(STORAGE_KEYS.awarded, JSON.stringify(awardedSteps));
+      addStar(n);
+      return true;
+    }
+
+    function stopCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      cameraActive = false;
+    }
+
+    async function toggleMirrorCamera() {
+      if (cameraActive) {
+        stopCamera();
+        renderStep();
+        return;
+      }
+      if (!window.isSecureContext) {
+        showFeedback(false, 'Para abrir la cámara hace falta HTTPS (por ejemplo, en GitHub Pages). Seguimos con la guía visual.');
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showFeedback(false, 'Este navegador no permite abrir la cámara aquí. Seguimos con la guía visual.');
+        return;
+      }
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+      } catch (err) {
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        } catch (err2) {
+          cameraActive = false;
+          const name = err2 && err2.name ? err2.name : '';
+          if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+            showFeedback(false, 'Permiso de cámara denegado. Actívalo en los ajustes del navegador. Seguimos con la guía visual.');
+          } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+            showFeedback(false, 'No se encontró cámara en este dispositivo. Seguimos con la guía visual.');
+          } else {
+            showFeedback(false, 'No se pudo abrir la cámara (' + (name || 'error') + '). Seguimos con la guía visual.');
+          }
+          return;
+        }
+      }
+      cameraActive = true;
+      renderStep();
+      const vid = document.getElementById('mirror-video');
+      if (vid) vid.srcObject = cameraStream;
+    }
+
+    function saveProgress(mod, block, idx) {
+      savedProgress[mod] = { block, idx };
+      safeSet(STORAGE_KEYS.progress, JSON.stringify(savedProgress));
+    }
+
+    const FALLBACK_DISTRACTORS = [
+      'Un billete de autobús',
+      'La toalla del baño',
+      'Un vaso de agua tibia',
+      'Los auriculares de música'
+    ];
+
+    const DATA = {
+      missions: [
+        { emoji: '💌', question: 'Vas a cruzarte con Arta en el patio y quieres saludarle con naturalidad. ¿Qué le dices?', options: [{ text: '¡Hola, Arta! ¿Qué tal estás hoy?', ok: true }, { text: 'Me escondo y no digo nada.', ok: false }, { text: 'Le grito desde lejos sin parar.', ok: false }], why: 'Un saludo cercano abre bien la conversación.' },
+        { emoji: '🎧', question: 'Arta te pregunta qué canción estás escuchando. ¿Cómo se lo explicas?', options: [{ text: 'Es una canción que me anima mucho. ¿Quieres escuchar un trocito?', ok: true }, { text: 'No sé hablar de música.', ok: false }, { text: 'Le quito el móvil de las manos.', ok: false }], why: 'Compartir lo que te gusta facilita el turno con Arta.' },
+        { emoji: '🎮', question: 'Os toca elegir el siguiente juego en equipo. ¿Qué propuesta encaja mejor?', options: [{ text: 'Elegimos uno cada uno y respetamos los turnos.', ok: true }, { text: 'Solo vale lo que yo diga.', ok: false }, { text: 'Nos enfadamos y nos vamos.', ok: false }], why: 'Acordar turnos hace el juego más justo para los dos.' },
+        { emoji: '🧃', question: 'Llevas dos botellas de agua y ves que Arta tiene sed. ¿Qué haces?', options: [{ text: 'Le ofrezco una con una sonrisa: ¿quieres agua?', ok: true }, { text: 'Me las bebo las dos delante.', ok: false }, { text: 'Las escondo en la mochila.', ok: false }], why: 'Ofrecer ayuda o agua muestra atención hacia el otro.' },
+        { emoji: '📸', question: 'Queréis hacer una foto divertida juntos. ¿Cómo pides ayuda?', options: [{ text: 'Por favor, ¿nos haces una foto rápida?', ok: true }, { text: '¡Haz la foto ya!', ok: false }, { text: 'Salgo corriendo.', ok: false }], why: 'Pedir por favor hace la petición más amable.' },
+        { emoji: '👋', question: 'Llega la hora de volver a casa tras pasar un buen rato con Arta. ¿Cómo te despides?', options: [{ text: '¡Hasta pronto, Arta! Que tengas muy buena tarde.', ok: true }, { text: 'Me voy sin mirar.', ok: false }, { text: 'Le digo que no quiero volver.', ok: false }], why: 'Despedirse cierra bien el rato compartido.' },
+        { emoji: '🛁', question: 'En el baño el agua está un poco fría y te agobia. ¿Cómo lo pides con calma?', options: [{ text: 'Agua un poco más tibia, por favor.', ok: true }, { text: 'Me enfado y tiro la toalla.', ok: false }, { text: 'No digo nada y salgo corriendo.', ok: false }], why: 'Decir qué necesitas evita pasar frío sin avisar.' },
+        { emoji: '⏸️', question: 'Necesitas un respiro durante una actividad con Arta. ¿Qué dices?', options: [{ text: 'Pausa, por favor. Un momento y sigo.', ok: true }, { text: '¡Esto no sirve!', ok: false }, { text: 'Apago la pantalla sin avisar.', ok: false }], why: 'Pedir pausa ayuda a regular el cansancio a tiempo.' },
+        { emoji: '🧼', question: 'No te gusta que te caiga espuma en los ojos durante la ducha. ¿Cómo avisas?', options: [{ text: 'Sin espuma en la cara, por favor.', ok: true }, { text: 'Empiezo a gritar sin explicar qué pasa.', ok: false }, { text: 'Tiro el bote al suelo.', ok: false }], why: 'Avisar de lo que molesta cuida tu comodidad.' },
+        { emoji: '🧺', question: 'Acabas de salir de la ducha y tienes frío. ¿Qué pides?', options: [{ text: 'La toalla, por favor, que tengo frío.', ok: true }, { text: 'Me quedo mojada en el pasillo.', ok: false }, { text: 'No contesto a nadie.', ok: false }], why: 'Pedir la toalla resuelve el frío de forma directa.' },
+        { emoji: '🛒', question: 'Estás en una tienda con Arta y no encuentras la camiseta de tu talla. ¿Qué dices?', options: [{ text: 'Disculpa, ¿tienes esta camiseta en otra talla?', ok: true }, { text: 'Tiro toda la ropa de la estantería.', ok: false }, { text: 'Me voy sin mirar.', ok: false }], why: 'Preguntar con educación facilita que te atiendan.' },
+        { emoji: '☕', question: 'En la cafetería quieres pedir un zumo de naranja con educación. ¿Cómo lo haces?', options: [{ text: 'Hola, un zumo de naranja, por favor.', ok: true }, { text: '¡Dame un zumo!', ok: false }, { text: 'Señalo la pared sin hablar.', ok: false }], why: 'Pedir con calma es claro y respetuoso.' },
+        { emoji: '🤔', question: 'Arta te ha explicado una norma del juego pero ha ido muy rápido. ¿Qué le dices?', options: [{ text: '¿Puedes repetirlo más despacio, por favor?', ok: true }, { text: 'Hago lo que me da la gana.', ok: false }, { text: 'Me invento las normas.', ok: false }], why: 'Pedir que repitan despacio ayuda a entender mejor.' },
+        { emoji: '🎁', question: 'Es el cumpleaños de Arta y te hace ilusión darle un detalle. ¿Qué frase eliges?', options: [{ text: '¡Muchas felicidades, Arta! Te he traído un detalle.', ok: true }, { text: 'Esto me lo quedo yo.', ok: false }, { text: 'Hoy es un día aburrido.', ok: false }], why: 'Felicitar y dar un detalle fortalece la amistad.' },
+        { emoji: '🚌', question: 'No sabes si el autobús para cerca del parque. ¿Cómo preguntas en la parada?', options: [{ text: 'Perdona, ¿este autobús va al parque?', ok: true }, { text: 'Me subo sin preguntar a cualquiera.', ok: false }, { text: 'Empujo a la gente de la fila.', ok: false }], why: 'Confirmar la ruta evita equivocarte de autobús.' },
+        { emoji: '🤝', question: 'Sin querer has pisado el pie a alguien en el pasillo. ¿Qué haces?', options: [{ text: 'Perdona, ha sido sin querer.', ok: true }, { text: 'Me río y sigo andando.', ok: false }, { text: 'Le digo que se aparte.', ok: false }], why: 'Disculparse arregla un descuido sin generar conflicto.' },
+        { emoji: '📱', question: 'Estás viendo una serie con Arta y quieres ir un momento al baño. ¿Qué dices?', options: [{ text: 'Un momento, pon pausa que vuelvo enseguida.', ok: true }, { text: 'Apago la tele de golpe.', ok: false }, { text: 'Me voy y que se pierda el capítulo.', ok: false }], why: 'Avisar antes de pausar respeta el plan común.' },
+        { emoji: '📚', question: 'En clase o en el taller te cuesta un ejercicio y necesitas ayuda. ¿Cómo lo pides?', options: [{ text: 'No lo entiendo bien, ¿me puedes ayudar un momento?', ok: true }, { text: 'Rompo la hoja de papel.', ok: false }, { text: 'Escondo el estuche.', ok: false }], why: 'Pedir ayuda a tiempo evita quedarse atascada.' },
+        { emoji: '🌧️', question: 'Habíais quedado para ir al cine, pero llueve muchísimo. ¿Qué propones?', options: [{ text: 'Podemos ir otro día o ver una peli en casa.', ok: true }, { text: 'Me enfado con la lluvia.', ok: false }, { text: 'No te hablo más.', ok: false }], why: 'Proponer un plan alternativo mantiene el buen ánimo.' },
+        { emoji: '😊', question: 'Arta te dice que le encanta cómo te ha quedado el dibujo. ¿Qué respondes?', options: [{ text: '¡Gracias, Arta! Me ha llevado un rato hacerlo.', ok: true }, { text: 'Está horrible, no me mires.', ok: false }, { text: 'Me doy la vuelta.', ok: false }], why: 'Agradecer un elogio cierra bien el intercambio.' },
+        { emoji: '🏪', question: 'En la panadería quieres pedir una barra de pan (registro formal). ¿Qué dices?', options: [{ text: 'Buenos días, ¿me da una barra de pan, por favor?', ok: true }, { text: 'Dame pan ya.', ok: false }, { text: 'Señalo el mostrador y me callo.', ok: false }], why: 'El trato formal encaja mejor con desconocidos.' },
+        { emoji: '💬', question: 'Con Arta hablas de confianza (registro cercano). ¿Cómo le propones jugar?', options: [{ text: '¿Hacemos una partida rápida antes de cenar?', ok: true }, { text: 'Solicito formalmente su participación.', ok: false }, { text: 'No le digo nada.', ok: false }], why: 'Con personas de confianza usamos un tono más directo.' },
+        { emoji: '🩹', question: 'Te has hecho un rasguño pequeño en el codo. ¿Cómo avisas?', options: [{ text: 'Me he hecho un rasguño, ¿me ayudas a limpiarlo?', ok: true }, { text: 'Me escondo para que no lo vean.', ok: false }, { text: 'Lloro sin decir dónde duele.', ok: false }], why: 'Explicar dónde duele ayuda a que te curen mejor.' },
+        { emoji: '⏰', question: 'Quedan cinco minutos para terminar la actividad y quieres avisar. ¿Qué dices?', options: [{ text: 'Terminamos esta ronda y paramos con calma.', ok: true }, { text: '¡No paro nunca!', ok: false }, { text: 'Tiro las fichas al suelo.', ok: false }], why: 'Avisar del final prepara el cambio con calma.' },
+        { emoji: '🧴', question: 'El bote de gel está muy lejos en la ducha. ¿Cómo lo pides?', options: [{ text: '¿Me acercas el gel, por favor?', ok: true }, { text: 'Me enfado con la ducha.', ok: false }, { text: 'Me salgo sin aclararme.', ok: false }], why: 'Pedir que acerquen algo es práctico y claro.' },
+        { emoji: '🎟️', question: 'En la taquilla del cine no sabes si hay sitio libre. ¿Cómo preguntas?', options: [{ text: 'Hola, ¿quedan entradas para esta sesión?', ok: true }, { text: 'Paso directo sin preguntar.', ok: false }, { text: 'Me quejo en voz alta.', ok: false }], why: 'Preguntar por entradas evita malentendidos en taquilla.' },
+        { emoji: '🔄', question: 'El juego que habéis elegido te resulta difícil hoy. ¿Qué propones?', options: [{ text: '¿Cambiamos a un nivel más suave o a otro juego?', ok: true }, { text: 'Esto es una tontería.', ok: false }, { text: 'Cierro la app de golpe.', ok: false }], why: 'Proponer un cambio de nivel ayuda a seguir sin agobio.' },
+        { emoji: '🙏', question: 'Alguien te ha sujetado la puerta del portal. ¿Qué dices?', options: [{ text: 'Muchas gracias por esperar.', ok: true }, { text: 'Paso sin mirar.', ok: false }, { text: 'Le digo que vaya más rápido.', ok: false }], why: 'Dar las gracias reconoce el gesto de quien espera.' },
+        { emoji: '🌙', question: 'Estás cansada y quieres irte a la cama antes de lo habitual. ¿Cómo lo explicas?', options: [{ text: 'Hoy estoy muy cansada, creo que me voy a acostar.', ok: true }, { text: 'Doy portazos.', ok: false }, { text: 'No respondo.', ok: false }], why: 'Explicar el cansancio ayuda a respetar tu descanso.' },
+        { emoji: '🍎', question: 'Si te apetece cambiar de fruta en la merienda, ¿cómo lo pides?', options: [{ text: '¿Me cambias la manzana por una fresa, por favor?', ok: true }, { text: 'La tiro debajo de la mesa.', ok: false }, { text: 'No digo nada.', ok: false }], why: 'Pedir un cambio con educación es más efectivo.' },
+        { emoji: '🍽️', question: 'En la mesa ya han servido y te falta una servilleta. ¿Cómo la pides?', options: [{ text: '¿Me pasas una servilleta, por favor?', ok: true }, { text: 'Quito la del plato de al lado.', ok: false }, { text: 'No digo nada y me limpio en la manga.', ok: false }], why: 'Pedir con educación resuelve la falta sin molestar.' },
+        { emoji: '🩺', question: 'En el centro de salud te preguntan cómo te sientes. ¿Qué respondes?', options: [{ text: 'Me duele un poco aquí y estoy algo nerviosa.', ok: true }, { text: 'Me enfado y me niego a hablar.', ok: false }, { text: 'Cuento un chiste sin responder.', ok: false }], why: 'Describir síntomas ayuda a que te atiendan mejor.' },
+        { emoji: '🎒', question: 'Vas a salir con Arta y no sabes si necesitas abrigo. ¿Qué preguntas?', options: [{ text: '¿Crees que hará fresco hoy o voy cómoda así?', ok: true }, { text: 'Salgo sin mirar el tiempo.', ok: false }, { text: 'Tiro la chaqueta al suelo.', ok: false }], why: 'Consultar el tiempo evita pasar frío o calor.' },
+        { emoji: '📞', question: 'Te llama tu madre cuando estás ocupada con Arta. ¿Qué haces?', options: [{ text: 'Le aviso a Arta un segundo y contesto con calma.', ok: true }, { text: 'Cuelgo sin mirar.', ok: false }, { text: 'Grito para que se oiga desde lejos.', ok: false }], why: 'Avisar y atender con calma cuida ambos vínculos.' },
+        { emoji: '🛍️', question: 'En una tienda no sabes el precio de un cuaderno. ¿Cómo preguntas?', options: [{ text: 'Perdona, ¿cuánto cuesta este cuaderno?', ok: true }, { text: 'Me lo llevo sin preguntar.', ok: false }, { text: 'Señalo el techo.', ok: false }], why: 'Preguntar el precio es el paso normal antes de comprar.' },
+        { emoji: '🔊', question: 'La voz de la app suena demasiado alta en una sala tranquila. ¿Qué haces?', options: [{ text: 'Bajo el volumen o pido modo calma.', ok: true }, { text: 'Me tapo los oídos y me enfado.', ok: false }, { text: 'Rompo el altavoz.', ok: false }], why: 'Ajustar el entorno ayuda a concentrarte mejor.' },
+        { emoji: '🪑', question: 'En una sala de espera solo queda una silla libre junto a alguien. ¿Qué dices?', options: [{ text: 'Disculpa, ¿está libre este asiento?', ok: true }, { text: 'Me siento encima sin avisar.', ok: false }, { text: 'Me quedo en el pasillo bloqueando.', ok: false }], why: 'Pedir permiso para sentarse muestra respeto.' },
+        { emoji: '📅', question: 'No recuerdas a qué hora quedasteis para repasar. ¿Cómo lo consultas?', options: [{ text: '¿Me recuerdas a qué hora quedamos, por favor?', ok: true }, { text: 'Digo que ya no quiero quedar.', ok: false }, { text: 'Me invento una hora.', ok: false }], why: 'Confirmar la hora evita llegar tarde o perder la cita.' },
+        { emoji: '🧹', question: 'Se ha caído un paquete de galletas al suelo en la cocina. ¿Qué propones?', options: [{ text: 'Recogemos las que estén bien y barremos las migas.', ok: true }, { text: 'Las pisamos para que no se vean.', ok: false }, { text: 'Nos vamos sin avisar.', ok: false }], why: 'Asumir el descuido con calma mantiene el orden.' },
+        { emoji: '💡', question: 'No entiendes una pregunta de la actividad y te frustras. ¿Qué dices?', options: [{ text: '¿Me das una pista o lo vemos juntos?', ok: true }, { text: 'Digo que no sé hacer nada.', ok: false }, { text: 'Cierro la pantalla de golpe.', ok: false }], why: 'Pedir una pista es una estrategia sana para seguir.' }
+      ],
+      syllables: [
+        { emoji: '🎒', word: 'MOCHILA', syllables: ['MO', 'CHI', 'LA'] },
+        { emoji: '🎧', word: 'MÚSICA', syllables: ['MÚ', 'SI', 'CA'] },
+        { emoji: '📱', word: 'TELÉFONO', syllables: ['TE', 'LÉ', 'FO', 'NO'] },
+        { emoji: '🍫', word: 'CHOCOLATE', syllables: ['CHO', 'CO', 'LA', 'TE'] },
+        { emoji: '🚲', word: 'BICICLETA', syllables: ['BI', 'CI', 'CLE', 'TA'] },
+        { emoji: '👟', word: 'ZAPATILLAS', syllables: ['ZA', 'PA', 'TI', 'LLAS'] },
+        { emoji: '🦋', word: 'MARIPOSA', syllables: ['MA', 'RI', 'PO', 'SA'] },
+        { emoji: '🌈', word: 'ARCOÍRIS', syllables: ['AR', 'CO', 'Í', 'RIS'] },
+        { emoji: '🧼', word: 'JABÓN', syllables: ['JA', 'BÓN'] },
+        { emoji: '🧺', word: 'TOALLA', syllables: ['TOA', 'LLA'] },
+        { emoji: '🪥', word: 'CEPILLO', syllables: ['CE', 'PI', 'LLO'] },
+        { emoji: '🚏', word: 'PARADA', syllables: ['PA', 'RA', 'DA'] },
+        { emoji: '🚿', word: 'DUCHA', syllables: ['DU', 'CHA'] },
+        { emoji: '🧴', word: 'CHAMPÚ', syllables: ['CHAM', 'PÚ'] },
+        { emoji: '🧽', word: 'ESPONJA', syllables: ['ES', 'PON', 'JA'] },
+        { emoji: '👕', word: 'CAMISETA', syllables: ['CA', 'MI', 'SE', 'TA'] },
+        { emoji: '👖', word: 'PANTALÓN', syllables: ['PAN', 'TA', 'LÓN'] },
+        { emoji: '🧥', word: 'CHAQUETA', syllables: ['CHA', 'QUE', 'TA'] },
+        { emoji: '🛏️', word: 'ALMOHADA', syllables: ['AL', 'MO', 'HA', 'DA'] },
+        { emoji: '🛋️', word: 'SOFÁ', syllables: ['SO', 'FÁ'] },
+        { emoji: '🍽️', word: 'PLATO', syllables: ['PLA', 'TO'] },
+        { emoji: '🥤', word: 'VASO', syllables: ['VA', 'SO'] },
+        { emoji: '🍴', word: 'TENEDOR', syllables: ['TE', 'NE', 'DOR'] },
+        { emoji: '🥄', word: 'CUCHARA', syllables: ['CU', 'CHA', 'RA'] },
+        { emoji: '🍎', word: 'MANZANA', syllables: ['MAN', 'ZA', 'NA'] },
+        { emoji: '🍌', word: 'PLÁTANO', syllables: ['PLÁ', 'TA', 'NO'] },
+        { emoji: '🍊', word: 'NARANJA', syllables: ['NA', 'RAN', 'JA'] },
+        { emoji: '🍓', word: 'FRESA', syllables: ['FRE', 'SA'] },
+        { emoji: '🎫', word: 'BILLETE', syllables: ['BI', 'LLE', 'TE'] },
+        { emoji: '🚌', word: 'AUTOBÚS', syllables: ['AU', 'TO', 'BÚS'] },
+        { emoji: '🗺️', word: 'MAPA', syllables: ['MA', 'PA'] },
+        { emoji: '🔑', word: 'LLAVES', syllables: ['LLA', 'VES'] },
+        { emoji: '🥛', word: 'LECHE', syllables: ['LE', 'CHE'] },
+        { emoji: '🍞', word: 'PANADERO', syllables: ['PA', 'NA', 'DE', 'RO'] },
+        { emoji: '⌚', word: 'RELOJ', syllables: ['RE', 'LOJ'] },
+        { emoji: '☂️', word: 'PARAGUAS', syllables: ['PA', 'RA', 'GUAS'] },
+        { emoji: '📓', word: 'CUADERNO', syllables: ['CUA', 'DER', 'NO'] },
+        { emoji: '🕶️', word: 'GAFAS', syllables: ['GA', 'FAS'] },
+        { emoji: '🧊', word: 'HELADO', syllables: ['HE', 'LA', 'DO'] },
+        { emoji: '🌱', word: 'PLANTA', syllables: ['PLAN', 'TA'] }
+      ],
+      mirror: [
+        { icon: '😁', svg: 'smile', title: 'Sonrisa grande', text: 'Estira los labios hacia los lados sin enseñar dientes.' },
+        { icon: '😘', svg: 'kiss', title: 'Beso al aire', text: 'Junta los labios hacia adelante como mandando un beso a Arta.' },
+        { icon: '😛', svg: 'tongue_up', title: 'Lengua arriba', text: 'Saca la lengua suave hacia arriba intentando tocar la nariz.' },
+        { icon: '🎈', svg: 'puffy', title: 'Mofletes de globo', text: 'Llena las mejillas de aire y aguanta con calma.' },
+        { icon: '😮', svg: 'o_mouth', title: 'Boca de sorpresa', text: 'Abre la boca redonda como una O grande.' },
+        { icon: '🌬️', svg: 'blow', title: 'Soplo de vela', text: 'Sopla despacito por los labios como apagando una vela.' },
+        { icon: '😌', svg: 'breathe', title: 'Respiración profunda', text: 'Coge aire por la nariz despacio y suéltalo suave por la boca.' },
+        { icon: '😛', svg: 'tongue_side', title: 'Lengua de lado a lado', text: 'Mueve la lengua despacio de una comisura a la otra.' },
+        { icon: '🐟', svg: 'fish', title: 'Cara de pez', text: 'Mete los mofletes hacia dentro y aguanta un momento.' },
+        { icon: '😛', svg: 'tongue_down', title: 'Lengua abajo', text: 'Intenta tocar la barbilla con la punta de la lengua suavemente.' },
+        { icon: '🤐', svg: 'lips_in', title: 'Labios escondidos', text: 'Esconde los labios hacia dentro apretándolos suave.' },
+        { icon: '😮', svg: 'yawn', title: 'Bostezo tranquilo', text: 'Abre mucho la boca y relaja la mandíbula.' }
+      ],
+      logic: [
+        { emoji: '🌧️', question: 'Empieza a llover mucho cuando salís de clase. ¿Qué conviene hacer?', options: [{ text: 'Abrir el paraguas o esperar bajo techo.', ok: true }, { text: 'Quitarse las zapatillas y correr.', ok: false }, { text: 'Abrir un cuaderno bajo la lluvia.', ok: false }], why: 'Protegerse o esperar bajo techo evita mojarte.' },
+        { emoji: '🔋', question: 'La tablet está al 5% de batería. ¿Qué es lo mejor?', options: [{ text: 'Conectarla al cargador con cuidado.', ok: true }, { text: 'Meterla en la nevera.', ok: false }, { text: 'Golpearla para que cargue.', ok: false }], why: 'Cargar la batería permite seguir usando la tablet.' },
+        { emoji: '🚦', question: 'El semáforo peatonal está en rojo. ¿Qué haces?', options: [{ text: 'Esperar en la acera hasta que se ponga verde.', ok: true }, { text: 'Cruzar corriendo sin mirar.', ok: false }, { text: 'Pararte en el centro.', ok: false }], why: 'Esperar el verde es la norma segura para cruzar.' },
+        { emoji: '🎂', question: 'Es el cumpleaños de una amiga. ¿Qué le dices?', options: [{ text: '¡Muchas felicidades! Que pases un día genial.', ok: true }, { text: 'No me gusta tu camiseta.', ok: false }, { text: 'Me voy a dormir.', ok: false }], why: 'Felicitar encaja con un cumpleaños.' },
+        { emoji: '🧼', question: 'Vuelves de la calle y vas a merendar. ¿Qué haces primero?', options: [{ text: 'Lavarte bien las manos con agua y jabón.', ok: true }, { text: 'Comer directamente con las manos sucias.', ok: false }, { text: 'Secarte las manos en el suelo.', ok: false }], why: 'Lavarse las manos antes de comer cuida la higiene.' },
+        { emoji: '🧊', question: 'El helado se está derritiendo porque hace mucho calor. ¿Qué haces?', options: [{ text: 'Comerlo más rápido o guardarlo en el congelador.', ok: true }, { text: 'Ponerlo al sol para que se enfríe.', ok: false }, { text: 'Echarle agua caliente.', ok: false }], why: 'El frío conserva el helado; el sol lo derrite.' },
+        { emoji: '🌙', question: 'Es muy tarde y mañana hay que madrugar. ¿Qué es lo más sensato?', options: [{ text: 'Ponerse el pijama, lavarse los dientes e ir a dormir.', ok: true }, { text: 'Empezar una película de tres horas.', ok: false }, { text: 'Salir a correr al parque.', ok: false }], why: 'La rutina de noche prepara el descanso.' },
+        { emoji: '🥛', question: 'Sin querer se ha derramado un vaso de agua en la mesa. ¿Qué toca hacer?', options: [{ text: 'Coger un paño o servilleta y secarlo.', ok: true }, { text: 'Dejarlo así y marcharse.', ok: false }, { text: 'Tirar más agua encima.', ok: false }], why: 'Secar el líquido evita resbalones y manchas.' },
+        { emoji: '🔑', question: 'Llegas a casa y no encuentras las llaves en el bolso. ¿Qué haces con calma?', options: [{ text: 'Mirar bien en todos los bolsillos y llamar al timbre.', ok: true }, { text: 'Golpear la puerta muy fuerte.', ok: false }, { text: 'Irse a dormir a la calle.', ok: false }], why: 'Revisar bolsillos y pedir ayuda resuelve el olvido.' },
+        { emoji: '🎧', question: 'Quieres escuchar música pero hay otra persona intentando dormir. ¿Qué usas?', options: [{ text: 'Me pongo los auriculares.', ok: true }, { text: 'Subo el altavoz al máximo.', ok: false }, { text: 'Canto gritando en su puerta.', ok: false }], why: 'Los auriculares permiten oír sin molestar.' },
+        { emoji: '☀️', question: 'Hace muchísimo sol en la calle y molesta en los ojos. ¿Qué te pones?', options: [{ text: 'Unas gafas de sol o una gorra.', ok: true }, { text: 'Un abrigo de invierno.', ok: false }, { text: 'Unos guantes de lana.', ok: false }], why: 'Proteger la vista evita el deslumbramiento.' },
+        { emoji: '🩺', question: 'Te duele un poco la garganta y tienes frío. ¿Qué es lo mejor?', options: [{ text: 'Avisar a mamá o a un adulto y abrigarse.', ok: true }, { text: 'Comer tres polos de hielo seguidos.', ok: false }, { text: 'Gritar para ver si se pasa.', ok: false }], why: 'Avisar a un adulto permite cuidarte mejor.' },
+        { emoji: '🧦', question: 'Notas que un calcetín está húmedo antes de salir. ¿Qué conviene hacer?', options: [{ text: 'Cambiarlo por uno seco y limpio.', ok: true }, { text: 'Ponerse las zapatillas encima sin más.', ok: false }, { text: 'Meterlo en el microondas.', ok: false }], why: 'Llevar calcetines secos evita rozaduras y frío.' },
+        { emoji: '🔥', question: 'Acaban de sacar un plato del horno y quema. ¿Qué haces?', options: [{ text: 'Esperar un poco o usar un paño/manopla.', ok: true }, { text: 'Agarrarlo con las manos desnudas.', ok: false }, { text: 'Apoyarlo en la cara.', ok: false }], why: 'Proteger las manos evita quemaduras.' },
+        { emoji: '🧳', question: 'Vas a pasar el fin de semana fuera de casa. ¿Qué preparas?', options: [{ text: 'Ropa de recambio, aseo y cargador.', ok: true }, { text: 'Solo una cuchara.', ok: false }, { text: 'Nada y ya veré allí.', ok: false }], why: 'Planificar lo básico da autonomía en viajes.' },
+        { emoji: '📢', question: 'Suena la alarma de evacuación en un edificio. ¿Qué sigues?', options: [{ text: 'Salir en orden por la ruta indicada sin usar ascensor.', ok: true }, { text: 'Volver a por la mochila.', ok: false }, { text: 'Esconderme en el baño.', ok: false }], why: 'Seguir las indicaciones prioriza tu seguridad.' },
+        { emoji: '🥪', question: 'El pan del bocadillo está muy duro. ¿Qué es más práctico?', options: [{ text: 'Elegir pan tierno o cambiar de merienda.', ok: true }, { text: 'Golpear la mesa con él.', ok: false }, { text: 'Guardarlo en el bolsillo del abrigo.', ok: false }], why: 'Adaptar la comida evita molestias al masticar.' },
+        { emoji: '📱', question: 'No tienes cobertura para enviar un mensaje importante. ¿Qué haces?', options: [{ text: 'Acercarte a una zona con mejor señal o esperar.', ok: true }, { text: 'Reiniciar el armario.', ok: false }, { text: 'Lanzar el móvil.', ok: false }], why: 'Buscar mejor conexión resuelve el fallo sin frustrarte.' }
+      ],
+      karaoke: [
+        { emoji: '🎶', phrase: ['Hoy', 'es', 'un', 'día', 'genial', 'con', 'Arta'] },
+        { emoji: '🌟', phrase: ['Hablo', 'claro,', 'despacio', 'y', 'con', 'seguridad'] },
+        { emoji: '🍓', phrase: ['Tres', 'tristes', 'tigres', 'comen', 'fresas', 'frescas'] },
+        { emoji: '🚀', phrase: ['Cada', 'reto', 'me', 'hace', 'más', 'fuerte'] },
+        { emoji: '🌈', phrase: ['Después', 'de', 'la', 'lluvia', 'sale', 'el', 'arcoíris'] },
+        { emoji: '🎤', phrase: ['Mi', 'voz', 'suena', 'alegre', 'y', 'bonita'] },
+        { emoji: '🛁', phrase: ['Agua', 'tibia', 'para', 'aclarar', 'con', 'calma'] },
+        { emoji: '⏸️', phrase: ['Si', 'me', 'agobio,', 'pido', 'una', 'pausa'] },
+        { emoji: '🧴', phrase: ['Me', 'lavo', 'el', 'pelo', 'sin', 'prisas'] },
+        { emoji: '🧺', phrase: ['La', 'toalla', 'calentita', 'me', 'sienta', 'bien'] },
+        { emoji: '🚌', phrase: ['Espero', 'en', 'la', 'parada', 'con', 'mi', 'billete'] },
+        { emoji: '🤝', phrase: ['Pedir', 'ayuda', 'es', 'de', 'personas', 'valientes'] },
+        { emoji: '🎧', phrase: ['Escucho', 'mi', 'música', 'favorita', 'con', 'auriculares'] },
+        { emoji: '😊', phrase: ['Hoy', 'elijo', 'lo', 'que', 'me', 'hace', 'bien'] }
+      ],
+      memory: [
+        { theme: 'Música y aventura', pairs: [{ e: '🎧', w: 'Auriculares' }, { e: '🎤', w: 'Micrófono' }, { e: '🚲', w: 'Bicicleta' }, { e: '🎶', w: 'Canción' }, { e: '🎒', w: 'Mochila' }, { e: '🌟', w: 'Estrella' }] },
+        { theme: 'Merienda rica', pairs: [{ e: '🍓', w: 'Fresa' }, { e: '🍫', w: 'Chocolate' }, { e: '🍦', w: 'Helado' }, { e: '🍌', w: 'Plátano' }, { e: '🍊', w: 'Naranja' }, { e: '🥛', w: 'Vaso' }] },
+        { theme: 'Naturaleza', pairs: [{ e: '🌈', w: 'Arcoíris' }, { e: '🦋', w: 'Mariposa' }, { e: '🌻', w: 'Girasol' }, { e: '☀️', w: 'Sol' }, { e: '🌧️', w: 'Lluvia' }, { e: '🌳', w: 'Parque' }] },
+        { theme: 'Celebración', pairs: [{ e: '🎂', w: 'Tarta' }, { e: '🎁', w: 'Regalo' }, { e: '🎈', w: 'Globo' }, { e: '🎉', w: 'Fiesta' }, { e: '💌', w: 'Nota' }, { e: '📸', w: 'Foto' }] },
+        { theme: 'Aseo y baño', pairs: [{ e: '🧼', w: 'Jabón' }, { e: '🧺', w: 'Toalla' }, { e: '🪥', w: 'Cepillo' }, { e: '🧴', w: 'Champú' }, { e: '🧽', w: 'Esponja' }, { e: '💧', w: 'Agua' }] },
+        { theme: 'Calle y transporte', pairs: [{ e: '🚌', w: 'Autobús' }, { e: '🎫', w: 'Billete' }, { e: '🗺️', w: 'Mapa' }, { e: '🚏', w: 'Parada' }, { e: '🚦', w: 'Semáforo' }, { e: '🔑', w: 'Llaves' }] },
+        { theme: 'Ropa cómoda', pairs: [{ e: '👕', w: 'Camiseta' }, { e: '👖', w: 'Pantalón' }, { e: '👟', w: 'Zapatillas' }, { e: '🧥', w: 'Chaqueta' }, { e: '🕶️', w: 'Gafas' }, { e: '🛏️', w: 'Pijama' }] },
+        { theme: 'Emociones', pairs: [{ e: '😊', w: 'Alegre' }, { e: '😌', w: 'Tranquila' }, { e: '🤔', w: 'Pensativa' }, { e: '⏸️', w: 'Pausa' }, { e: '🤝', w: 'Ayuda' }, { e: '💬', w: 'Voz' }] }
+      ],
+      scenes: [
+        { title: 'Paseo en bici', bg: 'linear-gradient(135deg,#e0f2fe,#fef9c3)', icons: '☀️ 🚲 🌳', clues: ['Hace sol', 'Bicicleta', 'Parque'], sentence: 'Salimos a pasear en bicicleta en un día soleado.', choices: ['Salimos a pasear en bicicleta en un día soleado.', 'Nos duchamos con el paraguas puesto.', 'Guardamos la bici en la nevera.'], parts: ['Salimos a pasear', 'en bicicleta', 'en un día soleado'] },
+        { title: 'Tarde de música', bg: 'linear-gradient(135deg,#fce7f3,#ede9fe)', icons: '🎧 🎶 💃', clues: ['Auriculares', 'Canciones', 'Ritmo'], sentence: 'Escuchamos música juntos y nos relajamos.', choices: ['Escuchamos música juntos y nos relajamos.', 'Lavamos los platos con auriculares.', 'Dormimos dentro de la mochila.'], parts: ['Escuchamos música', 'juntos', 'y nos relajamos'] },
+        { title: 'Merienda compartida', bg: 'linear-gradient(135deg,#fef3c7,#ffedd5)', icons: '🍫 🍓 🧃', clues: ['Fresas', 'Chocolate', 'Zumo'], sentence: 'Compartimos una merienda rica en la mesa.', choices: ['Compartimos una merienda rica en la mesa.', 'Nos ponemos las llaves en el vaso.', 'Salimos a correr sin zapatillas.'], parts: ['Compartimos una merienda', 'rica', 'en la mesa'] },
+        { title: 'Noche tranquila', bg: 'linear-gradient(135deg,#e0e7ff,#f3e8ff)', icons: '🌙 ⭐ 🛏️', clues: ['Luna', 'Estrellas', 'Descanso'], sentence: 'Llega la noche y toca descansar.', choices: ['Llega la noche y toca descansar.', 'Abrimos el paraguas en la cama.', 'Hacemos la compra en el sofá.'], parts: ['Llega la noche', 'y toca', 'descansar'] },
+        { title: 'Ducha con calma', bg: 'linear-gradient(135deg,#ecfeff,#e0f2fe)', icons: '💧 🧼 🧺', clues: ['Agua tibia', 'Jabón', 'Toalla'], sentence: 'Me doy una ducha con agua tibia y luego me seco con la toalla.', choices: ['Me doy una ducha con agua tibia y luego me seco con la toalla.', 'Me seco con un mapa de carretera.', 'Me pongo el pijama antes de abrir el grifo.'], parts: ['Me doy una ducha', 'con agua tibia', 'y me seco con la toalla'] },
+        { title: 'Viaje en autobús', bg: 'linear-gradient(135deg,#f0fdf4,#fef9c3)', icons: '🚏 🚌 🎫', clues: ['Parada', 'Autobús', 'Billete'], sentence: 'Espero en la parada con mi billete preparado.', choices: ['Espero en la parada con mi billete preparado.', 'Llevo una almohada en la parada.', 'Pago la merienda con una esponja.'], parts: ['Espero en la parada', 'con mi billete', 'preparado'] },
+        { title: 'Tarde de lluvia', bg: 'linear-gradient(135deg,#e2e8f0,#e0e7ff)', icons: '🌧️ ☂️ ☕', clues: ['Lluvia', 'Paraguas', 'Casa'], sentence: 'Cuando llueve afuera, es muy agradable estar en casa.', choices: ['Cuando llueve afuera, es muy agradable estar en casa.', 'Cuando llueve, tomamos el sol sin gafas.', 'Guardamos el paraguas en el horno.'], parts: ['Cuando llueve afuera,', 'es muy agradable', 'estar en casa'] },
+        { title: 'De compras', bg: 'linear-gradient(135deg,#fce7f3,#fef3c7)', icons: '🛒 👕 💳', clues: ['Tienda', 'Ropa', 'Caja'], sentence: 'Elegimos lo que necesitamos y pagamos en la caja.', choices: ['Elegimos lo que necesitamos y pagamos en la caja.', 'Nos llevamos la estantería entera.', 'Nos lavamos las manos en la caja.'], parts: ['Elegimos lo que necesitamos', 'y pagamos', 'en la caja'] }
+      ],
+      place: [
+        { title: 'Prepara la mochila', bg: 'linear-gradient(135deg,#eef2ff,#e0f2fe)', sentence: 'Preparamos auriculares, agua, cuaderno y gafas.', slots: [{ label: 'Para escuchar', icon: '🎧', word: 'Auriculares' }, { label: 'Para beber', icon: '💧', word: 'Agua' }, { label: 'Para escribir', icon: '📓', word: 'Cuaderno' }, { label: 'Para el sol', icon: '🕶️', word: 'Gafas' }] },
+        { title: 'Prepara la merienda', bg: 'linear-gradient(135deg,#fdf2f8,#fef3c7)', sentence: 'Ponemos fresas, chocolate, vaso y servilleta.', slots: [{ label: 'Fruta dulce', icon: '🍓', word: 'Fresas' }, { label: 'Un capricho', icon: '🍫', word: 'Chocolate' }, { label: 'Para beber', icon: '🥛', word: 'Vaso' }, { label: 'Para limpiar', icon: '🧻', word: 'Servilleta' }] },
+        { title: 'Rutina de noche', bg: 'linear-gradient(135deg,#e0e7ff,#f3e8ff)', sentence: 'Nos ponemos pijama, cepillo, cuento y luz apagada.', slots: [{ label: 'Ropa cómoda', icon: '👕', word: 'Pijama' }, { label: 'Higiene', icon: '🪥', word: 'Cepillo' }, { label: 'Lectura', icon: '📖', word: 'Cuento' }, { label: 'Dormir', icon: '🌙', word: 'Noche' }] },
+        { title: 'Aseo y baño', bg: 'linear-gradient(135deg,#ecfeff,#e0f2fe)', sentence: 'Jabón para lavarse, toalla para secarse, cepillo para los dientes y agua para aclarar.', slots: [{ label: 'Para lavarse', icon: '🧼', word: 'Jabón' }, { label: 'Para secarse', icon: '🧺', word: 'Toalla' }, { label: 'Para los dientes', icon: '🪥', word: 'Cepillo' }, { label: 'Para aclarar', icon: '💧', word: 'Agua' }] },
+        { title: 'Calle y transporte', bg: 'linear-gradient(135deg,#f0fdf4,#fef9c3)', sentence: 'Billete para subir, parada para esperar, acera para caminar y mapa para orientarse.', slots: [{ label: 'Para subir', icon: '🎫', word: 'Billete' }, { label: 'Para esperar', icon: '🚏', word: 'Parada' }, { label: 'Para caminar', icon: '🚶', word: 'Acera' }, { label: 'Para orientarse', icon: '🗺️', word: 'Mapa' }] },
+        { title: 'Cuidado personal', bg: 'linear-gradient(135deg,#fdf2f8,#ede9fe)', sentence: 'Champú para el pelo, esponja para la espuma, peine para peinarse y colonia para oler bien.', slots: [{ label: 'Para el pelo', icon: '🧴', word: 'Champú' }, { label: 'Para la espuma', icon: '🧽', word: 'Esponja' }, { label: 'Para peinarse', icon: '💇', word: 'Peine' }, { label: 'Para oler bien', icon: '✨', word: 'Colonia' }] },
+        { title: 'En la cocina', bg: 'linear-gradient(135deg,#fef9c3,#ffedd5)', sentence: 'Plato para la comida, tenedor para pinchar, cuchara para la sopa y vaso para el agua.', slots: [{ label: 'Para la comida', icon: '🍽️', word: 'Plato' }, { label: 'Para pinchar', icon: '🍴', word: 'Tenedor' }, { label: 'Para la sopa', icon: '🥄', word: 'Cuchara' }, { label: 'Para el agua', icon: '🥤', word: 'Vaso' }] },
+        { title: 'Maleta de viaje', bg: 'linear-gradient(135deg,#e0f2fe,#ede9fe)', sentence: 'Camiseta para arriba, pantalón para abajo, zapatillas para andar y pijama para dormir.', slots: [{ label: 'Para arriba', icon: '👕', word: 'Camiseta' }, { label: 'Para abajo', icon: '👖', word: 'Pantalón' }, { label: 'Para andar', icon: '👟', word: 'Zapatillas' }, { label: 'Para dormir', icon: '🛏️', word: 'Pijama' }] }
+      ],
+      listen: [
+        { emoji: '🎧', target: 'Jabón, para lavarse', question: 'Escucha y elige el objeto con su función:', options: [{ text: '🧼 Jabón — para lavarse', ok: true }, { text: '📓 Cuaderno — para escribir', ok: false }, { text: '🕶️ Gafas — para el sol', ok: false }] },
+        { emoji: '🎧', target: 'Toalla, para secarse', question: 'Escucha y elige el objeto con su función:', options: [{ text: '🍫 Chocolate — para merendar', ok: false }, { text: '🧺 Toalla — para secarse', ok: true }, { text: '🚏 Parada — para esperar', ok: false }] },
+        { emoji: '🎧', target: 'Billete, para subir al autobús', question: 'Escucha y elige la opción correcta:', options: [{ text: '🎫 Billete — para subir al autobús', ok: true }, { text: '🪥 Cepillo — para los dientes', ok: false }, { text: '🌙 Noche — para dormir', ok: false }] },
+        { emoji: '🎧', target: 'Agua tibia, para aclarar con calma', question: 'Escucha y elige la opción correcta:', options: [{ text: '👕 Pijama — para estar cómoda', ok: false }, { text: '💧 Agua tibia — para aclarar con calma', ok: true }, { text: '🗺️ Mapa — para orientarse', ok: false }] },
+        { emoji: '🎧', target: 'Champú, para lavar el pelo', question: 'Escucha y elige el objeto correcto:', options: [{ text: '🧴 Champú — para lavar el pelo', ok: true }, { text: '🍴 Tenedor — para pinchar', ok: false }, { text: '🔑 Llaves — para abrir', ok: false }] },
+        { emoji: '🎧', target: 'Auriculares, para escuchar música', question: 'Escucha y elige el objeto correcto:', options: [{ text: '🧽 Esponja — para hacer espuma', ok: false }, { text: '🎧 Auriculares — para escuchar música', ok: true }, { text: '🍽️ Plato — para la comida', ok: false }] },
+        { emoji: '🎧', target: 'Paraguas, para cuando llueve', question: 'Escucha y elige el objeto correcto:', options: [{ text: '☂️ Paraguas — para cuando llueve', ok: true }, { text: '🍓 Fresas — para merendar', ok: false }, { text: '🛏️ Almohada — para descansar', ok: false }] },
+        { emoji: '🎧', target: 'Cuchara, para tomar la sopa', question: 'Escucha y elige el objeto correcto:', options: [{ text: '👟 Zapatillas — para caminar', ok: false }, { text: '🥄 Cuchara — para tomar la sopa', ok: true }, { text: '🚌 Autobús — para viajar', ok: false }] },
+        { emoji: '🎧', target: 'Gafas de sol, cuando hay mucha luz', question: 'Escucha y elige el objeto correcto:', options: [{ text: '🕶️ Gafas de sol — para proteger los ojos', ok: true }, { text: '🧻 Servilleta — para limpiarse', ok: false }, { text: '🧴 Champú — para el pelo', ok: false }] },
+        { emoji: '🎧', target: 'Llaves, para abrir la puerta de casa', question: 'Escucha y elige el objeto correcto:', options: [{ text: '📖 Cuento — para leer', ok: false }, { text: '🔑 Llaves — para abrir la puerta', ok: true }, { text: '🥤 Vaso — para beber', ok: false }] }
+      ],
+      oddone: [
+        { emoji: '🛁', question: 'En el baño y aseo, ¿qué NO encaja?', options: [{ text: '🧼 Jabón', ok: false }, { text: '🧺 Toalla', ok: false }, { text: '🍳 Sartén', ok: true }], why: 'La sartén es de cocina, no del baño.' },
+        { emoji: '🚌', question: 'En la calle y transporte, ¿qué sobra?', options: [{ text: '🚏 Parada', ok: false }, { text: '🎫 Billete', ok: false }, { text: '🛏️ Almohada', ok: true }], why: 'La almohada es de descanso, no del transporte.' },
+        { emoji: '💬', question: '¿Cuál es una frase absurda o que está mal?', options: [{ text: 'Me seco las manos con un tenedor.', ok: true }, { text: 'Pido pausa si el agua está fría.', ok: false }, { text: 'Escucho música con auriculares.', ok: false }], why: 'No se puede secar con un tenedor.' },
+        { emoji: '🍎', question: 'En la merienda, ¿qué elemento es el intruso?', options: [{ text: '🍓 Fresas', ok: false }, { text: '🥛 Vaso', ok: false }, { text: '🔑 Llaves', ok: true }], why: 'Las llaves no pertenecen a la merienda.' },
+        { emoji: '👕', question: 'En el armario de la ropa, ¿qué NO encaja?', options: [{ text: '👕 Camiseta', ok: false }, { text: '👖 Pantalón', ok: false }, { text: '🥄 Cuchara', ok: true }], why: 'La cuchara no es una prenda de vestir.' },
+        { emoji: '🍽️', question: 'En la mesa para comer, ¿qué elemento sobra?', options: [{ text: '🍽️ Plato', ok: false }, { text: '🍴 Tenedor', ok: false }, { text: '🪥 Cepillo de dientes', ok: true }], why: 'El cepillo de dientes no va en la mesa de comida.' },
+        { emoji: '🎵', question: 'En la música, ¿qué NO encaja?', options: [{ text: '🎧 Auriculares', ok: false }, { text: '🎤 Micrófono', ok: false }, { text: '🧽 Esponja', ok: true }], why: 'La esponja no es un elemento musical.' },
+        { emoji: '💬', question: '¿Cuál de estas frases suena absurda?', options: [{ text: 'Me pongo las zapatillas en las orejas.', ok: true }, { text: 'Me abrigo si hace frío.', ok: false }, { text: 'Bebo agua cuando tengo sed.', ok: false }], why: 'Las zapatillas van en los pies, no en las orejas.' },
+        { emoji: '🌙', question: 'En la rutina de noche, ¿qué elemento NO encaja?', options: [{ text: '👕 Pijama', ok: false }, { text: '🛏️ Almohada', ok: false }, { text: '☂️ Paraguas', ok: true }], why: 'El paraguas no forma parte de dormir en cama.' },
+        { emoji: '🍉', question: 'En las frutas, ¿cuál es el intruso?', options: [{ text: '🍎 Manzana', ok: false }, { text: '🍌 Plátano', ok: false }, { text: '🧥 Chaqueta', ok: true }], why: 'La chaqueta es ropa, no una fruta.' },
+        { emoji: '🎒', question: 'En el colegio o taller, ¿qué NO encaja?', options: [{ text: '📓 Cuaderno', ok: false }, { text: '✏️ Lápiz', ok: false }, { text: '🚿 Alcachofa de ducha', ok: true }], why: 'La alcachofa de ducha es del baño, no del estudio.' },
+        { emoji: '💬', question: '¿Cuál de estas frases es absurda?', options: [{ text: 'Leo un cuento con una zapatilla.', ok: true }, { text: 'Cargo la tablet cuando tiene poca batería.', ok: false }, { text: 'Me seco con la toalla.', ok: false }], why: 'No se lee con una zapatilla.' },
+        { emoji: '☀️', question: 'En un día de playa, ¿qué elemento sobra?', options: [{ text: '🕶️ Gafas de sol', ok: false }, { text: '💧 Agua', ok: false }, { text: '🎿 Esquís', ok: true }], why: 'Los esquís son de nieve, no de playa.' },
+        { emoji: '🛏️', question: 'Para dormir bien, ¿qué NO encaja?', options: [{ text: '🛏️ Almohada', ok: false }, { text: '🌙 Silencio', ok: false }, { text: '🍳 Sartén caliente', ok: true }], why: 'Una sartén caliente no encaja en la cama.' }
+      ],
+      sequences: [
+        { title: 'Ducha tranquila en 4 pasos', narration: 'Primero preparo la toalla, luego abro el agua tibia, me enjabono y al final me seco con calma.', steps: ['1. Preparar la toalla limpia', '2. Regular el agua tibia', '3. Enjabonar y aclarar', '4. Secarse y ponerse ropa cómoda'] },
+        { title: 'Viaje en autobús', narration: 'Primero miro el mapa, espero en la parada, enseño el billete y me siento con seguridad.', steps: ['1. Mirar el mapa o el horario', '2. Esperar en la parada', '3. Enseñar el billete al subir', '4. Sentarse y avisar al bajar'] },
+        { title: 'Pedir ayuda cuando me agobio', narration: 'Primero respiro hondo, luego pido pausa, explico qué me molesta y espero la respuesta.', steps: ['1. Respiro hondo unos segundos', '2. Digo: pausa, por favor', '3. Explico qué necesito cambiar', '4. Escucho y sigo a mi ritmo'] }
+      ],
+      fillblank: [
+        { emoji: '🛁', before: 'Si el agua está muy fría, digo:', after: ', por favor.', answer: 'un poco más tibia', options: [{ text: 'un poco más tibia', ok: true }, { text: 'con un tenedor', ok: false }, { text: 'en la nevera', ok: false }], why: 'Pedir \'un poco más tibia\' expresa el ajuste exacto.' },
+        { emoji: '⏸️', before: 'Cuando necesito descansar un momento, pido', after: '.', answer: 'una pausa', options: [{ text: 'una pausa', ok: true }, { text: 'un billete', ok: false }, { text: 'más ruido', ok: false }], why: '\'Una pausa\' comunica con claridad que necesitas parar.' },
+        { emoji: '🎧', before: 'Para oír música sin molestar uso', after: '.', answer: 'auriculares', options: [{ text: 'auriculares', ok: true }, { text: 'una sartén', ok: false }, { text: 'la almohada', ok: false }], why: 'Los \'auriculares\' sirven para escuchar en privado.' },
+        { emoji: '🏪', before: 'En la tienda, si quiero hablar con respeto, digo:', after: ', ¿me ayudas?', answer: 'disculpa', options: [{ text: 'disculpa', ok: true }, { text: 'apártate', ok: false }, { text: 'calla', ok: false }], why: '\'Disculpa\' es una fórmula cortés para pedir paso.' },
+        { emoji: '🌧️', before: 'No salimos al parque', after: 'está lloviendo mucho.', answer: 'porque', options: [{ text: 'porque', ok: true }, { text: 'aunque', ok: false }, { text: 'sin', ok: false }], why: '\'Porque\' enlaza la lluvia con el motivo de no salir.' },
+        { emoji: '🧺', before: 'Después de aclararme, me seco con', after: '.', answer: 'la toalla', options: [{ text: 'la toalla', ok: true }, { text: 'el mapa', ok: false }, { text: 'las llaves', ok: false }], why: 'La \'toalla\' es el objeto adecuado para secarte.' },
+        { emoji: '🚌', before: 'Para subir al autobús necesito', after: '.', answer: 'el billete', options: [{ text: 'el billete', ok: true }, { text: 'el champú', ok: false }, { text: 'el pijama', ok: false }], why: 'El \'billete\' es necesario para viajar en autobús.' },
+        { emoji: '💬', before: 'Si no entiendo una norma, pregunto:', after: '?', answer: '¿me lo repites más despacio', options: [{ text: '¿me lo repites más despacio', ok: true }, { text: 'me voy sin mirar', ok: false }, { text: 'no quiero saber nada', ok: false }], why: 'Pedir que repitan despacio aclara lo que no se oyó.' },
+        { emoji: '📝', before: 'Si no entiendo una indicación, digo:', after: ', ¿me lo explicas?', answer: 'perdona', options: [{ text: 'perdona', ok: true }, { text: 'apaga', ok: false }, { text: 'corre', ok: false }], why: 'Decir perdona abre la pregunta con respeto.' },
+        { emoji: '⌚', before: 'Miro el reloj para saber si llego', after: '.', answer: 'a tiempo', options: [{ text: 'a tiempo', ok: true }, { text: 'mojada', ok: false }, { text: 'enjabonada', ok: false }], why: 'Llegar a tiempo es el objetivo de consultar la hora.' },
+        { emoji: '🧴', before: 'Después de lavarme las manos, me las seco con', after: '.', answer: 'una toalla limpia', options: [{ text: 'una toalla limpia', ok: true }, { text: 'un mapa', ok: false }, { text: 'un billete', ok: false }], why: 'Secarse con una toalla limpia mantiene la higiene.' },
+        { emoji: '🤝', before: 'Si comparto el juego con Arta, respetamos', after: '.', answer: 'los turnos', options: [{ text: 'los turnos', ok: true }, { text: 'las paredes', ok: false }, { text: 'la lluvia', ok: false }], why: 'Respetar los turnos hace la convivencia más fácil.' },
+        { emoji: '🔋', before: 'Si queda poca batería, conecto el cargador', after: '.', answer: 'con cuidado', options: [{ text: 'con cuidado', ok: true }, { text: 'a ciegas', ok: false }, { text: 'en el agua', ok: false }], why: 'Conectar con cuidado evita dañar el cable o el puerto.' },
+        { emoji: '🌧️', before: 'Si llueve al salir, llevo', after: '.', answer: 'el paraguas', options: [{ text: 'el paraguas', ok: true }, { text: 'el cepillo', ok: false }, { text: 'la sartén', ok: false }], why: 'El paraguas protege de la lluvia.' }
+      ]
+    };
+
+    const MODULES_META = [
+      { id: 'missions', icon: '💌', accent: '#db2777', img: 'img/mod_missions.jpg', title: 'Misiones con Arta', desc: 'Diálogos cortos y turnos sociales en un tono cercano.', tag: 'Pragmática', count: `${DATA.missions.length} misiones` },
+      { id: 'syllables', icon: '🧩', accent: '#4f46e5', img: 'img/mod_syllables.jpg', title: 'Ordena la Palabra', desc: 'Forma palabras uniendo sílabas con apoyo auditivo.', tag: 'Fonología', count: `${DATA.syllables.length} palabras` },
+      { id: 'mirror', icon: '🪞', accent: '#0891b2', img: 'img/mod_mirror.jpg', title: 'El Espejo Mágico', desc: 'Gestos de labios y lengua con cámara opcional.', tag: 'Praxias', count: `${DATA.mirror.length} gestos` },
+      { id: 'logic', icon: '💬', accent: '#7c3aed', img: 'img/mod_logic.jpg', title: '¿Qué Encaja Mejor?', desc: 'Situaciones cotidianas para criterio y comprensión.', tag: 'Comprensión', count: `${DATA.logic.length} retos` },
+      { id: 'karaoke', icon: '🎤', accent: '#e11d48', img: 'img/mod_karaoke.jpg', title: 'Karaoke de Ritmo', desc: 'Frases iluminadas palabra a palabra para fluidez.', tag: 'Fluidez', count: `${DATA.karaoke.length} frases` },
+      { id: 'memory', icon: '🃏', accent: '#059669', img: 'img/mod_memory.jpg', title: 'Parejas y Sonidos', desc: 'Tableros de 6, 8 o 12 casillas (solo parejas).', tag: 'Vocabulario', count: `${DATA.memory.length} tableros` },
+      { id: 'scenes', icon: '🧩', accent: '#d97706', img: 'img/mod_scenes.jpg', title: 'Crea tu Frase', desc: 'Elige Quién, Qué hace y Dónde para crear y escuchar frases.', tag: 'Sintaxis y expresión', count: `${DATA.scenes.length} escenarios` },
+      { id: 'place', icon: '📦', accent: '#2563eb', img: 'img/mod_place.jpg', title: 'Coloca en su Sitio', desc: 'Puzles de colocación con voz objeto y función.', tag: 'Organización', count: `${DATA.place.length} puzles` },
+      { id: 'listen', icon: '🎧', accent: '#0d9488', img: 'img/mod_listen.jpg', title: 'Escucha y Elige', desc: 'Discriminación auditiva y funciones cotidianas.', tag: 'Audición', count: `${DATA.listen.length} retos` },
+      { id: 'oddone', icon: '🕵️', accent: '#c026d3', img: 'img/mod_oddone.jpg', title: '¿Qué Sobra?', desc: 'Intrusos y frases absurdas con locución al marcar.', tag: 'Semántica', count: `${DATA.oddone.length} retos` },
+      { id: 'sequences', icon: '🔢', accent: '#4338ca', img: 'img/mod_sequences.jpg', title: 'Secuencias (4 pasos)', desc: 'Ordena rutinas reales y escucha la historia.', tag: 'Narrativa', count: `${DATA.sequences.length} secuencias` },
+      { id: 'fillblank', icon: '✍️', accent: '#0284c7', img: 'img/mod_fillblank.jpg', title: 'Completa la Frase', desc: 'Conectores y vocabulario funcional en contexto.', tag: 'Sintaxis', count: `${DATA.fillblank.length} frases` }
+    ];
+
+    function renderModulesGrid() {
+      document.getElementById('modules-grid').innerHTML = MODULES_META.map(m => {
+        const p = savedProgress[m.id];
+        const resumeBadge = p && (p.block > 0 || p.idx > 0)
+          ? `<span class="resume-chip">Retomar B${p.block + 1} · #${p.idx + 1}</span>`
+          : '';
+        return `
+          <div class="module-card" style="--mod-accent:${m.accent}" onclick="startModule('${m.id}')">
+            <div>
+              <div class="module-icon">${m.img ? `<img src="${m.img}" alt="${m.title}" onerror="this.remove();this.parentNode.textContent='${m.icon}';">` : m.icon}</div>
+              <h3>${m.title}</h3>
+              <p>${m.desc}</p>
+            </div>
+            <div class="module-footer">
+              <span class="tag">${m.tag}</span>
+              ${resumeBadge}
+              <span class="count">${m.count}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    renderModulesGrid();
+
+    const BLOCK_SIZE = 10;
+    let currentMod = '';
+    let currentBlock = 0;
+    let currentIdx = 0;
+    let builtSyllables = [];
+    let mirrorTimer = null;
+    let karaokeTimer = null;
+    let memCards = [];
+    let memFlipped = [];
+    let memMatched = 0;
+    let memLock = false;
+    let memMoves = 0;
+    let mirrorDone = false;
+    let placePlaced = [];
+    let selectedPlaceToken = null;
+    let wrongAttempts = 0;
+    let rotationSeed = Math.floor(Math.random() * 100000);
+    let seqPicked = [];
+
+    function updateHeaderSection() {
+      const wrap = document.getElementById('active-section-wrap');
+      const brand = document.getElementById('brand-home');
+      if (!currentMod) {
+        wrap.classList.remove('visible');
+        brand.style.display = 'flex';
+        return;
+      }
+      const meta = MODULES_META.find(m => m.id === currentMod);
+      const label = meta ? `${meta.icon} ${meta.title}` : currentMod;
+      document.getElementById('header-section-label').textContent = label;
+      const gTitle = document.getElementById('game-section-title');
+      if (gTitle) gTitle.textContent = label;
+      wrap.classList.add('visible');
+      brand.style.display = 'none';
+    }
+
+    function goHome() {
+      clearInterval(mirrorTimer);
+      clearTimeout(karaokeTimer);
+      stopCamera();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      currentMod = '';
+      updateHeaderSection();
+      document.getElementById('game-view').classList.remove('active');
+      document.getElementById('home-view').style.display = 'block';
+      renderModulesGrid();
+    }
+
+    function startModule(mod) {
+      currentMod = mod;
+      rotationSeed = Math.floor(Math.random() * 100000) + 1;
+      const saved = savedProgress[mod];
+      const totalBlocks = Math.ceil(DATA[mod].length / BLOCK_SIZE);
+      currentBlock = saved && saved.block < totalBlocks ? saved.block : 0;
+      const maxInBlock = Math.min(BLOCK_SIZE, DATA[mod].length - currentBlock * BLOCK_SIZE);
+      currentIdx = saved && saved.idx < maxInBlock ? saved.idx : 0;
+      wrongAttempts = 0;
+      stopCamera();
+      updateHeaderSection();
+      document.getElementById('home-view').style.display = 'none';
+      document.getElementById('game-view').classList.add('active');
+      renderStep();
+    }
+
+    function showFeedback(ok, msg) {
+      const fb = document.getElementById('feedback-box');
+      fb.className = 'feedback-banner ' + (ok ? 'ok' : 'try');
+      fb.textContent = msg;
+    }
+
+    function hideFeedback() {
+      const fb = document.getElementById('feedback-box');
+      fb.className = 'feedback-banner';
+      fb.textContent = '';
+    }
+
+    function seededShuffle(arr, seedKey) {
+      const copy = arr.map((v, idx) => ({ v, idx }));
+      let h = 2166136261 ^ rotationSeed;
+      for (let i = 0; i < seedKey.length; i++) {
+        h ^= seedKey.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      copy.sort((a, b) => {
+        const ha = Math.imul(h ^ (a.idx * 2654435761), 1597334677) >>> 0;
+        const hb = Math.imul(h ^ (b.idx * 2654435761), 1597334677) >>> 0;
+        return ha - hb;
+      });
+      return copy.map(x => x.v);
+    }
+
+    function rotateCurrentOrder() {
+      rotationSeed = Math.floor(Math.random() * 100000) + 1;
+      currentIdx = 0;
+      saveProgress(currentMod, currentBlock, currentIdx);
+      renderStep();
+      speak('Orden variado para un reto nuevo.');
+    }
+
+    function getModBlockInfo() {
+      const list = DATA[currentMod];
+      const totalBlocks = Math.ceil(list.length / BLOCK_SIZE);
+      const start = currentBlock * BLOCK_SIZE;
+      const end = Math.min(list.length, start + BLOCK_SIZE);
+      return { list, totalBlocks, start, end, blockLen: end - start };
+    }
+
+    function switchBlock(bIdx) {
+      currentBlock = bIdx;
+      currentIdx = 0;
+      saveProgress(currentMod, currentBlock, currentIdx);
+      renderStep();
+    }
+
+    function goNextBlock() {
+      const { totalBlocks } = getModBlockInfo();
+      if (currentBlock + 1 < totalBlocks) {
+        currentBlock++;
+        currentIdx = 0;
+        saveProgress(currentMod, currentBlock, currentIdx);
+        renderStep();
+      } else {
+        saveProgress(currentMod, 0, 0);
+        goHome();
+      }
+    }
+
+    function nextStep() {
+      const { blockLen } = getModBlockInfo();
+      currentIdx++;
+      if (currentIdx >= blockLen) {
+        playSuccess();
+        const { totalBlocks } = getModBlockInfo();
+        const hasMoreBlocks = currentBlock + 1 < totalBlocks;
+        saveProgress(currentMod, hasMoreBlocks ? currentBlock + 1 : 0, 0);
+        if (hasMoreBlocks) {
+          speak(`¡Muy bien, Isabel! Has completado el bloque ${currentBlock + 1}.`);
+          document.getElementById('game-content').innerHTML = `
+            <div style="text-align:center;padding:24px 10px;">
+              <div style="font-size:4rem;">🎉⭐</div>
+              <h2>¡Bloque ${currentBlock + 1} completado!</h2>
+              <div class="action-center">
+                <button class="next-btn" onclick="goNextBlock()">Ir al Bloque ${currentBlock + 2} →</button>
+                <button class="back-btn" onclick="goHome()">Volver al menú</button>
+              </div>
+            </div>
+          `;
+        } else {
+          speak('¡Muy bien, Isabel! Has terminado todos los bloques con Arta.');
+          document.getElementById('game-content').innerHTML = `
+            <div style="text-align:center;padding:24px 10px;">
+              <div style="font-size:4rem;">🎉🏆</div>
+              <h2>¡Todos los bloques completados!</h2>
+              <button class="next-btn" onclick="goHome()">Volver al menú</button>
+            </div>
+          `;
+        }
+        hideFeedback();
+      } else {
+        saveProgress(currentMod, currentBlock, currentIdx);
+        renderStep();
+      }
+    }
+
+    function buildChoiceOptions(item, seedKey) {
+      let pool = item.options.map(o => ({ ...o }));
+      if (currentLevel === 3) {
+        let dIdx = 0;
+        while (pool.length < 4) {
+          const cand = FALLBACK_DISTRACTORS[dIdx % FALLBACK_DISTRACTORS.length];
+          if (!pool.some(x => x.text === cand)) pool.push({ text: cand, ok: false });
+          dIdx++;
+        }
+      } else if (currentLevel === 1) {
+        const okOpt = pool.find(o => o.ok);
+        const badOpt = pool.find(o => !o.ok);
+        pool = [okOpt, badOpt].filter(Boolean);
+      }
+      return seededShuffle(pool, seedKey);
+    }
+
+    function getMirrorSvg(key) {
+      const base = `<circle cx="100" cy="100" r="76" fill="#fde68a" stroke="#f59e0b" stroke-width="5"/>
+                    <circle cx="72" cy="78" r="7" fill="#1e293b"/>
+                    <circle cx="128" cy="78" r="7" fill="#1e293b"/>
+                    <path d="M96 96 L100 106 L104 96" fill="none" stroke="#d97706" stroke-width="3.5" stroke-linecap="round"/>`;
+      let mouth = '';
+      if (key === 'smile') {
+        mouth = `<path d="M56 126 Q100 144 144 126" fill="none" stroke="#db2777" stroke-width="9" stroke-linecap="round"/>
+                 <path d="M44 122 L54 126 M156 122 L146 126" stroke="#0891b2" stroke-width="4" stroke-linecap="round"/>`;
+      } else if (key === 'kiss') {
+        mouth = `<circle cx="100" cy="130" r="14" fill="#ec4899" stroke="#be185d" stroke-width="4"/>
+                 <circle cx="100" cy="130" r="5" fill="#831843"/>`;
+      } else if (key === 'tongue_up') {
+        mouth = `<path d="M68 130 Q100 140 132 130" fill="#7f1d1d" stroke="#db2777" stroke-width="6" stroke-linecap="round"/>
+                 <path d="M88 130 Q100 102 112 130 Z" fill="#fb7185" stroke="#be185d" stroke-width="3"/>
+                 <path d="M100 100 L100 88 M94 94 L100 88 L106 94" fill="none" stroke="#0891b2" stroke-width="3.5" stroke-linecap="round"/>`;
+      } else if (key === 'puffy') {
+        mouth = `<circle cx="58" cy="118" r="18" fill="#fca5a5" opacity="0.7"/>
+                 <circle cx="142" cy="118" r="18" fill="#fca5a5" opacity="0.7"/>
+                 <path d="M80 130 L120 130" stroke="#db2777" stroke-width="7" stroke-linecap="round"/>`;
+      } else if (key === 'o_mouth') {
+        mouth = `<ellipse cx="100" cy="132" rx="18" ry="24" fill="#7f1d1d" stroke="#db2777" stroke-width="6"/>`;
+      } else if (key === 'blow') {
+        mouth = `<circle cx="100" cy="130" r="10" fill="#7f1d1d" stroke="#db2777" stroke-width="5"/>
+                 <path d="M122 124 Q142 118 158 124 M124 134 Q146 138 164 132" fill="none" stroke="#0891b2" stroke-width="4" stroke-linecap="round"/>`;
+      } else if (key === 'breathe') {
+        mouth = `<path d="M78 132 Q100 138 122 132" fill="none" stroke="#db2777" stroke-width="6" stroke-linecap="round"/>
+                 <path d="M88 52 L88 68 M112 52 L112 68" stroke="#059669" stroke-width="4" stroke-linecap="round"/>`;
+      } else if (key === 'tongue_side') {
+        mouth = `<path d="M64 130 Q100 144 136 130" fill="#7f1d1d" stroke="#db2777" stroke-width="6" stroke-linecap="round"/>
+                 <ellipse cx="118" cy="136" rx="12" ry="9" fill="#fb7185" stroke="#be185d" stroke-width="3"/>
+                 <path d="M62 154 L138 154 M68 148 L62 154 L68 160 M132 148 L138 154 L132 160" fill="none" stroke="#0891b2" stroke-width="3.5" stroke-linecap="round"/>`;
+      } else if (key === 'fish') {
+        mouth = `<path d="M46 112 Q62 122 48 132 M154 112 Q138 122 152 132" fill="none" stroke="#d97706" stroke-width="4.5" stroke-linecap="round"/>
+                 <path d="M86 128 Q100 116 114 128 Q100 142 86 128 Z" fill="#ec4899" stroke="#be185d" stroke-width="3.5"/>`;
+      } else if (key === 'tongue_down') {
+        mouth = `<path d="M68 126 Q100 138 132 126" fill="#7f1d1d" stroke="#db2777" stroke-width="6" stroke-linecap="round"/>
+                 <path d="M86 128 Q100 164 114 128 Z" fill="#fb7185" stroke="#be185d" stroke-width="3"/>
+                 <path d="M100 162 L100 174 M94 168 L100 174 L106 168" fill="none" stroke="#0891b2" stroke-width="3.5" stroke-linecap="round"/>`;
+      } else if (key === 'lips_in') {
+        mouth = `<path d="M72 130 L128 130" stroke="#9d174d" stroke-width="5" stroke-linecap="round"/>
+                 <path d="M100 116 L100 124 M100 144 L100 136" stroke="#0891b2" stroke-width="3.5" stroke-linecap="round"/>`;
+      } else {
+        mouth = `<ellipse cx="100" cy="134" rx="22" ry="26" fill="#7f1d1d" stroke="#db2777" stroke-width="6"/>`;
+      }
+      return `<svg viewBox="0 0 200 200" width="100%" height="100%" aria-hidden="true">${base}${mouth}</svg>`;
+    }
+
+    const BUILDER_SETS = [
+      {
+        title: '¿Qué hacemos hoy?',
+        who: [{ i: '👧', t: 'Isabel' }, { i: '🧑‍🎤', t: 'Arta' }, { i: '👩‍👧', t: 'Mamá e Isabel' }, { i: '🤝', t: 'Los amigos' }],
+        what: [{ i: '🎧', t: 'escucha música' }, { i: '🚲', t: 'pasea en bici' }, { i: '🧃', t: 'bebe agua tibia' }, { i: '🎨', t: 'hace un dibujo' }],
+        where: [{ i: '🏠', t: 'en casa' }, { i: '🌳', t: 'en el parque' }, { i: '🚌', t: 'en el autobús' }, { i: '🛁', t: 'en el baño' }]
+      },
+      {
+        title: 'Rutinas del día',
+        who: [{ i: '👧', t: 'Isabel' }, { i: '🧑‍🎤', t: 'Arta' }, { i: '👨‍👩‍👧', t: 'La familia' }, { i: '😊', t: 'Yo' }],
+        what: [{ i: '🧼', t: 'usa el jabón' }, { i: '🧺', t: 'coge la toalla' }, { i: '⏸️', t: 'pide una pausa' }, { i: '🥪', t: 'prepara la merienda' }],
+        where: [{ i: '🚿', t: 'en la ducha' }, { i: '🍽️', t: 'en la cocina' }, { i: '🛏️', t: 'en la habitación' }, { i: '🏫', t: 'en clase' }]
+      }
+    ];
+    let builderState = { who: 0, what: 0, where: 0 };
+
+    function renderStep() {
+      hideFeedback();
+      clearInterval(mirrorTimer);
+      clearTimeout(karaokeTimer);
+      wrongAttempts = 0;
+      const { list, totalBlocks, blockLen } = getModBlockInfo();
+      const orderedList = seededShuffle(list, `mod-${currentMod}-b${currentBlock}`);
+      const item = orderedList[currentIdx];
+      const box = document.getElementById('game-content');
+
+      document.getElementById('game-progress').textContent = totalBlocks > 1
+        ? `Bloque ${currentBlock + 1}/${totalBlocks} · ${currentIdx + 1} / ${blockLen}`
+        : `${currentIdx + 1} / ${list.length}`;
+
+      const blockTabsHtml = totalBlocks > 1 ? `
+        <div class="block-tabs">
+          <span class="block-tabs-label">📂 Bloques:</span>
+          ${Array.from({ length: totalBlocks }, (_, b) => {
+            const s = b * BLOCK_SIZE + 1;
+            const e = Math.min(list.length, (b + 1) * BLOCK_SIZE);
+            return `<button class="block-tab ${b === currentBlock ? 'active' : ''}" onclick="switchBlock(${b})">Bloque ${b + 1} (${s}–${e})</button>`;
+          }).join('')}
+        </div>
+      ` : '';
+
+      const levelNotes = {
+        1: 'Suave: 2 opciones / 6 casillas / guía inicial y ritmo tranquilo.',
+        2: 'Medio: 3 opciones / 8 casillas (4 parejas) / ritmo estándar.',
+        3: 'Reto: 4 opciones / 12 casillas / más variación y recompensas.'
+      };
+
+      const levelHeader = blockTabsHtml + `
+        <div class="level-bar">
+          <div class="level-track">
+            <button class="level-pill ${currentLevel === 1 ? 'active' : ''}" onclick="setLevel(1)">1 · Suave</button>
+            <span class="level-arrow">→</span>
+            <button class="level-pill ${currentLevel === 2 ? 'active' : ''}" onclick="setLevel(2)">2 · Medio</button>
+            <span class="level-arrow">→</span>
+            <button class="level-pill ${currentLevel === 3 ? 'active' : ''}" onclick="setLevel(3)">3 · Reto</button>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="rot-btn" onclick="rotateCurrentOrder()">🔀 Variar</button>
+            <button class="hint-btn" onclick="giveGentleHint()">💡 Pista</button>
+          </div>
+          <div class="level-note">${levelNotes[currentLevel]}</div>
+        </div>
+      `;
+
+      if (currentMod === 'missions' || currentMod === 'logic' || currentMod === 'oddone' || currentMod === 'fillblank') {
+        const visibleOptions = buildChoiceOptions(item, `${currentMod}-${currentBlock}-${currentIdx}`);
+        box.innerHTML = levelHeader + `
+          <div class="prompt-box">
+            <span class="emoji-hero">${item.emoji}</span>
+            ${currentMod === 'fillblank'
+              ? `<div class="sentence-frame">${item.before} <span class="blank-pill" id="blank-pill">...</span> ${item.after}</div>
+                 <button class="cta-btn" onclick="speak('${escJs(item.before + ' ' + item.answer + ' ' + item.after)}')">🔊 Escuchar frase</button>`
+              : `<h3 style="margin:0 0 12px;">${item.question}</h3>
+                 <button class="cta-btn" onclick="speak('${escJs(item.question)}')">🔊 Escuchar</button>`
+            }
+          </div>
+          <div class="options-list">
+            ${visibleOptions.map((o, i) => `
+              <div class="option-row">
+                <button class="option-btn" id="opt-${i}" onclick="checkChoice(${i}, ${o.ok}, '${escJs(o.text)}')">${o.text}</button>
+                <button class="listen-mini-btn" onclick="speak('${escJs(o.text)}')">🔊</button>
+              </div>
+            `).join('')}
+          </div>
+          <div class="action-center" id="choice-next" style="display:none; margin-top:20px;">
+            <button class="next-btn" onclick="nextStep()">Siguiente →</button>
+          </div>
+        `;
+        speak(item.question);
+      } else if (currentMod === 'syllables') {
+        builtSyllables = [];
+        const poolItems = item.syllables.map((s, idx) => ({ s, idx }));
+        const shuffled = currentLevel === 1 ? poolItems : seededShuffle(poolItems, `syl-${currentBlock}-${currentIdx}`);
+        box.innerHTML = levelHeader + `
+          <div class="prompt-box">
+            <span class="emoji-hero">${item.emoji}</span>
+            <button class="cta-btn" onclick="speak('${escJs(item.word.toLowerCase())}')">🔊 Escuchar palabra</button>
+          </div>
+          <div class="slots-row" id="slots-row">
+            ${item.syllables.map((s, i) => `<div class="slot-box ${currentLevel === 1 && i === 0 ? 'guide' : ''}" id="slot-${i}" onclick="removeSyl(${i})">${currentLevel === 1 && i === 0 ? s : ''}</div>`).join('')}
+          </div>
+          <div class="syllables-pool">
+            ${shuffled.map(o => `<button class="syllable-tile" id="tile-${o.idx}" onclick="pickSyl('${escJs(o.s)}', ${o.idx})">${o.s}</button>`).join('')}
+          </div>
+        `;
+        if (currentLevel === 1) {
+          builtSyllables.push({ s: item.syllables[0], idx: 0, locked: true });
+          const firstTile = document.getElementById('tile-0');
+          if (firstTile) firstTile.classList.add('used');
+        }
+        speak(`Forma ${item.word.toLowerCase()}`);
+      } else if (currentMod === 'mirror') {
+        mirrorDone = false;
+        box.innerHTML = levelHeader + `
+          <div class="mirror-stage">
+            ${cameraActive
+              ? `<div style="display:flex;align-items:center;gap:12px;">
+                   <div class="mirror-video-wrap"><video id="mirror-video" class="mirror-video" autoplay playsinline muted></video></div>
+                   <div class="mirror-svg-mini">${getMirrorSvg(item.svg)}</div>
+                 </div>`
+              : `<div class="mirror-svg-wrap">${getMirrorSvg(item.svg)}</div>`
+            }
+            <h3 style="margin:0;">${item.icon} ${item.title}</h3>
+            <p style="margin:0;color:var(--muted);max-width:440px;text-align:center;">${item.text}</p>
+            <div class="timer-bar-wrap"><div class="timer-bar-fill" id="mirror-fill"></div></div>
+            <div class="action-center">
+              <button class="pill-btn btn-soft" onclick="toggleMirrorCamera()">${cameraActive ? '📷 Apagar cámara' : '📷 Abrir cámara'}</button>
+              <button class="cta-btn" onclick="startMirror()">⏱️ Contar</button>
+              <button class="next-btn" onclick="completeMirrorStep('${escJs(item.title)}')">Siguiente →</button>
+            </div>
+          </div>
+        `;
+        if (cameraActive && cameraStream) {
+          const vid = document.getElementById('mirror-video');
+          if (vid) vid.srcObject = cameraStream;
+        }
+        speak(`${item.title}. ${item.text}`);
+      } else if (currentMod === 'karaoke') {
+        box.innerHTML = levelHeader + `
+          <div class="prompt-box"><span class="emoji-hero">${item.emoji}</span><p style="margin:0;font-weight:700;">Toca cada palabra o escucha el ritmo</p></div>
+          <div class="karaoke-box">${item.phrase.map((w, i) => `<span class="k-word" id="kw-${i}" onclick="speak('${escJs(w)}')">${w}</span>`).join('')}</div>
+          <div class="action-center">
+            <button class="cta-btn" onclick="playKaraoke()">▶️ Escuchar frase</button>
+            <button class="next-btn" onclick="addStarOnce('karaoke-${currentBlock}-${currentIdx}', 1); speak('${escJs(item.phrase.join(' ') + '. ¡Muy bien, Isabel!')}', () => nextStep())">Siguiente →</button>
+          </div>
+        `;
+        setTimeout(playKaraoke, 250);
+      } else if (currentMod === 'memory') {
+        memFlipped = []; memMatched = 0; memLock = false; memMoves = 0;
+        const pairCount = currentLevel === 1 ? 3 : (currentLevel === 2 ? 4 : 6);
+        const chosenPairs = item.pairs.slice(0, pairCount);
+        let deck = [...chosenPairs, ...chosenPairs].map((c, i) => ({ ...c, id: i, rev: false, ok: false, wild: false }));
+
+        memCards = seededShuffle(deck, `mem-${currentBlock}-${currentIdx}-${currentLevel}`);
+        const colsClass = currentLevel === 1 ? 'cols-3' : 'cols-4';
+        box.innerHTML = levelHeader + `
+          <div class="prompt-box"><h3 style="margin:0;">${item.theme} · ${memCards.length} casillas</h3><p id="mem-stats" style="margin:6px 0 0;color:var(--muted);font-size:0.88rem;font-weight:700;">Parejas: 0 / ${pairCount} · Intentos: 0</p></div>
+          <div class="memory-grid ${colsClass}" id="mem-grid"></div>
+        `;
+        renderMem();
+      } else if (currentMod === 'scenes') {
+        const bSet = BUILDER_SETS[(currentIdx) % BUILDER_SETS.length];
+        const sceneRef = item && item.title ? item : null;
+        const maxOpts = currentLevel === 1 ? 2 : (currentLevel === 2 ? 3 : 4);
+        const whoOpts = bSet.who.slice(0, maxOpts);
+        const whatOpts = bSet.what.slice(0, maxOpts);
+        const whereOpts = bSet.where.slice(0, maxOpts);
+        builderState = { who: 0, what: 0, where: 0 };
+        const fullPhrase = `${whoOpts[0].t} ${whatOpts[0].t} ${whereOpts[0].t}.`;
+        box.innerHTML = levelHeader + `
+          <div class="scene-stage">
+            <h3 style="margin:0;">🧩 ${sceneRef ? `${sceneRef.title} · ${bSet.title}` : bSet.title}</h3>
+            ${sceneRef ? `<div class="scene-clues">${sceneRef.clues.map(c => `<span class="clue-chip" onclick="speak('${escJs(c)}')">${c}</span>`).join('')}</div>` : ''}
+            <p style="margin:0;color:var(--muted);font-size:0.9rem;">Elige una ficha de cada columna para inventar tu frase.</p>
+            <div class="builder-preview" id="builder-preview">${fullPhrase}</div>
+            <div class="builder-cols">
+              <div class="builder-col">
+                <h4>👤 Quién</h4>
+                <div class="builder-opts">${whoOpts.map((o, i) => `<button class="builder-chip ${i===0?'active':''}" id="b-who-${i}" onclick="setBuilderPart('who', ${i}, '${escJs(o.t)}')"><span>${o.i}</span><span>${o.t}</span></button>`).join('')}</div>
+              </div>
+              <div class="builder-col">
+                <h4>⚡ Qué hace</h4>
+                <div class="builder-opts">${whatOpts.map((o, i) => `<button class="builder-chip ${i===0?'active':''}" id="b-what-${i}" onclick="setBuilderPart('what', ${i}, '${escJs(o.t)}')"><span>${o.i}</span><span>${o.t}</span></button>`).join('')}</div>
+              </div>
+              <div class="builder-col">
+                <h4>📍 Dónde</h4>
+                <div class="builder-opts">${whereOpts.map((o, i) => `<button class="builder-chip ${i===0?'active':''}" id="b-where-${i}" onclick="setBuilderPart('where', ${i}, '${escJs(o.t)}')"><span>${o.i}</span><span>${o.t}</span></button>`).join('')}</div>
+              </div>
+            </div>
+            <div class="action-center">
+              <button class="cta-btn" onclick="speakCurrentBuilder()">🔊 Escuchar mi frase</button>
+              <button class="next-btn" onclick="finishBuilder()">¡Me gusta! +1 ⭐ →</button>
+            </div>
+          </div>
+        `;
+        speak('Elige quién, qué hace y dónde para crear tu frase.');
+      } else if (currentMod === 'listen') {
+        const visibleOptions = buildChoiceOptions(item, `lis-${currentBlock}-${currentIdx}`);
+        box.innerHTML = levelHeader + `
+          <div class="prompt-box">
+            <span class="emoji-hero">${item.emoji}</span>
+            <h3 style="margin:0 0 12px;">${item.question}</h3>
+            <button class="cta-btn" onclick="speak('${escJs(item.target)}')">🔊 Escuchar pista</button>
+          </div>
+          <div class="options-list">
+            ${visibleOptions.map((o, i) => `
+              <div class="option-row">
+                <button class="option-btn" id="opt-${i}" onclick="checkChoice(${i}, ${o.ok}, '${escJs(o.text)}')">${o.text}</button>
+                <button class="listen-mini-btn" onclick="speak('${escJs(o.text)}')">🔊</button>
+              </div>
+            `).join('')}
+          </div>
+          <div class="action-center" id="choice-next" style="display:none; margin-top:20px;">
+            <button class="next-btn" onclick="nextStep()">Siguiente →</button>
+          </div>
+        `;
+        speak(item.target);
+      } else if (currentMod === 'sequences') {
+        seqPicked = [null, null, null, null];
+        const showNums = currentLevel === 1;
+        const formatStep = (t) => showNums ? t : t.replace(/^\d+\.\s*/, '');
+        const shuffledSteps = seededShuffle(item.steps.map((text, idx) => ({ text: formatStep(text), raw: text, idx })), `seq-${currentBlock}-${currentIdx}-${currentLevel}`);
+        const seqHelp = showNums
+          ? 'Apoyo suave: los números guían el orden (primero, luego, después, al final).'
+          : 'Ordena la historia según qué ocurre primero, después y al final.';
+        box.innerHTML = levelHeader + `
+          <div class="prompt-box">
+            <h3 style="margin:0 0 6px;">${item.title}</h3>
+            <p style="margin:0;color:var(--muted);font-size:0.92rem;">${seqHelp}</p>
+          </div>
+          <div class="seq-list" id="seq-slots">
+            ${[0, 1, 2, 3].map(i => `<div class="seq-slot" id="seq-slot-${i}" onclick="removeSeq(${i})"><span>Paso ${i + 1}</span><span style="color:var(--muted)">Vacío</span></div>`).join('')}
+          </div>
+          <div class="seq-pool">
+            ${shuffledSteps.map(s => `<button class="seq-chip" id="seq-chip-${s.idx}" onclick="pickSeq(${s.idx}, '${escJs(s.text)}')">${s.text}</button>`).join('')}
+          </div>
+        `;
+        speak(item.title);
+      } else if (currentMod === 'place') {
+        placePlaced = [null, null, null, null];
+        selectedPlaceToken = null;
+        const shuffled = seededShuffle(item.slots.map((s, idx) => ({ ...s, idx })), `pl-${currentBlock}-${currentIdx}`);
+        box.innerHTML = levelHeader + `
+          <div class="place-stage">
+            <h3 style="margin:0;">${item.title}</h3>
+            <div class="place-board" style="background:${item.bg}" id="place-board"></div>
+            <div class="place-tray">${shuffled.map(t => `<button class="place-token" id="ptok-${t.idx}" onclick="pickPlaceToken(${t.idx}, '${escJs(t.word)}')"><span>${t.icon}</span><span>${t.word}</span></button>`).join('')}</div>
+          </div>
+        `;
+        renderPlace();
+        speak(item.title);
+      }
+    }
+
+    function setBuilderPart(part, idx, text) {
+      builderState[part] = idx;
+      document.querySelectorAll(`[id^="b-${part}-"]`).forEach(el => el.classList.remove('active'));
+      const btn = document.getElementById(`b-${part}-${idx}`);
+      if (btn) btn.classList.add('active');
+      const bSet = BUILDER_SETS[(currentIdx) % BUILDER_SETS.length];
+      const phrase = `${bSet.who[builderState.who].t} ${bSet.what[builderState.what].t} ${bSet.where[builderState.where].t}.`;
+      const prev = document.getElementById('builder-preview');
+      if (prev) prev.textContent = phrase;
+      speak(text);
+    }
+
+    function speakCurrentBuilder() {
+      const prev = document.getElementById('builder-preview');
+      if (prev) speak(prev.textContent);
+    }
+
+    function finishBuilder() {
+      const prev = document.getElementById('builder-preview');
+      const phrase = prev ? prev.textContent : '';
+      addStarOnce(`scenes-${currentBlock}-${currentIdx}`, 1);
+      playSuccess();
+      showFeedback(true, `${phrase} ¡Muy bien, Isabel! ⭐`);
+      speakOptionResult(phrase, true, () => nextStep());
+    }
+
+    function setLevel(lvl) {
+      currentLevel = lvl;
+      safeSet(STORAGE_KEYS.level, String(lvl));
+      renderStep();
+    }
+
+    function giveGentleHint() {
+      const orderedList = seededShuffle(DATA[currentMod], `mod-${currentMod}-b${currentBlock}`);
+      const item = orderedList[currentIdx];
+      if (item && item.options) {
+        document.querySelectorAll('.option-btn').forEach(el => { el.style.borderColor = ''; });
+        const visible = buildChoiceOptions(item, `${currentMod}-${currentBlock}-${currentIdx}`);
+        const okIdx = visible.findIndex(o => o.ok);
+        const btn = document.getElementById(`opt-${okIdx}`);
+        if (btn) btn.style.borderColor = '#f59e0b';
+        showFeedback(false, '💡 Fíjate en la opción con borde dorado.');
+      } else if (currentMod === 'syllables') {
+        const nextSylIdx = builtSyllables.length;
+        const hintSyl = item.syllables[nextSylIdx] || item.syllables[0];
+        showFeedback(false, `💡 Siguiente sílaba: ${hintSyl}`);
+      } else if (currentMod === 'sequences') {
+        const nextSlot = seqPicked.findIndex((v, i) => v !== i);
+        if (nextSlot !== -1) {
+          const clean = formatSeqLabel(item.steps[nextSlot]);
+          showFeedback(false, `💡 En el Paso ${nextSlot + 1} va: ${clean}`);
+          speak(`En el paso ${nextSlot + 1} va: ${clean}`);
+        } else {
+          showFeedback(false, '💡 ¡Ya tienes el orden correcto!');
+        }
+      } else if (currentMod === 'place') {
+        const nextSlot = placePlaced.findIndex(v => v === null);
+        if (nextSlot !== -1) showFeedback(false, `💡 Coloca: ${item.slots[nextSlot].word}`);
+      } else {
+        showFeedback(false, '💡 Puedes escuchar todas las veces que quieras.');
+      }
+    }
+
+    function formatSeqLabel(text) {
+      return currentLevel === 1 ? text : text.replace(/^\d+\.\s*/, '');
+    }
+
+    function pickSeq(idx, text) {
+      if (seqPicked.includes(idx)) return;
+      const emptySlot = seqPicked.indexOf(null);
+      if (emptySlot === -1) return;
+      seqPicked[emptySlot] = idx;
+      const chip = document.getElementById(`seq-chip-${idx}`);
+      if (chip) chip.classList.add('used');
+      renderSeqSlots();
+      const item = seededShuffle(DATA.sequences, `mod-sequences-b${currentBlock}`)[currentIdx];
+      if (seqPicked.every(v => v !== null)) {
+        const ok = seqPicked.every((v, i) => v === i);
+        if (ok) {
+          playSuccess();
+          addStarOnce(`sequences-${currentBlock}-${currentIdx}`, currentLevel === 3 ? 3 : 2);
+          showFeedback(true, `${item.narration} ¡Muy bien, Isabel! ⭐`);
+          speak(`${item.narration}. ¡Muy bien, Isabel!`);
+          if (!document.getElementById('seq-next')) {
+            document.getElementById('game-content').insertAdjacentHTML('beforeend', `<div class="action-center" id="seq-next"><button class="next-btn" onclick="nextStep()">Siguiente →</button></div>`);
+          }
+        } else {
+          playGentle();
+          const wrongNums = seqPicked.map((v, i) => v !== i ? i + 1 : null).filter(Boolean).join(', ');
+          speak(`Casi está. Revisa los pasos ${wrongNums} y cámbialos con calma.`);
+          showFeedback(false, `Casi está · Revisa los pasos ${wrongNums} (toca un hueco para cambiarlo).`);
+        }
+      } else {
+        speak(text);
+      }
+    }
+
+    function removeSeq(slotIdx) {
+      const removed = seqPicked[slotIdx];
+      if (removed === null || removed === undefined) return;
+      seqPicked[slotIdx] = null;
+      const chip = document.getElementById(`seq-chip-${removed}`);
+      if (chip) chip.classList.remove('used');
+      const nxt = document.getElementById('seq-next');
+      if (nxt) nxt.remove();
+      hideFeedback();
+      renderSeqSlots();
+    }
+
+    function renderSeqSlots() {
+      const item = seededShuffle(DATA.sequences, `mod-sequences-b${currentBlock}`)[currentIdx];
+      const allFilled = seqPicked.every(v => v !== null);
+      for (let i = 0; i < 4; i++) {
+        const el = document.getElementById(`seq-slot-${i}`);
+        if (!el) continue;
+        const pickedIdx = seqPicked[i];
+        el.classList.remove('wrong-step', 'correct-step', 'filled');
+        if (pickedIdx !== null && pickedIdx !== undefined) {
+          el.classList.add('filled');
+          if (allFilled) {
+            el.classList.add(pickedIdx === i ? 'correct-step' : 'wrong-step');
+          }
+          el.innerHTML = `<span>Paso ${i + 1}</span><span>${formatSeqLabel(item.steps[pickedIdx])}</span>`;
+        } else {
+          el.innerHTML = `<span>Paso ${i + 1}</span><span style="color:var(--muted)">Vacío</span>`;
+        }
+      }
+    }
+
+    function checkChoice(i, ok, optionText) {
+      const btn = document.getElementById(`opt-${i}`);
+      const orderedList = seededShuffle(DATA[currentMod], `mod-${currentMod}-b${currentBlock}`);
+      const item = orderedList[currentIdx];
+      const why = (item && item.why) ? item.why : '';
+      if (ok) {
+        if (btn) btn.classList.add('correct');
+        document.querySelectorAll('.option-btn').forEach(el => el.disabled = true);
+        const bonus = currentLevel === 3 ? 2 : 1;
+        addStarOnce(`${currentMod}-${currentBlock}-${currentIdx}`, bonus);
+        playSuccess();
+        if (currentMod === 'fillblank') {
+          const pill = document.getElementById('blank-pill');
+          if (pill) pill.textContent = item.answer;
+        }
+        const msgOk = why ? `${optionText} · ${why} +${bonus} ⭐` : `${optionText} · ¡Bien hecho! +${bonus} ⭐`;
+        showFeedback(true, msgOk);
+        speakOptionResult(optionText, true, null, why);
+        const existing = document.getElementById('choice-next');
+        if (existing) existing.style.display = 'flex';
+      } else {
+        wrongAttempts++;
+        if (btn) btn.classList.add('wrong');
+        playGentle();
+        const hintReason = currentMod === 'oddone'
+          ? 'Busca la opción que rompe el grupo o no tiene sentido.'
+          : 'Piensa en qué pasa en la vida real y prueba otra.';
+        speakOptionResult(optionText, false, null, hintReason);
+        showFeedback(false, wrongAttempts >= 2 ? 'Casi lo tienes · Activamos una pista visual.' : `Buen intento · ${hintReason}`);
+        if (wrongAttempts >= 2) giveGentleHint();
+      }
+    }
+
+    function pickSyl(s, idx) {
+      const item = seededShuffle(DATA.syllables, `mod-syllables-b${currentBlock}`)[currentIdx];
+      if (builtSyllables.length >= item.syllables.length) return;
+      builtSyllables.push({ s, idx, locked: false });
+      document.getElementById(`tile-${idx}`).classList.add('used');
+      updateSlots();
+      if (builtSyllables.length === item.syllables.length) {
+        const formed = builtSyllables.map(x => x.s).join('');
+        if (formed === item.word) {
+          playSuccess();
+          addStarOnce(`syllables-${currentBlock}-${currentIdx}`, currentLevel === 3 ? 2 : 1);
+          showFeedback(true, `${item.word} · ¡Muy bien, Isabel! ⭐`);
+          speakOptionResult(item.word.toLowerCase(), true);
+          if (!document.getElementById('syl-next')) {
+            document.getElementById('game-content').insertAdjacentHTML('beforeend', `<div class="action-center" id="syl-next"><button class="next-btn" onclick="nextStep()">Siguiente →</button></div>`);
+          }
+        } else {
+          playGentle();
+          speakOptionResult(formed.toLowerCase(), false, null, 'Toca una casilla para ajustar el orden.');
+          showFeedback(false, `${formed} · Buen intento, toca una casilla para ajustar el orden.`);
+        }
+      } else {
+        speak(s.toLowerCase());
+      }
+    }
+
+    function removeSyl(i) {
+      const entry = builtSyllables[i];
+      if (!entry || entry.locked) return;
+      builtSyllables.splice(i, 1);
+      document.getElementById(`tile-${entry.idx}`).classList.remove('used');
+      hideFeedback(); updateSlots();
+    }
+
+    function updateSlots() {
+      const item = seededShuffle(DATA.syllables, `mod-syllables-b${currentBlock}`)[currentIdx];
+      for (let i = 0; i < item.syllables.length; i++) {
+        const el = document.getElementById(`slot-${i}`);
+        if (!el) continue;
+        el.textContent = builtSyllables[i] ? builtSyllables[i].s : '';
+        el.classList.toggle('filled', Boolean(builtSyllables[i]));
+      }
+    }
+
+    function startMirror() {
+      clearInterval(mirrorTimer);
+      mirrorDone = false;
+      const fill = document.getElementById('mirror-fill');
+      let p = 0; fill.style.width = '0%';
+      speak('¡Empezamos!');
+      const stepPct = currentLevel === 1 ? 2 : (currentLevel === 2 ? 1.43 : 1.12);
+      mirrorTimer = setInterval(() => {
+        p = Math.min(100, p + stepPct); fill.style.width = p + '%';
+        if (p >= 100) {
+          clearInterval(mirrorTimer);
+          mirrorDone = true;
+          addStarOnce(`mirror-${currentBlock}-${currentIdx}`, 1);
+          playSuccess();
+          showFeedback(true, '¡Gesto completado! ¡Muy bien, Isabel! ⭐');
+          speak('¡Muy bien, Isabel!');
+        }
+      }, 100);
+    }
+
+    function completeMirrorStep(title) {
+      if (!mirrorDone) {
+        addStarOnce(`mirror-${currentBlock}-${currentIdx}`, 1);
+      }
+      speak(`${title}. ¡Muy bien, Isabel!`, () => nextStep());
+    }
+
+    function playKaraoke() {
+      clearTimeout(karaokeTimer);
+      const words = seededShuffle(DATA.karaoke, `mod-karaoke-b${currentBlock}`)[currentIdx].phrase;
+      let i = 0;
+      const step = () => {
+        if (currentMod !== 'karaoke') return;
+        document.querySelectorAll('.k-word').forEach(el => el.classList.remove('active'));
+        if (i >= words.length) return;
+        const el = document.getElementById(`kw-${i}`);
+        if (el) el.classList.add('active');
+        speak(words[i], () => { i++; karaokeTimer = setTimeout(step, 120); });
+      };
+      step();
+    }
+
+    function renderMem() {
+      document.getElementById('mem-grid').innerHTML = memCards.map((c, i) =>
+        (c.ok || c.rev)
+          ? `<div class="mem-card ${c.wild ? 'wildcard' : (c.ok ? 'matched' : 'revealed')}"><span style="font-size:2rem">${c.e}</span><span style="font-size:0.78rem;font-weight:800">${c.w}</span></div>`
+          : `<div class="mem-card" onclick="flipMem(${i})">✨</div>`
+      ).join('');
+    }
+
+    function updateMemStats() {
+      const el = document.getElementById('mem-stats');
+      const neededPairs = currentLevel === 1 ? 3 : (currentLevel === 2 ? 4 : 6);
+      if (el) el.textContent = `Parejas: ${memMatched} / ${neededPairs} · Intentos: ${memMoves}`;
+    }
+
+    function flipMem(i) {
+      const card = memCards[i];
+      if (!card || memLock || card.rev || card.ok || memFlipped.includes(i)) return;
+      card.rev = true;
+      memFlipped.push(i);
+      renderMem();
+      speak(card.w);
+      if (memFlipped.length === 2) {
+        memLock = true;
+        memMoves++;
+        updateMemStats();
+        const [a, b] = memFlipped;
+        if (memCards[a].w === memCards[b].w) {
+          setTimeout(() => {
+            memCards[a].ok = memCards[b].ok = true;
+            memFlipped = []; memLock = false; memMatched++;
+            updateMemStats();
+            playSuccess(); renderMem();
+            speakOptionResult(memCards[a].w, true);
+            checkMemoryWin();
+          }, 420);
+        } else {
+          setTimeout(() => { memCards[a].rev = memCards[b].rev = false; memFlipped = []; memLock = false; renderMem(); }, 850);
+        }
+      }
+    }
+
+    function checkMemoryWin() {
+      const neededPairs = currentLevel === 1 ? 3 : (currentLevel === 2 ? 4 : 6);
+      if (memMatched === neededPairs) {
+        const reward = currentLevel === 3 ? 3 : 2;
+        addStarOnce(`memory-${currentBlock}-${currentIdx}-${currentLevel}`, reward);
+        showFeedback(true, `¡Parejas completadas! ¡Muy bien, Isabel! +${reward} ⭐`);
+        if (!document.getElementById('mem-next')) {
+          document.getElementById('game-content').insertAdjacentHTML('beforeend', `<div class="action-center" id="mem-next"><button class="next-btn" onclick="nextStep()">Siguiente →</button></div>`);
+        }
+      }
+    }
+
+    function pickPlaceToken(idx, word) {
+      if (placePlaced.includes(idx)) return;
+      selectedPlaceToken = selectedPlaceToken === idx ? null : idx;
+      document.querySelectorAll('.place-token').forEach(el => el.classList.remove('selected'));
+      hideFeedback();
+      if (selectedPlaceToken !== null) {
+        const btn = document.getElementById(`ptok-${idx}`);
+        if (btn) btn.classList.add('selected');
+        speak(word);
+      }
+    }
+
+    function renderPlace() {
+      const item = seededShuffle(DATA.place, `mod-place-b${currentBlock}`)[currentIdx];
+      document.getElementById('place-board').innerHTML = item.slots.map((s, i) => {
+        const p = placePlaced[i];
+        if (p !== null) {
+          const obj = item.slots[p];
+          return `<div class="place-slot filled" onclick="removePlace(${i})"><span style="font-size:2rem">${obj.icon}</span><strong style="color:#065f46;font-size:0.86rem">${obj.word}</strong></div>`;
+        }
+        return `<div class="place-slot" onclick="tapPlace(${i})"><span style="opacity:0.5">➕</span><span style="font-size:0.82rem;color:var(--muted);font-weight:700">${s.label}</span></div>`;
+      }).join('');
+    }
+
+    function tapPlace(i) {
+      if (placePlaced[i] !== null) return;
+      const item = seededShuffle(DATA.place, `mod-place-b${currentBlock}`)[currentIdx];
+      if (selectedPlaceToken === null) {
+        playGentle();
+        showFeedback(false, 'Primero toca una ficha de abajo y luego pulsa en su hueco.');
+        return;
+      }
+      if (selectedPlaceToken === i) {
+        placePlaced[i] = selectedPlaceToken;
+        const btn = document.getElementById(`ptok-${selectedPlaceToken}`);
+        if (btn) { btn.classList.remove('selected'); btn.classList.add('used'); }
+        selectedPlaceToken = null;
+        wrongAttempts = 0;
+        renderPlace();
+        const placedPhrase = `${item.slots[i].word}, ${item.slots[i].label.toLowerCase()}`;
+        if (placePlaced.every(v => v !== null)) {
+          playSuccess();
+          addStarOnce(`place-${currentBlock}-${currentIdx}`, currentLevel === 3 ? 3 : 2);
+          showFeedback(true, `${placedPhrase}. ¡Muy bien, Isabel! ⭐`);
+          speakOptionResult(placedPhrase, true);
+          if (!document.getElementById('place-next')) {
+            document.getElementById('game-content').insertAdjacentHTML('beforeend', `<div class="action-center" id="place-next"><button class="next-btn" onclick="nextStep()">Siguiente →</button></div>`);
+          }
+        } else {
+          playTone(659.25, 0.14, 'triangle');
+          showFeedback(true, `${placedPhrase}. ¡Muy bien, Isabel!`);
+          speakOptionResult(placedPhrase, true);
+        }
+      } else {
+        wrongAttempts++;
+        playGentle();
+        speakOptionResult(item.slots[selectedPlaceToken].word, false);
+        showFeedback(false, wrongAttempts >= 2 ? 'Pista activada en el hueco correcto.' : `Ese hueco es para: ${item.slots[i].label}.`);
+        if (wrongAttempts >= 2) giveGentleHint();
+      }
+    }
+
+    function removePlace(i) {
+      const p = placePlaced[i]; if (p === null) return;
+      placePlaced[i] = null; document.getElementById(`ptok-${p}`).classList.remove('used'); hideFeedback(); renderPlace();
+    }
+
+    function toggleBannerPoster() {
+      const img = document.getElementById('visual-banner-img');
+      const inner = document.getElementById('visual-banner-inner');
+      if (!img || !inner) return;
+      const showingFull = img.dataset.fullMode === '1';
+      if (showingFull) {
+        img.src = img.dataset.crop || 'img/banner.jpg';
+        img.dataset.fullMode = '0';
+        inner.classList.remove('compact');
+      } else {
+        img.src = img.dataset.full || 'img/poster_full.jpg';
+        img.dataset.fullMode = '1';
+        inner.classList.remove('compact');
+      }
+    }
+
+    function toggleBannerCompact() {
+      const inner = document.getElementById('visual-banner-inner');
+      if (inner) inner.classList.toggle('compact');
+    }
+
+    function openMedals() {
+      const medals = [
+        { icon: '🌟', name: 'Primera estrella', req: 1 },
+        { icon: '💌', name: 'Amigo de Arta', req: 5 },
+        { icon: '🧩', name: 'Constructor', req: 12 },
+        { icon: '👑', name: 'Campeona', req: 25 }
+      ];
+      document.getElementById('medals-grid').innerHTML = medals.map(m => `
+        <div class="medal-item ${stars >= m.req ? 'unlocked' : ''}">
+          <div style="font-size:2rem">${m.icon}</div>
+          <strong>${m.name}</strong><br>
+          <small style="color:var(--muted)">${stars >= m.req ? '¡Conseguida!' : `${m.req} ⭐`}</small>
+        </div>
+      `).join('');
+      document.getElementById('medals-modal').classList.add('open');
+    }
+  
+    function startAppFromCover() {
+      try { sessionStorage.setItem('isabel_cover_seen', '1'); } catch (e) {}
+      const splash = document.getElementById('cover-splash');
+      if (splash) {
+        splash.classList.add('hide');
+        setTimeout(() => { splash.style.display = 'none'; }, 460);
+      }
+      if (typeof speak === 'function') {
+        speak('¡Hola Isabel! Bienvenida a las aventuras con Arta. ¡Vamos a empezar!');
+      }
+    }
+
+    (function checkCoverSeen() {
+      try {
+        if (sessionStorage.getItem('isabel_cover_seen') === '1') {
+          const splash = document.getElementById('cover-splash');
+          if (splash) splash.style.display = 'none';
+        }
+      } catch (e) {}
+    })();
+
+  
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+  </script>
+</body>
+</html>
