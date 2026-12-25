@@ -882,9 +882,16 @@
       margin: 0 0 6px;
       font-size: 1.05rem;
     }
-      #home-view { display: flex; flex-direction: column; gap: 18px; }
-    #home-view #modules-grid { order: 1; }
-    #home-view .hero-card { order: 2; }
+        /* Mantener saludo inicial en portada y mover paneles de ayuda/bloques/dificultad debajo de la misión */
+    #game-view { display: flex; flex-direction: column; }
+    #game-view .game-header { order: 1; }
+    #game-view #game-content { order: 2; }
+    #game-view #feedback-box { order: 3; }
+    #game-view .caa-bar { order: 4; margin-top: 12px; margin-bottom: 0; }
+    #game-content .block-tabs { order: 5; }
+    #game-content .level-bar { order: 6; }
+    #game-content { display: flex; flex-direction: column; }
+    #game-content > :not(.block-tabs):not(.level-bar) { order: 1; }
   </style>
 </head>
 <body>
