@@ -1230,13 +1230,60 @@
       playCustomAudioIfAvailable(text, onEnd, () => speakTtsFallback(text, onEnd));
     }
 
+    let _praiseIdx = 0;
+    const ARTA_PRAISE_POOL = [
+      'audio/bien_hecho.mp3',
+      'audio/muy_bien.mp3',
+      'audio/orden_perfecto.mp3'
+    ];
+    function nextPraiseAudio() {
+      const src = ARTA_PRAISE_POOL[_praiseIdx % ARTA_PRAISE_POOL.length];
+      _praiseIdx += 1;
+      return src;
+    }
+    function playDirectAudio(src, onEnd, fallbackTts) {
+      stopActiveAudio();
+      try {
+        const audio = new Audio(src);
+        _activeAudio = audio;
+        let settled = false;
+        const done = (usedFallback) => {
+          if (settled) return;
+          settled = true;
+          if (_activeAudio === audio) _activeAudio = null;
+          if (usedFallback) {
+            if (typeof fallbackTts === 'function') fallbackTts();
+            else if (typeof onEnd === 'function') onEnd();
+          } else if (typeof onEnd === 'function') {
+            onEnd();
+          }
+        };
+        audio.onended = () => done(false);
+        audio.onerror = () => done(true);
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') p.catch(() => done(true));
+      } catch (e) {
+        if (typeof fallbackTts === 'function') fallbackTts();
+        else if (typeof onEnd === 'function') onEnd();
+      }
+    }
+
     function speakOptionResult(optionText, isCorrect, afterEnd = null, reasonText = '') {
       const clean = String(optionText || '').replace(/^[^a-zA-ZÁÉÍÓÚÜÑáéíóúüñ¿¡]+/, '').trim();
+      const tail = reasonText ? ` ${reasonText}` : '';
       if (isCorrect) {
-        const tail = reasonText ? ` ${reasonText}` : '';
-        speak(`¡Bien hecho! ${clean}.${tail}`, afterEnd);
+        unlockAudio();
+        const praiseSrc = nextPraiseAudio();
+        playDirectAudio(praiseSrc, () => {
+          if (clean || tail) {
+            speakTtsFallback(`${clean}.${tail}`.trim(), afterEnd);
+          } else if (typeof afterEnd === 'function') {
+            afterEnd();
+          }
+        }, () => {
+          speakTtsFallback(`¡Bien hecho! ${clean}.${tail}`.trim(), afterEnd);
+        });
       } else {
-        const tail = reasonText ? ` ${reasonText}` : '';
         speak(`${clean}.${tail}`, afterEnd);
       }
     }

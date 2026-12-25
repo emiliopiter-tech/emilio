@@ -1245,8 +1245,8 @@
       if (lower.includes('ahora hablo más despacio')) return "audio/mas_despacio.mp3";
       if (lower.includes('orden variado para un reto nuevo')) return "audio/variar_orden.mp3";
       if (lower.includes('elige quién, qué hace y dónde')) return "audio/crea_frase.mp3";
-      if (lower.includes('¡bien hecho!')) return "audio/bien_hecho.mp3";
-      if (lower.includes('¡muy bien, isabel!') || lower.includes('muy bien, isabel')) return "audio/muy_bien.mp3";
+      if (lower.includes('¡bien hecho!')) return Math.random() < 0.5 ? "audio/bien_hecho.mp3" : "audio/muy_bien.mp3";
+      if (lower.includes('¡muy bien, isabel!') || lower.includes('muy bien, isabel')) return Math.random() < 0.65 ? "audio/muy_bien.mp3" : "audio/orden_perfecto.mp3";
       if (lower.includes('¡empezamos!')) return "audio/empezamos.mp3";
       return null;
     }
