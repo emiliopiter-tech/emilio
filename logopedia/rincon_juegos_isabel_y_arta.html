@@ -1206,24 +1206,24 @@
 
 
     const ARTA_AUDIO_MAP = {
-      "¡Hola Isabel! Bienvenida a las aventuras con Arta. ¡Vamos a empezar!": "audios/portada.mp3",
-      "¡Hola, Isabel! Qué bien verte. Hoy tenemos retos muy buenos con Arta.": "audios/saludo.mp3",
-      "¡Hola Isabel! Soy Arta, vamos a jugar juntos.": "audios/avatar.mp3",
-      "¡Las aventuras de Isabel con Arta! Vamos a jugar juntos.": "audios/banner.mp3",
-      "¡Empezamos!": "audios/empezamos.mp3",
-      "¡Bien hecho!": "audios/bien_hecho.mp3",
-      "¡Muy bien, Isabel!": "audios/muy_bien.mp3",
-      "¡Muy bien, Isabel! Has completado este bloque.": "audios/bloque_ok.mp3",
-      "¡Muy bien, Isabel! Has terminado todos los bloques con Arta.": "audios/todos_bloques.mp3",
-      "Ahora hablo más despacio, tranquila.": "audios/mas_despacio.mp3",
-      "Orden variado para un reto nuevo.": "audios/variar_orden.mp3",
-      "Elige quién, qué hace y dónde para crear tu frase.": "audios/crea_frase.mp3",
-      "Piensa en qué pasa en la vida real y prueba otra.": "audios/reintento.mp3",
-      "Busca la opción que rompe el grupo o no tiene sentido.": "audios/pista_intruso.mp3",
-      "Toca una casilla para ajustar el orden.": "audios/pista_silabas.mp3",
-      "¡Orden perfecto!": "audios/orden_perfecto.mp3",
-      "¡Loto completo! Muy bien, Isabel.": "audios/loto_completo.mp3",
-      "¡Hola Isabel! Arta y yo estamos listos para jugar.": "audios/prueba_voz.mp3"
+      "¡Hola Isabel! Bienvenida a las aventuras con Arta. ¡Vamos a empezar!": "audio/portada.mp3",
+      "¡Hola, Isabel! Qué bien verte. Hoy tenemos retos muy buenos con Arta.": "audio/saludo.mp3",
+      "¡Hola Isabel! Soy Arta, vamos a jugar juntos.": "audio/avatar.mp3",
+      "¡Las aventuras de Isabel con Arta! Vamos a jugar juntos.": "audio/banner.mp3",
+      "¡Empezamos!": "audio/empezamos.mp3",
+      "¡Bien hecho!": "audio/bien_hecho.mp3",
+      "¡Muy bien, Isabel!": "audio/muy_bien.mp3",
+      "¡Muy bien, Isabel! Has completado este bloque.": "audio/bloque_ok.mp3",
+      "¡Muy bien, Isabel! Has terminado todos los bloques con Arta.": "audio/todos_bloques.mp3",
+      "Ahora hablo más despacio, tranquila.": "audio/mas_despacio.mp3",
+      "Orden variado para un reto nuevo.": "audio/variar_orden.mp3",
+      "Elige quién, qué hace y dónde para crear tu frase.": "audio/crea_frase.mp3",
+      "Piensa en qué pasa en la vida real y prueba otra.": "audio/reintento.mp3",
+      "Busca la opción que rompe el grupo o no tiene sentido.": "audio/pista_intruso.mp3",
+      "Toca una casilla para ajustar el orden.": "audio/pista_silabas.mp3",
+      "¡Orden perfecto!": "audio/orden_perfecto.mp3",
+      "¡Loto completo! Muy bien, Isabel.": "audio/loto_completo.mp3",
+      "¡Hola Isabel! Arta y yo estamos listos para jugar.": "audio/prueba_voz.mp3"
     };
     let _activeAudio = null;
 
@@ -1231,7 +1231,7 @@
       const t = String(text || '').trim();
       if (ARTA_AUDIO_MAP[t]) return ARTA_AUDIO_MAP[t];
       if (/^¡?Muy bien, Isabel! Has completado el bloque \d+\.?$/i.test(t)) {
-        return "audios/bloque_ok.mp3";
+        return "audio/bloque_ok.mp3";
       }
       const lower = t.toLowerCase();
       for (const [k, v] of Object.entries(ARTA_AUDIO_MAP)) {
