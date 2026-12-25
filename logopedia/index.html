@@ -864,6 +864,24 @@
       text-decoration: none;
     }
 
+  
+    .story-box {
+      background: #fffbeb;
+      border: 2px solid #fde68a;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin: 0 0 14px;
+      text-align: left;
+      font-size: 1.04rem;
+      line-height: 1.55;
+      color: #451a03;
+    }
+    .story-title {
+      font-weight: 800;
+      color: #b45309;
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+    }
   </style>
 </head>
 <body>
@@ -1598,6 +1616,64 @@
         { emoji: '🤝', before: 'Si comparto el juego con Arta, respetamos', after: '.', answer: 'los turnos', options: [{ text: 'los turnos', ok: true }, { text: 'las paredes', ok: false }, { text: 'la lluvia', ok: false }], why: 'Respetar los turnos hace la convivencia más fácil.' },
         { emoji: '🔋', before: 'Si queda poca batería, conecto el cargador', after: '.', answer: 'con cuidado', options: [{ text: 'con cuidado', ok: true }, { text: 'a ciegas', ok: false }, { text: 'en el agua', ok: false }], why: 'Conectar con cuidado evita dañar el cable o el puerto.' },
         { emoji: '🌧️', before: 'Si llueve al salir, llevo', after: '.', answer: 'el paraguas', options: [{ text: 'el paraguas', ok: true }, { text: 'el cepillo', ok: false }, { text: 'la sartén', ok: false }], why: 'El paraguas protege de la lluvia.' }
+      ],
+      minimal: [
+        { emoji: '🦆', target: 'pata', question: 'Escucha con atención: ¿qué palabra ha sonado?', options: [{ text: '🦆 Pata', ok: true }, { text: '🥼 Bata', ok: false }, { text: '🥫 Lata', ok: false }] },
+        { emoji: '🏠', target: 'casa', question: 'Escucha con atención: ¿qué palabra ha sonado?', options: [{ text: '🏠 Casa', ok: true }, { text: '🎯 Caza', ok: false }, { text: '☕ Taza', ok: false }] },
+        { emoji: '🐶', target: 'perro', question: 'Escucha la erre fuerte o suave: ¿qué ha sonado?', options: [{ text: '🐶 Perro', ok: true }, { text: '🍐 Pero', ok: false }, { text: '🐾 Pelo', ok: false }] },
+        { emoji: '🏖️', target: 'pala', question: 'Escucha bien el sonido: ¿cuál es?', options: [{ text: '🏖️ Pala', ok: true }, { text: '🛑 Para', ok: false }, { text: '🎈 Bala', ok: false }] },
+        { emoji: '🦭', target: 'foca', question: 'Escucha el primer sonido: ¿qué palabra es?', options: [{ text: '🦭 Foca', ok: true }, { text: '👄 Boca', ok: false }, { text: '🪨 Roca', ok: false }] },
+        { emoji: '🚆', target: 'tren', question: 'Escucha el final de la palabra: ¿cuál es?', options: [{ text: '🚆 Tren', ok: true }, { text: '3️⃣ Tres', ok: false }, { text: '🌊 Red', ok: false }] },
+        { emoji: '🌲', target: 'pino', question: 'Escucha el inicio: ¿qué palabra ha sonado?', options: [{ text: '🌲 Pino', ok: true }, { text: '🍷 Vino', ok: false }, { text: '🌾 Lino', ok: false }] },
+        { emoji: '🛏️', target: 'cama', question: 'Escucha con calma: ¿qué palabra es?', options: [{ text: '🛏️ Cama', ok: true }, { text: '🌿 Rama', ok: false }, { text: '🔥 Llama', ok: false }] },
+        { emoji: '💋', target: 'beso', question: 'Escucha si empieza por B o por P:', options: [{ text: '💋 Beso', ok: true }, { text: '⚖️ Peso', ok: false }, { text: '🧀 Queso', ok: false }] },
+        { emoji: '🌙', target: 'luna', question: 'Escucha bien: ¿qué palabra ha sonado?', options: [{ text: '🌙 Luna', ok: true }, { text: '👶 Cuna', ok: false }, { text: '🐟 Tuna', ok: false }] },
+        { emoji: '🐱', target: 'gato', question: 'Escucha el inicio: ¿cuál es?', options: [{ text: '🐱 Gato', ok: true }, { text: '🦆 Pato', ok: false }, { text: '📊 Dato', ok: false }] },
+        { emoji: '🦜', target: 'loro', question: 'Escucha con atención: ¿qué palabra es?', options: [{ text: '🦜 Loro', ok: true }, { text: '🐂 Toro', ok: false }, { text: '🎶 Coro', ok: false }] },
+        { emoji: '💧', target: 'gota', question: 'Escucha si empieza por G o por B:', options: [{ text: '💧 Gota', ok: true }, { text: '🥾 Bota', ok: false }, { text: '🎵 Nota', ok: false }] },
+        { emoji: '🛒', target: 'carro', question: 'Escucha la erre: ¿cuál ha sonado?', options: [{ text: '🛒 Carro', ok: true }, { text: '💎 Caro', ok: false }, { text: '🏺 Jarro', ok: false }] },
+        { emoji: '🖐️', target: 'mano', question: 'Escucha la vocal del medio: ¿cuál es?', options: [{ text: '🖐️ Mano', ok: true }, { text: '🐒 Mono', ok: false }, { text: '🧼 Baño', ok: false }] },
+        { emoji: '🗺️', target: 'mapa', question: 'Escucha el primer sonido: ¿qué palabra es?', options: [{ text: '🗺️ Mapa', ok: true }, { text: '🧢 Tapa', ok: false }, { text: '🦸 Capa', ok: false }] },
+        { emoji: '💅', target: 'uña', question: 'Escucha si suena Ñ o N:', options: [{ text: '💅 Uña', ok: true }, { text: '1️⃣ Una', ok: false }, { text: '🍇 Uva', ok: false }] },
+        { emoji: '🍐', target: 'pera', question: 'Escucha la erre suave: ¿qué palabra es?', options: [{ text: '🍐 Pera', ok: true }, { text: '🐶 Perra', ok: false }, { text: '🕯️ Cera', ok: false }] },
+        { emoji: '☀️', target: 'sol', question: 'Escucha el final de la palabra: ¿cuál es?', options: [{ text: '☀️ Sol', ok: true }, { text: '🧂 Sal', ok: false }, { text: '🥬 Col', ok: false }] },
+        { emoji: '🍞', target: 'pan', question: 'Escucha con atención: ¿qué palabra ha sonado?', options: [{ text: '🍞 Pan', ok: true }, { text: '🚐 Van', ok: false }, { text: '🍮 Flan', ok: false }] }
+      ],
+      stories: [
+        { emoji: '🚌', title: 'El autobús de la mañana', story: 'Isabel salió de casa con su mochila azul para ir al centro. En la parada se encontró con Arta, que llevaba unos auriculares nuevos. Subieron al autobús número 4 y se sentaron cerca de la ventana.', question: '¿Qué número de autobús tomaron Isabel y Arta?', options: [{ text: 'El autobús número 4', ok: true }, { text: 'El autobús número 9', ok: false }, { text: 'Fueron en bicicleta', ok: false }] },
+        { emoji: '🌧️', title: 'Tarde de lluvia', story: 'Al salir de clase empezó a llover fuerte. Isabel abrió su paraguas amarillo para no mojarse. Como hacía fresco, decidieron entrar a una cafetería y pedir dos chocolates calientes.', question: '¿Por qué entraron en la cafetería?', options: [{ text: 'Porque llovía y hacía fresco', ok: true }, { text: 'Porque tenían que comprar pan', ok: false }, { text: 'Porque perdieron las llaves', ok: false }] },
+        { emoji: '🎧', title: 'La lista de música', story: 'El sábado por la tarde Isabel preparó una lista con sus canciones favoritas. Arta le pidió que pusiera una canción alegre para bailar en el salón. Al terminar, se rieron mucho y bebieron agua.', question: '¿Dónde escucharon música y bailaron?', options: [{ text: 'En el salón', ok: true }, { text: 'En el supermercado', ok: false }, { text: 'En la parada del tren', ok: false }] },
+        { emoji: '🥐', title: 'Desayuno de domingo', story: 'El domingo Isabel se levantó sin prisas. Tostó dos rebanadas de pan y exprimió dos naranjas para hacer zumo natural. Luego puso la mesa con dos tazas y llamó a su familia.', question: '¿Qué fruta usó Isabel para el zumo?', options: [{ text: 'Naranjas', ok: true }, { text: 'Manzanas', ok: false }, { text: 'Plátanos', ok: false }] },
+        { emoji: '📚', title: 'Visita a la biblioteca', story: 'Arta quería buscar un libro de aventuras en la biblioteca del barrio. Isabel le recordó que allí hay que hablar bajito para no molestar. Encontraron el libro en la estantería verde y lo sacaron prestado.', question: '¿De qué color era la estantería del libro?', options: [{ text: 'Verde', ok: true }, { text: 'Roja', ok: false }, { text: 'Amarilla', ok: false }] },
+        { emoji: '🛒', title: 'La compra rápida', story: 'Isabel llevó una lista con tres cosas: leche, yogures y manzanas. En el supermercado Arta empujaba el carrito con cuidado. Al pagar en caja, Isabel dio las gracias y guardó el ticket.', question: '¿Quién empujaba el carrito en el supermercado?', options: [{ text: 'Arta', ok: true }, { text: 'La cajera', ok: false }, { text: 'El conductor', ok: false }] },
+        { emoji: '🎬', title: 'Plan de cine', story: 'El viernes por la noche fueron al cine a ver una película de comedia. Antes de entrar compraron palomitas dulces para compartir. Isabel puso el móvil en silencio antes de que empezara la película.', question: '¿Qué hizo Isabel con el móvil antes de empezar?', options: [{ text: 'Lo puso en silencio', ok: true }, { text: 'Lo dejó en casa', ok: false }, { text: 'Se lo dio a Arta', ok: false }] },
+        { emoji: '🏖️', title: 'Paseo por la playa', story: 'Una tarde soleada Isabel y Arta pasearon por la orilla del mar. Se quitaron las zapatillas para notar la arena fresca. Antes de volver a casa se sacudieron bien la arena de los pies.', question: '¿Por qué se quitaron las zapatillas?', options: [{ text: 'Para notar la arena fresca', ok: true }, { text: 'Porque estaban rotas', ok: false }, { text: 'Para nadar en la piscina', ok: false }] },
+        { emoji: '🎂', title: 'El regalo sorpresa', story: 'Era el cumpleaños de una amiga de Isabel. Ella envolvió un puzle de madera con papel de estrellas y escribió una tarjeta bonita. Arta le ayudó a pegar el lazo rojo encima.', question: '¿Qué regalo envolvió Isabel?', options: [{ text: 'Un puzle de madera', ok: true }, { text: 'Unos auriculares', ok: false }, { text: 'Una bufanda', ok: false }] },
+        { emoji: '🩺', title: 'Revisión tranquila', story: 'Isabel tenía cita en el centro de salud a las diez. Llegó cinco minutos antes y enseñó su tarjeta sanitaria en el mostrador. La doctora le sonrió y le dijo que todo estaba perfecto.', question: '¿Qué enseñó Isabel en el mostrador?', options: [{ text: 'Su tarjeta sanitaria', ok: true }, { text: 'El billete de tren', ok: false }, { text: 'La lista de la compra', ok: false }] },
+        { emoji: '🪴', title: 'Cuidando las plantas', story: 'Cada miércoles Isabel riega las plantas de la terraza con una regadera azul. Esta semana notó que una maceta tenía hojas secas y las quitó con cuidado. Las flores se veían muy bonitas al sol.', question: '¿Qué día de la semana riega Isabel las plantas?', options: [{ text: 'Los miércoles', ok: true }, { text: 'Los lunes', ok: false }, { text: 'Los sábados', ok: false }] },
+        { emoji: '🍕', title: 'Cena casera', story: 'Por la noche prepararon pizza casera con tomate, queso y champiñones. Mientras se hacía en el horno, Isabel puso los platos y las servilletas. Cuando sonó el avisador, esperaron un minuto para no quemarse.', question: '¿Por qué esperaron un minuto al sacar la pizza?', options: [{ text: 'Para no quemarse', ok: true }, { text: 'Porque faltaba el queso', ok: false }, { text: 'Porque no tenían hambre', ok: false }] }
+      ],
+      riddles: [
+        { emoji: '☔', question: 'Se abre cuando llueve para caminar por la calle sin mojarte. ¿Qué es?', options: [{ text: '☔ El paraguas', ok: true }, { text: '🕶️ Las gafas de sol', ok: false }, { text: '🧣 La bufanda', ok: false }] },
+        { emoji: '🔥', question: 'Está en la cocina y sirve para calentar la comida o la leche muy rápido. ¿Qué es?', options: [{ text: '📻 El microondas', ok: true }, { text: '🧊 La nevera', ok: false }, { text: '🧺 La lavadora', ok: false }] },
+        { emoji: '🧦', question: 'Te los pones en los pies antes de calzarte las zapatillas. ¿Qué son?', options: [{ text: '🧦 Los calcetines', ok: true }, { text: '🧤 Los guantes', ok: false }, { text: '🧢 La gorra', ok: false }] },
+        { emoji: '🪥', question: 'Lo usas después de comer junto con pasta para dejar los dientes limpios. ¿Qué es?', options: [{ text: '🪥 El cepillo de dientes', ok: true }, { text: '🪮 El peine', ok: false }, { text: '🧽 La esponja', ok: false }] },
+        { emoji: '🔑', question: 'Es pequeño, de metal, y sirve para abrir la puerta de casa. ¿Qué es?', options: [{ text: '🔑 La llave', ok: true }, { text: '🥄 La cuchara', ok: false }, { text: '🪙 La moneda', ok: false }] },
+        { emoji: '🎧', question: 'Te los pones en las orejas para escuchar música sin molestar a nadie. ¿Qué son?', options: [{ text: '🎧 Los auriculares', ok: true }, { text: '👓 Las gafas', ok: false }, { text: '⌚ El reloj', ok: false }] },
+        { emoji: '❄️', question: 'Guarda los yogures, la leche y la fruta bien fríos para que no se estropeen. ¿Qué es?', options: [{ text: '🧊 La nevera', ok: true }, { text: '📺 La televisión', ok: false }, { text: '🛋️ El sofá', ok: false }] },
+        { emoji: '🎒', question: 'Se lleva colgada a la espalda para transportar libros, agua y el estuche. ¿Qué es?', options: [{ text: '🎒 La mochila', ok: true }, { text: '🛏️ La almohada', ok: false }, { text: '🪑 La silla', ok: false }] },
+        { emoji: '🧴', question: 'Te la pones en la piel en verano para protegerte del sol en la playa. ¿Qué es?', options: [{ text: '🧴 La crema solar', ok: true }, { text: '🧼 El jabón de platos', ok: false }, { text: '🍯 La miel', ok: false }] },
+        { emoji: '✂️', question: 'Tiene dos hojas de metal y sirve para cortar papel o tela con cuidado. ¿Qué es?', options: [{ text: '✂️ Las tijeras', ok: true }, { text: '✏️ El lápiz', ok: false }, { text: '📏 La regla', ok: false }] },
+        { emoji: '⌚', question: 'Se lleva en la muñeca y sirve para saber qué hora es en cualquier momento. ¿Qué es?', options: [{ text: '⌚ El reloj', ok: true }, { text: '💍 El anillo', ok: false }, { text: '🧣 La bufanda', ok: false }] },
+        { emoji: '🛏️', question: 'Es blandita y apoyas la cabeza sobre ella cuando te acuestas a dormir. ¿Qué es?', options: [{ text: '🛏️ La almohada', ok: true }, { text: '🪞 El espejo', ok: false }, { text: '🚪 La puerta', ok: false }] },
+        { emoji: '🧽', question: 'La usas en la ducha con gel o en el fregadero para limpiar. ¿Qué es?', options: [{ text: '🧽 La esponja', ok: true }, { text: '📖 El libro', ok: false }, { text: '🎸 La guitarra', ok: false }] },
+        { emoji: '🚦', question: 'Está en la calle con luces roja, amarilla y verde para indicar cuándo cruzar. ¿Qué es?', options: [{ text: '🚦 El semáforo', ok: true }, { text: '🚌 El autobús', ok: false }, { text: '📮 El buzón', ok: false }] },
+        { emoji: '🪞', question: 'Te pones delante de él en el baño para verte la cara al peinarte. ¿Qué es?', options: [{ text: '🪞 El espejo', ok: true }, { text: '🪟 La ventana', ok: false }, { text: '🖼️ El cuadro', ok: false }] },
+        { emoji: '🧤', question: 'Te los pones en las manos en invierno cuando hace mucho frío. ¿Qué son?', options: [{ text: '🧤 Los guantes', ok: true }, { text: '👟 Las zapatillas', ok: false }, { text: '👓 Las gafas', ok: false }] },
+        { emoji: '🔋', question: 'Lo enchufas al móvil cuando le queda poca batería para volver a llenarlo. ¿Qué es?', options: [{ text: '🔌 El cargador', ok: true }, { text: '🖱️ El ratón', ok: false }, { text: '🔦 La linterna', ok: false }] },
+        { emoji: '🧺', question: 'Metes la ropa sucia dentro con detergente y sale limpia y olorosa. ¿Qué es?', options: [{ text: '🧺 La lavadora', ok: true }, { text: '🍳 La sartén', ok: false }, { text: '🧹 La escoba', ok: false }] },
+        { emoji: '🔦', question: 'Da luz con pilas cuando se va la electricidad o está muy oscuro. ¿Qué es?', options: [{ text: '🔦 La linterna', ok: true }, { text: '🔔 La campana', ok: false }, { text: '🧭 La brújula', ok: false }] },
+        { emoji: '🧹', question: 'Tiene un palo largo y sirve para barrer las migas del suelo. ¿Qué es?', options: [{ text: '🧹 La escoba', ok: true }, { text: '🥄 La cuchara', ok: false }, { text: '🌂 El paraguas', ok: false }] }
       ]
     };
 
@@ -1613,7 +1689,10 @@
       { id: 'listen', icon: '🎧', accent: '#0d9488', img: 'img/mod_listen.jpg', title: 'Escucha y Elige', desc: 'Discriminación auditiva y funciones cotidianas.', tag: 'Audición', count: `${DATA.listen.length} retos` },
       { id: 'oddone', icon: '🕵️', accent: '#c026d3', img: 'img/mod_oddone.jpg', title: '¿Qué Sobra?', desc: 'Intrusos y frases absurdas con locución al marcar.', tag: 'Semántica', count: `${DATA.oddone.length} retos` },
       { id: 'sequences', icon: '🔢', accent: '#4338ca', img: 'img/mod_sequences.jpg', title: 'Secuencias (4 pasos)', desc: 'Ordena rutinas reales y escucha la historia.', tag: 'Narrativa', count: `${DATA.sequences.length} secuencias` },
-      { id: 'fillblank', icon: '✍️', accent: '#0284c7', img: 'img/mod_fillblank.jpg', title: 'Completa la Frase', desc: 'Conectores y vocabulario funcional en contexto.', tag: 'Sintaxis', count: `${DATA.fillblank.length} frases` }
+      { id: 'fillblank', icon: '✍️', accent: '#0284c7', img: 'img/mod_fillblank.jpg', title: 'Completa la Frase', desc: 'Conectores y vocabulario funcional en contexto.', tag: 'Sintaxis', count: `${DATA.fillblank.length} frases` },
+      { id: 'minimal', icon: '🎧', accent: '#0f766e', img: 'img/mod_minimal.jpg', title: 'Pares Mínimos', desc: 'Diferencia sonidos parecidos (pata/bata, pero/perro).', tag: 'Audición fina', count: `${DATA.minimal.length} retos` },
+      { id: 'stories', icon: '📖', accent: '#d97706', img: 'img/mod_stories.jpg', title: 'Micro-Historias', desc: 'Historias cortas con Arta y preguntas de comprensión.', tag: 'Comprensión', count: `${DATA.stories.length} historias` },
+      { id: 'riddles', icon: '💡', accent: '#7c3aed', img: 'img/mod_riddles.jpg', title: '¿Qué es?', desc: 'Adivinanzas funcionales para entrenar vocabulario.', tag: 'Vocabulario', count: `${DATA.riddles.length} retos` }
     ];
 
     function renderModulesGrid() {
@@ -1969,7 +2048,7 @@
         </div>
       `;
 
-      if (currentMod === 'missions' || currentMod === 'logic' || currentMod === 'oddone' || currentMod === 'fillblank') {
+      if (currentMod === 'missions' || currentMod === 'logic' || currentMod === 'oddone' || currentMod === 'fillblank' || currentMod === 'riddles') {
         const visibleOptions = buildChoiceOptions(item, `${currentMod}-${currentBlock}-${currentIdx}`);
         box.innerHTML = levelHeader + `
           <div class="prompt-box">
@@ -2101,7 +2180,7 @@
           </div>
         `;
         speak('Elige quién, qué hace y dónde para crear tu frase.');
-      } else if (currentMod === 'listen') {
+      } else if (currentMod === 'listen' || currentMod === 'minimal') {
         const visibleOptions = buildChoiceOptions(item, `lis-${currentBlock}-${currentIdx}`);
         box.innerHTML = levelHeader + `
           <div class="prompt-box">
@@ -2122,6 +2201,31 @@
           </div>
         `;
         speak(item.target);
+      } else if (currentMod === 'stories') {
+        const visibleOptions = buildChoiceOptions(item, `sto-${currentBlock}-${currentIdx}`);
+        box.innerHTML = levelHeader + `
+          <div class="prompt-box">
+            <span class="emoji-hero">${item.emoji}</span>
+            <div class="story-box">
+              <div class="story-title">${item.title}</div>
+              <div>${item.story}</div>
+            </div>
+            <button class="cta-btn" style="margin-bottom:12px;" onclick="speak('${escJs(item.story + ' ' + item.question)}')">🔊 Escuchar historia</button>
+            <h3 style="margin:6px 0 0;">${item.question}</h3>
+          </div>
+          <div class="options-list">
+            ${visibleOptions.map((o, i) => `
+              <div class="option-row">
+                <button class="option-btn" id="opt-${i}" onclick="checkChoice(${i}, ${o.ok}, '${escJs(o.text)}')">${o.text}</button>
+                <button class="listen-mini-btn" onclick="speak('${escJs(o.text)}')">🔊</button>
+              </div>
+            `).join('')}
+          </div>
+          <div class="action-center" id="choice-next" style="display:none; margin-top:20px;">
+            <button class="next-btn" onclick="nextStep()">Siguiente →</button>
+          </div>
+        `;
+        speak(item.story + '. ' + item.question);
       } else if (currentMod === 'sequences') {
         seqPicked = [null, null, null, null];
         const showNums = currentLevel === 1;
