@@ -882,6 +882,9 @@
       margin: 0 0 6px;
       font-size: 1.05rem;
     }
+      #home-view { display: flex; flex-direction: column; gap: 18px; }
+    #home-view #modules-grid { order: 1; }
+    #home-view .hero-card { order: 2; }
   </style>
 </head>
 <body>
@@ -954,7 +957,7 @@
       <div class="caa-bar">
         <span class="caa-arta-wrap"><img src="img/arta_medallas.jpg" alt="Arta" class="arta-mini-avatar" /><span class="caa-label">💬 Ayuda rápida:</span></span>
         <button class="caa-btn" onclick="caaPause()">⏸️ Pausa</button>
-        <button class="caa-btn" onclick="caaSlower()">🐢 Más despacio</button>
+        <button class="caa-btn" id="caa-slow-btn" onclick="caaSlower()">🐢 Más despacio</button>
         <button class="caa-btn" onclick="caaHelp()">❓ No entiendo</button>
         <button class="caa-btn" onclick="caaChange()">🔄 Cambiar</button>
       </div>
@@ -2506,13 +2509,40 @@
       showFeedback(false, '▶ Seguimos a tu ritmo.');
     }
 
+    function syncSlowButtonLabel() {
+      const btn = document.getElementById('caa-slow-btn');
+      if (!btn) return;
+      if (speechRate < 0.88) {
+        btn.textContent = '⚡ Voz normal';
+        btn.title = 'Volver a velocidad normal (0.92)';
+      } else {
+        btn.textContent = '🐢 Más despacio';
+        btn.title = 'Reducir velocidad de voz';
+      }
+    }
+
     function caaSlower() {
-      speechRate = Math.max(0.65, Math.round((speechRate - 0.12) * 100) / 100);
+      const isSlow = speechRate < 0.88;
+      if (isSlow) {
+        speechRate = 0.92;
+      } else {
+        speechRate = Math.max(0.65, Math.round((speechRate - 0.12) * 100) / 100);
+      }
       safeSet(STORAGE_KEYS.rate, String(speechRate));
       const rateInput = document.getElementById('voice-rate');
       if (rateInput) rateInput.value = String(speechRate);
-      showFeedback(false, `🐢 Voz más despacio (${Math.round(speechRate * 100)}%).`);
-      speak('Ahora hablo más despacio, tranquila.');
+      const rateSlider = document.getElementById('rate-slider');
+      if (rateSlider) rateSlider.value = String(speechRate);
+      const rateLabel = document.getElementById('rate-label');
+      if (rateLabel) rateLabel.textContent = speechRate.toFixed(2);
+      syncSlowButtonLabel();
+      if (isSlow) {
+        showFeedback(false, `⚡ Voz normal (${Math.round(speechRate * 100)}%).`);
+        speak('Volvemos a la velocidad normal.');
+      } else {
+        showFeedback(false, `🐢 Voz más despacio (${Math.round(speechRate * 100)}%).`);
+        speak('Ahora hablo más despacio, tranquila.');
+      }
     }
 
     function caaHelp() {
