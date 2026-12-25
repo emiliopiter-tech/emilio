@@ -1,4 +1,4 @@
-const CACHE_NAME = 'isabel-arta-offline-v10';
+const CACHE_NAME = 'isabel-arta-offline-v12';
 const ASSETS = [
   "./",
   "./img/apple-touch-icon.png",
@@ -41,6 +41,24 @@ const ASSETS = [
   './img_juegos/opposites.webp',
   './img_juegos/wordsearch.webp',
   './img_juegos/simon.webp',
+  './audios/portada.mp3',
+  './audios/saludo.mp3',
+  './audios/avatar.mp3',
+  './audios/banner.mp3',
+  './audios/empezamos.mp3',
+  './audios/bien_hecho.mp3',
+  './audios/muy_bien.mp3',
+  './audios/bloque_ok.mp3',
+  './audios/todos_bloques.mp3',
+  './audios/mas_despacio.mp3',
+  './audios/variar_orden.mp3',
+  './audios/crea_frase.mp3',
+  './audios/reintento.mp3',
+  './audios/pista_intruso.mp3',
+  './audios/pista_silabas.mp3',
+  './audios/orden_perfecto.mp3',
+  './audios/loto_completo.mp3',
+  './audios/prueba_voz.mp3',
   "./index.html",
   "./manifest.json",
   "./rincon_juegos_isabel_y_arta.html"
