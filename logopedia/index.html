@@ -403,13 +403,35 @@
     .caa-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
-      padding: 8px 10px;
+      gap: 5px;
+      margin-bottom: 10px;
+      padding: 6px 8px;
       background: #fdf2f8;
       border: 1.5px solid #fbcfe8;
       border-radius: 14px;
       align-items: center;
+    }
+    .caa-pause-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+    .caa-pause-overlay.open { display: flex; }
+    .caa-pause-card {
+      background: #fff;
+      border-radius: 22px;
+      padding: 26px 22px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
+      border: 2px solid #fbcfe8;
     }
 
     .caa-label { font-size: 0.74rem; font-weight: 800; color: #9d174d; margin-right: 4px; }
@@ -913,11 +935,10 @@
       </div>
       <div class="caa-bar">
         <span class="caa-arta-wrap"><img src="img/arta_medallas.jpg" alt="Arta" class="arta-mini-avatar" /><span class="caa-label">💬 Ayuda rápida:</span></span>
-        <button class="caa-btn" onclick="speak('Pausa, por favor.'); showFeedback(false, '⏸️ Pausa pedida con calma.');">⏸️ Pausa</button>
-        <button class="caa-btn" onclick="speak('Repite más despacio, por favor.'); showFeedback(false, '🐢 Repetición solicitada.');">🐢 Más despacio</button>
-        <button class="caa-btn" onclick="speak('No lo entiendo, ¿me ayudas?'); showFeedback(false, '❓ Has pedido ayuda a Arta.');">❓ No entiendo</button>
-        <button class="caa-btn" onclick="speak('Agua un poco más tibia, por favor.'); showFeedback(false, '🌡️ Ajuste de temperatura.');">🌡️ Más tibia</button>
-        <button class="caa-btn" onclick="speak('Cambiamos de tema, por favor.'); showFeedback(false, '🔄 Cambio de bloque.');">🔄 Cambiar</button>
+        <button class="caa-btn" onclick="caaPause()">⏸️ Pausa</button>
+        <button class="caa-btn" onclick="caaSlower()">🐢 Más despacio</button>
+        <button class="caa-btn" onclick="caaHelp()">❓ No entiendo</button>
+        <button class="caa-btn" onclick="caaChange()">🔄 Cambiar</button>
       </div>
       <div id="game-content"></div>
       <div id="feedback-box" class="feedback-banner"></div>
@@ -1553,7 +1574,14 @@
       sequences: [
         { title: 'Ducha tranquila en 4 pasos', narration: 'Primero preparo la toalla, luego abro el agua tibia, me enjabono y al final me seco con calma.', steps: ['1. Preparar la toalla limpia', '2. Regular el agua tibia', '3. Enjabonar y aclarar', '4. Secarse y ponerse ropa cómoda'] },
         { title: 'Viaje en autobús', narration: 'Primero miro el mapa, espero en la parada, enseño el billete y me siento con seguridad.', steps: ['1. Mirar el mapa o el horario', '2. Esperar en la parada', '3. Enseñar el billete al subir', '4. Sentarse y avisar al bajar'] },
-        { title: 'Pedir ayuda cuando me agobio', narration: 'Primero respiro hondo, luego pido pausa, explico qué me molesta y espero la respuesta.', steps: ['1. Respiro hondo unos segundos', '2. Digo: pausa, por favor', '3. Explico qué necesito cambiar', '4. Escucho y sigo a mi ritmo'] }
+        { title: 'Pedir ayuda cuando me agobio', narration: 'Primero respiro hondo, luego pido pausa, explico qué me molesta y espero la respuesta.', steps: ['1. Respiro hondo unos segundos', '2. Digo: pausa, por favor', '3. Explico qué necesito cambiar', '4. Escucho y sigo a mi ritmo'] },
+        { title: 'Preparar el desayuno', narration: 'Primero saco la taza y la leche, preparo la tostada, desayuno tranquila y recojo la mesa.', steps: ['1. Sacar la taza y la leche', '2. Preparar la tostada o fruta', '3. Desayunar sentada y tranquila', '4. Recoger la taza al terminar'] },
+        { title: 'Lavarse los dientes', narration: 'Primero pongo pasta en el cepillo, cepillo todos los dientes, me enjuago con agua y guardo el cepillo.', steps: ['1. Poner pasta en el cepillo', '2. Cepillar arriba y abajo con calma', '3. Enjuagarse la boca con agua', '4. Secarse la cara y guardar el cepillo'] },
+        { title: 'Ir a comprar al supermercado', narration: 'Primero hago la lista, busco los productos, paso por la caja a pagar y guardo la compra en la bolsa.', steps: ['1. Revisar la lista de la compra', '2. Coger los productos del estante', '3. Pasar por caja y pagar', '4. Guardar todo en la bolsa'] },
+        { title: 'Hacer la cama por la mañana', narration: 'Primero abro la ventana para ventilar, estiro la sábana, coloco la colcha y pongo la almohada en su sitio.', steps: ['1. Abrir la ventana para ventilar', '2. Estirar bien la sábana', '3. Colocar la colcha o el edredón', '4. Poner la almohada en su sitio'] },
+        { title: 'Ir a una cita en el médico', narration: 'Primero llego y aviso en recepción, espero mi turno, cuento cómo me encuentro y escucho las indicaciones.', steps: ['1. Avisar al llegar a recepción', '2. Esperar tranquila en la sala', '3. Explicar cómo me encuentro', '4. Escuchar las indicaciones y despedirse'] },
+        { title: 'Preparar la mochila para salir', narration: 'Primero miro qué necesito llevar, guardo el agua y las llaves, cierro la cremallera y compruebo que no falta nada.', steps: ['1. Pensar qué necesito para el día', '2. Guardar el agua, las llaves y el móvil', '3. Cerrar bien la cremallera', '4. Comprobar antes de salir de casa'] },
+        { title: 'Poner la mesa para comer', narration: 'Primero me lavo las manos, coloco los platos y cubiertos, pongo los vasos y aviso de que la mesa está lista.', steps: ['1. Lavarse las manos con jabón', '2. Colocar los platos y servilletas', '3. Poner los cubiertos y los vasos', '4. Avisar de que la mesa está lista'] }
       ],
       fillblank: [
         { emoji: '🛁', before: 'Si el agua está muy fría, digo:', after: ', por favor.', answer: 'un poco más tibia', options: [{ text: 'un poco más tibia', ok: true }, { text: 'con un tenedor', ok: false }, { text: 'en la nevera', ok: false }], why: 'Pedir \'un poco más tibia\' expresa el ajuste exacto.' },
@@ -1845,14 +1873,50 @@
       {
         title: '¿Qué hacemos hoy?',
         who: [{ i: '👧', t: 'Isabel' }, { i: '🧑‍🎤', t: 'Arta' }, { i: '👩‍👧', t: 'Mamá e Isabel' }, { i: '🤝', t: 'Los amigos' }],
-        what: [{ i: '🎧', t: 'escucha música' }, { i: '🚲', t: 'pasea en bici' }, { i: '🧃', t: 'bebe agua tibia' }, { i: '🎨', t: 'hace un dibujo' }],
-        where: [{ i: '🏠', t: 'en casa' }, { i: '🌳', t: 'en el parque' }, { i: '🚌', t: 'en el autobús' }, { i: '🛁', t: 'en el baño' }]
+        what: [{ i: '🎧', t: 'escucha música' }, { i: '🚲', t: 'pasea en bici' }, { i: '🧃', t: 'bebe agua fresca' }, { i: '🎨', t: 'hace un dibujo' }],
+        where: [{ i: '🏠', t: 'en casa' }, { i: '🌳', t: 'en el parque' }, { i: '🚌', t: 'en el autobús' }, { i: '🏖️', t: 'en la playa' }]
       },
       {
         title: 'Rutinas del día',
         who: [{ i: '👧', t: 'Isabel' }, { i: '🧑‍🎤', t: 'Arta' }, { i: '👨‍👩‍👧', t: 'La familia' }, { i: '😊', t: 'Yo' }],
         what: [{ i: '🧼', t: 'usa el jabón' }, { i: '🧺', t: 'coge la toalla' }, { i: '⏸️', t: 'pide una pausa' }, { i: '🥪', t: 'prepara la merienda' }],
         where: [{ i: '🚿', t: 'en la ducha' }, { i: '🍽️', t: 'en la cocina' }, { i: '🛏️', t: 'en la habitación' }, { i: '🏫', t: 'en clase' }]
+      },
+      {
+        title: 'Cómo me siento',
+        who: [{ i: '😊', t: 'Isabel está contenta' }, { i: '😌', t: 'Isabel está tranquila' }, { i: '🤩', t: 'Arta está ilusionado' }, { i: '😴', t: 'Hoy estoy cansada' }],
+        what: [{ i: '🎵', t: 'porque escucha su canción' }, { i: '🧩', t: 'porque termina un puzle' }, { i: '🚶‍♀️', t: 'porque da un paseo' }, { i: '⏸️', t: 'y necesita descansar' }],
+        where: [{ i: '🏠', t: 'en casa' }, { i: '🛋️', t: 'en el sofá' }, { i: '🌳', t: 'al aire libre' }, { i: '🎧', t: 'con los cascos' }]
+      },
+      {
+        title: 'Pedir lo que necesito',
+        who: [{ i: '🙋‍♀️', t: 'Cuando necesito ayuda,' }, { i: '🐢', t: 'Si hablan muy rápido,' }, { i: '🔇', t: 'Cuando hay mucho ruido,' }, { i: '💧', t: 'Si tengo sed,' }],
+        what: [{ i: '🗣️', t: 'pido una pausa' }, { i: '🔁', t: 'pido que repitan despacio' }, { i: '💧', t: 'pido un vaso de agua' }, { i: '🎧', t: 'me pongo los cascos' }],
+        where: [{ i: '😊', t: 'con calma y educación' }, { i: '👍', t: 'sin ponerme nerviosa' }, { i: '🤝', t: 'a quien está conmigo' }, { i: '✨', t: 'a mi propio ritmo' }]
+      },
+      {
+        title: 'De compras y recados',
+        who: [{ i: '👧', t: 'Isabel' }, { i: '👩‍👧', t: 'Mamá e Isabel' }, { i: '🧑‍🎤', t: 'Arta' }, { i: '🛒', t: 'Nosotras' }],
+        what: [{ i: '🍎', t: 'compra fruta fresca' }, { i: '🥖', t: 'pide una barra de pan' }, { i: '💳', t: 'paga en la caja' }, { i: '🛍️', t: 'guarda todo en la bolsa' }],
+        where: [{ i: '🏪', t: 'en el supermercado' }, { i: '🥐', t: 'en la panadería' }, { i: '🏬', t: 'en la tienda del barrio' }, { i: '🛍️', t: 'en el centro comercial' }]
+      },
+      {
+        title: 'Plan de fin de semana',
+        who: [{ i: '👧', t: 'El sábado, Isabel' }, { i: '👨‍👩‍👧', t: 'El domingo, la familia' }, { i: '🧑‍🎤', t: 'Esta tarde, Arta' }, { i: '🤝', t: 'Con los amigos, hoy' }],
+        what: [{ i: '🎬', t: 've una película' }, { i: '🍦', t: 'toma un helado' }, { i: '🎮', t: 'juega una partida' }, { i: '🚶‍♀️', t: 'sale a caminar' }],
+        where: [{ i: '🍿', t: 'en el cine' }, { i: '🌳', t: 'por el paseo' }, { i: '🏠', t: 'en el salón' }, { i: '☕', t: 'en una terraza' }]
+      },
+      {
+        title: 'En el transporte',
+        who: [{ i: '👧', t: 'Isabel' }, { i: '🧑‍🎤', t: 'Arta' }, { i: '👩‍👧', t: 'Mamá e Isabel' }, { i: '🚌', t: 'El grupo' }],
+        what: [{ i: '🎫', t: 'enseña el billete' }, { i: '🪑', t: 'busca un asiento libre' }, { i: '👀', t: 'mira la parada' }, { i: '🔔', t: 'pulsa el botón para bajar' }],
+        where: [{ i: '🚌', t: 'en el autobús' }, { i: '🚊', t: 'en el tranvía' }, { i: '🚆', t: 'en el tren' }, { i: '🚏', t: 'en la parada' }]
+      },
+      {
+        title: 'Música y tiempo libre',
+        who: [{ i: '👧', t: 'Isabel' }, { i: '🧑‍🎤', t: 'Arta' }, { i: '🎸', t: 'La banda' }, { i: '😊', t: 'Yo' }],
+        what: [{ i: '🎤', t: 'canta su canción favorita' }, { i: '🎧', t: 'elige una lista tranquila' }, { i: '💃', t: 'baila con alegría' }, { i: '📖', t: 'lee un rato en silencio' }],
+        where: [{ i: '🛏️', t: 'en su habitación' }, { i: '🛋️', t: 'en el salón' }, { i: '🌅', t: 'por la tarde' }, { i: '✨', t: 'cuando termina las tareas' }]
       }
     ];
     let builderState = { who: 0, what: 0, where: 0 };
@@ -2153,8 +2217,69 @@
       } else if (currentMod === 'place') {
         const nextSlot = placePlaced.findIndex(v => v === null);
         if (nextSlot !== -1) showFeedback(false, `💡 Coloca: ${item.slots[nextSlot].word}`);
+      } else if (currentMod === 'memory') {
+        if (memLock || !Array.isArray(memCards) || !memCards.length) return;
+        let idxA = -1, idxB = -1;
+        if (memFlipped.length === 1) {
+          idxA = memFlipped[0];
+          idxB = memCards.findIndex((c, i) => i !== idxA && !c.ok && c.w === memCards[idxA].w);
+        } else {
+          idxA = memCards.findIndex(c => !c.ok);
+          if (idxA !== -1) idxB = memCards.findIndex((c, i) => i !== idxA && !c.ok && c.w === memCards[idxA].w);
+        }
+        if (idxA !== -1 && idxB !== -1) {
+          const prevA = memCards[idxA].rev;
+          const prevB = memCards[idxB].rev;
+          memLock = true;
+          memCards[idxA].rev = true;
+          memCards[idxB].rev = true;
+          renderMem();
+          showFeedback(false, `💡 Mira esta pareja: ${memCards[idxA].w}`);
+          speak(`Mira esta pareja: ${memCards[idxA].w}`);
+          setTimeout(() => {
+            if (!memCards[idxA].ok) memCards[idxA].rev = prevA;
+            if (!memCards[idxB].ok) memCards[idxB].rev = prevB;
+            memLock = false;
+            renderMem();
+          }, 1600);
+        } else {
+          showFeedback(false, '💡 ¡Ya casi tienes todas las parejas!');
+        }
       } else {
         showFeedback(false, '💡 Puedes escuchar todas las veces que quieras.');
+      }
+    }
+
+    function caaPause() {
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      const modal = document.getElementById('caa-pause-modal');
+      if (modal) modal.classList.add('open');
+    }
+
+    function caaResume() {
+      const modal = document.getElementById('caa-pause-modal');
+      if (modal) modal.classList.remove('open');
+      showFeedback(false, '▶ Seguimos a tu ritmo.');
+    }
+
+    function caaSlower() {
+      speechRate = Math.max(0.65, Math.round((speechRate - 0.12) * 100) / 100);
+      safeSet(STORAGE_KEYS.rate, String(speechRate));
+      const rateInput = document.getElementById('voice-rate');
+      if (rateInput) rateInput.value = String(speechRate);
+      showFeedback(false, `🐢 Voz más despacio (${Math.round(speechRate * 100)}%).`);
+      speak('Ahora hablo más despacio, tranquila.');
+    }
+
+    function caaHelp() {
+      giveGentleHint();
+    }
+
+    function caaChange() {
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      if (typeof nextStep === 'function') {
+        nextStep();
+        showFeedback(false, '🔄 Cambiamos a otro ejercicio.');
       }
     }
 
@@ -2530,5 +2655,14 @@
     }
 
   </script>
+
+  <div id="caa-pause-modal" class="caa-pause-overlay" role="dialog" aria-modal="true">
+    <div class="caa-pause-card">
+      <div style="font-size:2.6rem;margin-bottom:8px;">⏸️</div>
+      <h3 style="margin:0 0 8px;color:#1e293b;">Pausa con calma</h3>
+      <p style="margin:0 0 18px;color:#64748b;font-size:0.95rem;line-height:1.45;">Respira tranquila el tiempo que necesites. Cuando quieras, seguimos a tu ritmo.</p>
+      <button class="next-btn" style="width:100%;" onclick="caaResume()">▶ Seguir</button>
+    </div>
+  </div>
 </body>
 </html>

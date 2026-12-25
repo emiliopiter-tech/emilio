@@ -1006,9 +1006,24 @@
       try {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'es-ES';
-        u.rate = 0.88;
-        u.pitch = 1.02;
+        let savedRate = 0.88, savedPitch = 1.02, savedVoiceName = '';
+        try {
+          const r = Number(localStorage.getItem('isabel_arta_rate_v30'));
+          if (Number.isFinite(r) && r >= 0.5 && r <= 1.6) savedRate = r;
+          const p = Number(localStorage.getItem('isabel_arta_pitch_v30'));
+          if (Number.isFinite(p) && p >= 0.5 && p <= 2.0) savedPitch = p;
+          savedVoiceName = localStorage.getItem('isabel_arta_voice_v30') || '';
+        } catch (e) {}
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const chosen = savedVoiceName ? voices.find(v => v.name === savedVoiceName) : null;
+        if (chosen) {
+          u.voice = chosen;
+          u.lang = chosen.lang || 'es-ES';
+        } else {
+          u.lang = 'es-ES';
+        }
+        u.rate = savedRate;
+        u.pitch = savedPitch;
         window.speechSynthesis.speak(u);
       } catch (e) {}
     }
@@ -1184,6 +1199,30 @@
           { e: '🍊', w: 'Naranja', bin: 'fruit' }, { e: '🎧', w: 'Cascos', bin: 'objects' },
           { e: '🍇', w: 'Uvas', bin: 'fruit' }, { e: '☂️', w: 'Paraguas', bin: 'objects' },
           { e: '🍉', w: 'Sandía', bin: 'fruit' }, { e: '✏️', w: 'Lápiz', bin: 'objects' }
+        ]
+      },
+      {
+        bins: [
+          { id: 'food', name: 'Comida', e: '🍽️', bg: '#fef3c7' },
+          { id: 'clothes', name: 'Ropa', e: '👕', bg: '#e0e7ff' },
+          { id: 'transport', name: 'Transporte', e: '🚌', bg: '#e0f2fe' }
+        ],
+        items: [
+          { e: '🍕', w: 'Pizza', bin: 'food' }, { e: '🧥', w: 'Abrigo', bin: 'clothes' }, { e: '🚌', w: 'Autobús', bin: 'transport' },
+          { e: '🍎', w: 'Manzana', bin: 'food' }, { e: '👟', w: 'Zapatilla', bin: 'clothes' }, { e: '🚲', w: 'Bici', bin: 'transport' },
+          { e: '🍞', w: 'Pan', bin: 'food' }, { e: '🧢', w: 'Gorra', bin: 'clothes' }, { e: '🚆', w: 'Tren', bin: 'transport' }
+        ]
+      },
+      {
+        bins: [
+          { id: 'animal', name: 'Animales', e: '🐾', bg: '#d1fae5' },
+          { id: 'fruit', name: 'Frutas', e: '🍓', bg: '#ffe4e6' },
+          { id: 'home', name: 'Casa', e: '🏠', bg: '#f1f5f9' }
+        ],
+        items: [
+          { e: '🐶', w: 'Perro', bin: 'animal' }, { e: '🍌', w: 'Plátano', bin: 'fruit' }, { e: '🛏️', w: 'Cama', bin: 'home' },
+          { e: '🐢', w: 'Tortuga', bin: 'animal' }, { e: '🍊', w: 'Naranja', bin: 'fruit' }, { e: '🧼', w: 'Jabón', bin: 'home' },
+          { e: '🐱', w: 'Gato', bin: 'animal' }, { e: '🍇', w: 'Uvas', bin: 'fruit' }, { e: '🔑', w: 'Llave', bin: 'home' }
         ]
       }
     ];
@@ -1378,7 +1417,12 @@
       { items: [{ e: '🍞', w: 'Pan' }, { e: '🧀', w: 'Queso' }, { e: '🥛', w: 'Leche' }], distractors: [{ e: '🔑', w: 'Llave' }, { e: '🐟', w: 'Pez' }] },
       { items: [{ e: '🧥', w: 'Abrigo' }, { e: '🧢', w: 'Gorra' }, { e: '🧣', w: 'Bufanda' }], distractors: [{ e: '🍊', w: 'Naranja' }, { e: '🎸', w: 'Guitarra' }] },
       { items: [{ e: '🐟', w: 'Pez' }, { e: '🐙', w: 'Pulpo' }, { e: '🦀', w: 'Cangrejo' }], distractors: [{ e: '🚪', w: 'Puerta' }, { e: '🍌', w: 'Plátano' }] },
-      { items: [{ e: '✏️', w: 'Lápiz' }, { e: '✉️', w: 'Carta' }, { e: '📮', w: 'Buzón' }], distractors: [{ e: '🍓', w: 'Fresa' }, { e: '🐱', w: 'Gato' }] }
+      { items: [{ e: '✏️', w: 'Lápiz' }, { e: '✉️', w: 'Carta' }, { e: '📮', w: 'Buzón' }], distractors: [{ e: '🍓', w: 'Fresa' }, { e: '🐱', w: 'Gato' }] },
+      { items: [{ e: '🎒', w: 'Mochila' }, { e: '🔑', w: 'Llaves' }, { e: '📱', w: 'Móvil' }, { e: '💧', w: 'Agua' }], distractors: [{ e: '🍕', w: 'Pizza' }, { e: '🐶', w: 'Perro' }] },
+      { items: [{ e: '🚌', w: 'Autobús' }, { e: '🚲', w: 'Bici' }, { e: '🚆', w: 'Tren' }, { e: '🚗', w: 'Coche' }], distractors: [{ e: '🌻', w: 'Girasol' }, { e: '🛏️', w: 'Cama' }] },
+      { items: [{ e: '🎸', w: 'Guitarra' }, { e: '🎧', w: 'Cascos' }, { e: '🎤', w: 'Micrófono' }, { e: '🥁', w: 'Tambor' }], distractors: [{ e: '🍞', w: 'Pan' }, { e: '🧥', w: 'Abrigo' }] },
+      { items: [{ e: '🍎', w: 'Manzana' }, { e: '🍌', w: 'Plátano' }, { e: '🍓', w: 'Fresa' }, { e: '🍊', w: 'Naranja' }, { e: '🍇', w: 'Uvas' }], distractors: [{ e: '🔑', w: 'Llaves' }, { e: '🪑', w: 'Silla' }] },
+      { items: [{ e: '🐶', w: 'Perro' }, { e: '🐱', w: 'Gato' }, { e: '🐰', w: 'Conejo' }, { e: '🐢', w: 'Tortuga' }, { e: '🐸', w: 'Rana' }], distractors: [{ e: '☂️', w: 'Paraguas' }, { e: '☕', w: 'Taza' }] }
     ];
     let missingIdx = 0, missingHidden = -1, missingDone = false;
 
@@ -1388,7 +1432,7 @@
       missingDone = false;
       document.getElementById('missing-score').textContent = `Ronda ${missingIdx + 1} / ${MISSING_ROUNDS.length}`;
       document.getElementById('missing-msg').className = 'msg-box info';
-      document.getElementById('missing-msg').textContent = 'Fíjate en los 3 dibujos y pulsa «Tapar un dibujo».';
+      document.getElementById('missing-msg').textContent = `Fíjate en los ${MISSING_ROUNDS[missingIdx].items.length} dibujos y pulsa «Tapar un dibujo».`;
       document.getElementById('missing-options').innerHTML = '';
       renderMissing();
     }
