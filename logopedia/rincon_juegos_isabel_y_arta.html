@@ -1230,13 +1230,24 @@
     function normalizeAudioKey(text) {
       const t = String(text || '').trim();
       if (ARTA_AUDIO_MAP[t]) return ARTA_AUDIO_MAP[t];
-      if (/^¡?Muy bien, Isabel! Has completado el bloque \d+\.?$/i.test(t)) {
-        return "audio/bloque_ok.mp3";
-      }
       const lower = t.toLowerCase();
       for (const [k, v] of Object.entries(ARTA_AUDIO_MAP)) {
         if (k.toLowerCase() === lower) return v;
       }
+      // Coincidencia por fragmento / intención para frases compuestas
+      if (lower.includes('has completado el bloque') || lower.includes('has completado este bloque')) return "audio/bloque_ok.mp3";
+      if (lower.includes('has terminado todos los bloques')) return "audio/todos_bloques.mp3";
+      if (lower.includes('loto completo')) return "audio/loto_completo.mp3";
+      if (lower.includes('orden perfecto')) return "audio/orden_perfecto.mp3";
+      if (lower.includes('busca la opción que rompe el grupo')) return "audio/pista_intruso.mp3";
+      if (lower.includes('toca una casilla para ajustar el orden')) return "audio/pista_silabas.mp3";
+      if (lower.includes('piensa en qué pasa en la vida real')) return "audio/reintento.mp3";
+      if (lower.includes('ahora hablo más despacio')) return "audio/mas_despacio.mp3";
+      if (lower.includes('orden variado para un reto nuevo')) return "audio/variar_orden.mp3";
+      if (lower.includes('elige quién, qué hace y dónde')) return "audio/crea_frase.mp3";
+      if (lower.includes('¡bien hecho!')) return "audio/bien_hecho.mp3";
+      if (lower.includes('¡muy bien, isabel!') || lower.includes('muy bien, isabel')) return "audio/muy_bien.mp3";
+      if (lower.includes('¡empezamos!')) return "audio/empezamos.mp3";
       return null;
     }
 
