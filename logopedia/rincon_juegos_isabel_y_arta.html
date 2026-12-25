@@ -1282,6 +1282,7 @@
     }
 
     function playCustomAudioIfAvailable(text, onEnd, fallbackTts) {
+      unlockAudio();
       const src = normalizeAudioKey(text);
       if (!src) {
         fallbackTts();
@@ -1343,11 +1344,80 @@
       } catch (e) {}
     }
 
-    function speakSoft(text, delayMs = 140) {
+    let _praiseIdx = 0;
+    const ARTA_PRAISE_POOL = [
+      'audio/bien_hecho.mp3',
+      'audio/muy_bien.mp3',
+      'audio/orden_perfecto.mp3'
+    ];
+    function nextPraiseAudio() {
+      const src = ARTA_PRAISE_POOL[_praiseIdx % ARTA_PRAISE_POOL.length];
+      _praiseIdx += 1;
+      return src;
+    }
+    function playDirectAudio(src, onEnd, fallbackTts) {
+      unlockAudio();
+      stopActiveAudio();
+      try {
+        const audio = new Audio(src);
+        _activeAudio = audio;
+        let settled = false;
+        const done = (usedFallback) => {
+          if (settled) return;
+          settled = true;
+          if (_activeAudio === audio) _activeAudio = null;
+          if (usedFallback) {
+            if (typeof fallbackTts === 'function') fallbackTts();
+            else if (typeof onEnd === 'function') onEnd();
+          } else if (typeof onEnd === 'function') {
+            onEnd();
+          }
+        };
+        audio.onended = () => done(false);
+        audio.onerror = () => done(true);
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') p.catch(() => done(true));
+      } catch (e) {
+        if (typeof fallbackTts === 'function') fallbackTts();
+        else if (typeof onEnd === 'function') onEnd();
+      }
+    }
+    function speakPraiseThenTts(text) {
       if (!soundOn || !text) return;
       if (_speakSoftTimer) clearTimeout(_speakSoftTimer);
+      const praiseSrc = nextPraiseAudio();
+      playDirectAudio(praiseSrc, () => {
+        speakSoftTts(text);
+      }, () => {
+        speakSoftTts(text);
+      });
+    }
+
+    function speakSoft(text, delayMs = 140) {
+      if (!soundOn || !text) return;
+      const t = String(text || '').trim();
+      const lower = t.toLowerCase();
+      // Si es una frase de acierto o elogio compuesta, reproduce primero el MP3 real de Arta rotando
+      const isPraise = (
+        lower.startsWith('¡exacto') ||
+        lower.startsWith('exacto') ||
+        lower.startsWith('¡bien hecho') ||
+        lower.startsWith('¡muy bien') ||
+        lower.startsWith('¡genial') ||
+        lower.startsWith('¡perfecto') ||
+        lower.startsWith('¡bravo') ||
+        lower.startsWith('¡ole') ||
+        lower.startsWith('correcto') ||
+        lower.startsWith('¡correcto') ||
+        lower.includes('has acertado')
+      );
+      if (isPraise && !normalizeAudioKey(t)) {
+        speakPraiseThenTts(t);
+        return;
+      }
+      if (_speakSoftTimer) clearTimeout(_speakSoftTimer);
       _speakSoftTimer = setTimeout(() => {
-        playCustomAudioIfAvailable(text, null, () => speakSoftTts(text));
+        playCustomAudioIfAvailable(t, null, () => speakSoftTts(t));
       }, delayMs);
     }
 
