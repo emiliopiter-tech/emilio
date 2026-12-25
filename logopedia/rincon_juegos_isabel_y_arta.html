@@ -726,6 +726,111 @@
       70% { transform: scale(1.08); }
       100% { transform: scale(1); }
     }
+  
+    /* --- NUEVOS JUEGOS FASE 3 --- */
+    .rhyme-hero {
+      background: linear-gradient(135deg, #fff7ed, #fef3c7);
+      border: 2px solid #fde68a;
+      border-radius: 20px;
+      padding: 18px 14px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .rhyme-hero .re { font-size: 3.4rem; display: block; line-height: 1.1; }
+    .rhyme-hero .rw { font-size: 1.55rem; font-weight: 900; color: var(--navy); margin-top: 6px; display: block; }
+    .ws-targets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .ws-chip {
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--navy);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ws-chip.found {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #166534;
+      text-decoration: line-through;
+    }
+    .ws-grid {
+      display: grid;
+      gap: 8px;
+      max-width: 340px;
+      margin: 0 auto 14px;
+    }
+    .ws-cell {
+      aspect-ratio: 1;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--navy);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
+      user-select: none;
+    }
+    .ws-cell.sel {
+      background: #e0e7ff;
+      border-color: #4f46e5;
+      color: #312e81;
+      transform: scale(0.96);
+    }
+    .ws-cell.found {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #166534;
+    }
+    .ws-cell.hint {
+      background: #fef3c7;
+      border-color: #f59e0b;
+    }
+    .simon-board {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      max-width: 320px;
+      margin: 12px auto 16px;
+    }
+    .simon-pad {
+      aspect-ratio: 1;
+      border-radius: 24px;
+      border: 4px solid rgba(15, 23, 42, 0.12);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+      transition: transform 0.12s, filter 0.15s, box-shadow 0.15s;
+      opacity: 0.85;
+    }
+    .simon-pad span { font-size: 0.9rem; margin-top: 4px; }
+    .simon-pad.lit {
+      opacity: 1;
+      transform: scale(1.05);
+      filter: brightness(1.22);
+      box-shadow: 0 0 26px rgba(255, 255, 255, 0.9), 0 8px 22px rgba(15, 23, 42, 0.25);
+    }
+    .simon-pad:active { transform: scale(0.96); }
   </style>
 </head>
 <body>
@@ -810,6 +915,30 @@
           <h3>Loto de escucha</h3>
           <p>Escucha la palabra mezclada y marca las 9 casillas del cartón.</p>
           <span class="game-meta">Audición · 3 cartones</span>
+        </div>
+        <div class="game-card" style="--card-accent:#ec4899;--card-bg:#fdf2f8;" onclick="openGame('rhyme')">
+          <div class="game-icon-wrap"><img src="img_juegos/rhyme.webp" alt="Busca la rima" loading="lazy"></div>
+          <h3>Busca la rima</h3>
+          <p>Escucha la palabra y elige cuál termina con el mismo sonido.</p>
+          <span class="game-meta">Fonología · 15 rondas</span>
+        </div>
+        <div class="game-card" style="--card-accent:#8b5cf6;--card-bg:#f5f3ff;" onclick="openGame('opposites')">
+          <div class="game-icon-wrap"><img src="img_juegos/opposites.webp" alt="Contrarios" loading="lazy"></div>
+          <h3>Contrarios</h3>
+          <p>Encuentra la palabra opuesta (frío/caliente, día/noche...).</p>
+          <span class="game-meta">Semántica · 16 rondas</span>
+        </div>
+        <div class="game-card" style="--card-accent:#10b981;--card-bg:#ecfdf5;" onclick="openGame('wordsearch')">
+          <div class="game-icon-wrap"><img src="img_juegos/wordsearch.webp" alt="Sopa de letras mini" loading="lazy"></div>
+          <h3>Sopa de letras mini</h3>
+          <p>Encuentra 3 palabras cortas con pistas de dibujo en cuadrículas sencillas.</p>
+          <span class="game-meta">Lectura · 6 tableros</span>
+        </div>
+        <div class="game-card" style="--card-accent:#f59e0b;--card-bg:#fffbeb;" onclick="openGame('simon')">
+          <div class="game-icon-wrap"><img src="img_juegos/simon.webp" alt="Simón de sonidos" loading="lazy"></div>
+          <h3>Simón de sonidos</h3>
+          <p>Observa los colores, escucha las notas y repite la secuencia.</p>
+          <span class="game-meta">Memoria · Sin lectura</span>
         </div>
       </div>
     </div>
@@ -979,6 +1108,80 @@
         <button class="cta-btn" onclick="initBingo()">Nuevo cartón 🔄</button>
       </div>
     </div>
+
+    <!-- BUSCA LA RIMA -->
+    <div id="rhyme-panel" class="game-panel">
+      <div class="panel-top">
+        <strong style="color:var(--navy);">🎵 Busca la rima</strong>
+        <span class="badge-score" id="rhyme-score">Ronda 1 / 15</span>
+      </div>
+      <div class="rhyme-hero">
+        <span class="re" id="rhyme-emoji">🐱</span>
+        <span class="rw" id="rhyme-word">Gato</span>
+        <button class="soft-btn" style="margin-top:10px;" onclick="speakRhymeTarget()">🔊 Escuchar palabra</button>
+      </div>
+      <p style="text-align:center;color:var(--muted);font-weight:700;margin:0 0 12px;">¿Cuál de estas palabras rima con ella?</p>
+      <div class="options-grid" id="rhyme-options"></div>
+      <div class="msg-box" id="rhyme-msg"></div>
+      <div class="center-actions">
+        <button class="cta-btn" onclick="initRhyme(rhymeIdx + 1)">Siguiente rima →</button>
+      </div>
+    </div>
+
+    <!-- CONTRARIOS -->
+    <div id="opposites-panel" class="game-panel">
+      <div class="panel-top">
+        <strong style="color:var(--navy);">🔄 Contrarios</strong>
+        <span class="badge-score" id="opp-score">Ronda 1 / 16</span>
+      </div>
+      <div class="rhyme-hero" style="background:linear-gradient(135deg,#f5f3ff,#e0e7ff);border-color:#c4b5fd;">
+        <span class="re" id="opp-emoji">☀️</span>
+        <span class="rw" id="opp-word">Día</span>
+        <button class="soft-btn" style="margin-top:10px;" onclick="speakOppTarget()">🔊 Escuchar palabra</button>
+      </div>
+      <p style="text-align:center;color:var(--muted);font-weight:700;margin:0 0 12px;">¿Cuál es su contrario?</p>
+      <div class="options-grid" id="opp-options"></div>
+      <div class="msg-box" id="opp-msg"></div>
+      <div class="center-actions">
+        <button class="cta-btn" onclick="initOpposites(oppIdx + 1)">Siguiente contrario →</button>
+      </div>
+    </div>
+
+    <!-- SOPA DE LETRAS MINI -->
+    <div id="wordsearch-panel" class="game-panel">
+      <div class="panel-top">
+        <strong style="color:var(--navy);">🔍 Sopa de letras mini</strong>
+        <span class="badge-score" id="ws-score">Tablero 1 / 6 · 0 / 3</span>
+      </div>
+      <p style="text-align:center;color:var(--muted);font-weight:700;margin:0 0 10px;font-size:0.9rem;">Toca las letras en orden (horizontal o vertical). Toca una palabra para recibir pista.</p>
+      <div class="ws-targets" id="ws-targets"></div>
+      <div class="ws-grid" id="ws-grid"></div>
+      <div class="msg-box" id="ws-msg"></div>
+      <div class="center-actions">
+        <button class="soft-btn" onclick="clearWsSelection()">Borrar selección</button>
+        <button class="cta-btn" onclick="initWordSearch(wsIdx + 1)">Siguiente tablero →</button>
+      </div>
+    </div>
+
+    <!-- SIMÓN DE SONIDOS -->
+    <div id="simon-panel" class="game-panel">
+      <div class="panel-top">
+        <strong style="color:var(--navy);">🎹 Simón de sonidos</strong>
+        <span class="badge-score" id="simon-score">Nivel 1 · 2 pasos</span>
+      </div>
+      <p style="text-align:center;color:var(--muted);font-weight:700;margin:0 0 6px;font-size:0.92rem;" id="simon-status">Pulsa «Escuchar secuencia» y repite los colores.</p>
+      <div class="simon-board" id="simon-board">
+        <button class="simon-pad" id="simon-0" style="background:linear-gradient(135deg,#ef4444,#dc2626);" onclick="tapSimon(0)">🔴<span>Do</span></button>
+        <button class="simon-pad" id="simon-1" style="background:linear-gradient(135deg,#22c55e,#16a34a);" onclick="tapSimon(1)">🟢<span>Mi</span></button>
+        <button class="simon-pad" id="simon-2" style="background:linear-gradient(135deg,#3b82f6,#2563eb);" onclick="tapSimon(2)">🔵<span>Sol</span></button>
+        <button class="simon-pad" id="simon-3" style="background:linear-gradient(135deg,#eab308,#ca8a04);" onclick="tapSimon(3)">🟡<span>Do+</span></button>
+      </div>
+      <div class="msg-box" id="simon-msg"></div>
+      <div class="center-actions">
+        <button class="soft-btn" onclick="playSimonSequence()">🔁 Repetir secuencia</button>
+        <button class="cta-btn" onclick="initSimon(1)">Empezar de nuevo</button>
+      </div>
+    </div>
   </main>
 
   <script>
@@ -1084,6 +1287,10 @@
       if (name === 'memory') initMemory(1);
       if (name === 'chain') initChain();
       if (name === 'bingo') initBingo();
+      if (name === 'rhyme') initRhyme(0);
+      if (name === 'opposites') initOpposites(0);
+      if (name === 'wordsearch') initWordSearch(0);
+      if (name === 'simon') initSimon(1);
     }
 
     /* -------- ENCUENTRA EL INTRUSO -------- */
@@ -1820,6 +2027,357 @@
       if (t) speakSoft(t.w);
     }
   
+
+    /* -------- BUSCA LA RIMA -------- */
+    const RHYME_ROUNDS = [
+      { e: '🐱', w: 'Gato', ok: { e: '🦆', w: 'Pato' }, dist: [{ e: '🪑', w: 'Mesa' }, { e: '☀️', w: 'Sol' }] },
+      { e: '🌙', w: 'Luna', ok: { e: '👶', w: 'Cuna' }, dist: [{ e: '🍎', w: 'Manzana' }, { e: '🚗', w: 'Coche' }] },
+      { e: '🧀', w: 'Queso', ok: { e: '💋', w: 'Beso' }, dist: [{ e: '🐶', w: 'Perro' }, { e: '🌸', w: 'Flor' }] },
+      { e: '🏠', w: 'Casa', ok: { e: '☕', w: 'Taza' }, dist: [{ e: '🚲', w: 'Bici' }, { e: '🐟', w: 'Pez' }] },
+      { e: '🐸', w: 'Rana', ok: { e: '🍎', w: 'Manzana' }, dist: [{ e: '🍞', w: 'Pan' }, { e: '⭐', w: 'Estrella' }] },
+      { e: '🌻', w: 'Flor', ok: { e: '🥁', w: 'Tambor' }, dist: [{ e: '🛏️', w: 'Cama' }, { e: '🥛', w: 'Leche' }] },
+      { e: '🥾', w: 'Bota', ok: { e: '💧', w: 'Gota' }, dist: [{ e: '📚', w: 'Libro' }, { e: '🍌', w: 'Plátano' }] },
+      { e: '🔔', w: 'Campana', ok: { e: '🪟', w: 'Ventana' }, dist: [{ e: '🔑', w: 'Llave' }, { e: '🚌', w: 'Autobús' }] },
+      { e: '🦁', w: 'León', ok: { e: '✈️', w: 'Avión' }, dist: [{ e: '🍓', w: 'Fresa' }, { e: '🧤', w: 'Guante' }] },
+      { e: '🐝', w: 'Abeja', ok: { e: '🐑', w: 'Oveja' }, dist: [{ e: '👟', w: 'Zapato' }, { e: '☁️', w: 'Nube' }] },
+      { e: '🛏️', w: 'Cama', ok: { e: '🌿', w: 'Rama' }, dist: [{ e: '🚆', w: 'Tren' }, { e: '🍊', w: 'Naranja' }] },
+      { e: '🪞', w: 'Espejo', ok: { e: '🐰', w: 'Conejo' }, dist: [{ e: '🍕', w: 'Pizza' }, { e: '🎧', w: 'Cascos' }] },
+      { e: '🕯️', w: 'Vela', ok: { e: '🦷', w: 'Muela' }, dist: [{ e: '🐢', w: 'Tortuga' }, { e: '🧥', w: 'Abrigo' }] },
+      { e: '🍲', w: 'Sopa', ok: { e: '👕', w: 'Ropa' }, dist: [{ e: '🎸', w: 'Guitarra' }, { e: '🌙', w: 'Luna' }] },
+      { e: '🎈', w: 'Globo', ok: { e: '🐺', w: 'Lobo' }, dist: [{ e: '✏️', w: 'Lápiz' }, { e: '🍉', w: 'Sandía' }] }
+    ];
+    let rhymeIdx = 0, rhymeDone = false;
+
+    function initRhyme(idx = 0) {
+      rhymeIdx = idx % RHYME_ROUNDS.length;
+      rhymeDone = false;
+      const r = RHYME_ROUNDS[rhymeIdx];
+      document.getElementById('rhyme-score').textContent = `Ronda ${rhymeIdx + 1} / ${RHYME_ROUNDS.length}`;
+      document.getElementById('rhyme-emoji').textContent = r.e;
+      document.getElementById('rhyme-word').textContent = r.w;
+      document.getElementById('rhyme-msg').className = 'msg-box';
+      const opts = shuffle([{ ...r.ok, isOk: true }, ...r.dist.map(d => ({ ...d, isOk: false }))]);
+      document.getElementById('rhyme-options').innerHTML = opts.map(o =>
+        `<button class="opt-card" onclick="pickRhyme(${o.isOk}, '${o.w}', this)"><span class="oe">${o.e}</span><span>${o.w}</span></button>`
+      ).join('');
+      speakSoft(r.w);
+    }
+
+    function speakRhymeTarget() {
+      speakSoft(RHYME_ROUNDS[rhymeIdx].w);
+    }
+
+    function pickRhyme(isOk, w, btn) {
+      if (rhymeDone) return;
+      const msg = document.getElementById('rhyme-msg');
+      const target = RHYME_ROUNDS[rhymeIdx].w;
+      if (isOk) {
+        rhymeDone = true;
+        btn.classList.add('ok');
+        playChime();
+        msg.className = 'msg-box ok';
+        msg.textContent = `¡Genial! ${target} rima con ${w}.`;
+        speakSoft(`${target} y ${w}. ¡Riman muy bien!`);
+      } else {
+        btn.classList.add('no');
+        msg.className = 'msg-box info';
+        msg.textContent = `${w} termina distinto. Escucha ${target} y prueba otra.`;
+        speakSoft(w);
+      }
+    }
+
+    /* -------- CONTRARIOS / ANTÓNIMOS -------- */
+    const OPPOSITE_ROUNDS = [
+      { e: '❄️', w: 'Frío', ok: { e: '🔥', w: 'Caliente' }, dist: [{ e: '💧', w: 'Agua' }, { e: '☁️', w: 'Nube' }] },
+      { e: '☀️', w: 'Día', ok: { e: '🌙', w: 'Noche' }, dist: [{ e: '🌈', w: 'Arcoíris' }, { e: '⭐', w: 'Estrella' }] },
+      { e: '🐇', w: 'Rápido', ok: { e: '🐢', w: 'Lento' }, dist: [{ e: '🐶', w: 'Perro' }, { e: '🦋', w: 'Mariposa' }] },
+      { e: '🐘', w: 'Grande', ok: { e: '🐭', w: 'Pequeño' }, dist: [{ e: '🌳', w: 'Árbol' }, { e: '🏠', w: 'Casa' }] },
+      { e: '🚪', w: 'Abierto', ok: { e: '🔒', w: 'Cerrado' }, dist: [{ e: '🔑', w: 'Llave' }, { e: '🪟', w: 'Ventana' }] },
+      { e: '🥛', w: 'Lleno', ok: { e: '🫙', w: 'Vacío' }, dist: [{ e: '☕', w: 'Taza' }, { e: '🍎', w: 'Manzana' }] },
+      { e: '⬆️', w: 'Arriba', ok: { e: '⬇️', w: 'Abajo' }, dist: [{ e: '➡️', w: 'Lado' }, { e: '🔄', w: 'Vuelta' }] },
+      { e: '😊', w: 'Alegre', ok: { e: '😢', w: 'Triste' }, dist: [{ e: '😴', w: 'Dormido' }, { e: '🎧', w: 'Música' }] },
+      { e: '✨', w: 'Limpio', ok: { e: '🥾', w: 'Sucio' }, dist: [{ e: '🧼', w: 'Jabón' }, { e: '🧺', w: 'Toalla' }] },
+      { e: '🦒', w: 'Alto', ok: { e: '🦔', w: 'Bajo' }, dist: [{ e: '🚌', w: 'Autobús' }, { e: '🌻', w: 'Flor' }] },
+      { e: '🔊', w: 'Ruidoso', ok: { e: '🤫', w: 'Silencioso' }, dist: [{ e: '🎤', w: 'Micrófono' }, { e: '🎸', w: 'Guitarra' }] },
+      { e: '🪨', w: 'Duro', ok: { e: '🧸', w: 'Blando' }, dist: [{ e: '🪑', w: 'Silla' }, { e: '🛏️', w: 'Cama' }] },
+      { e: '🌧️', w: 'Mojado', ok: { e: '🏜️', w: 'Seco' }, dist: [{ e: '☂️', w: 'Paraguas' }, { e: '🌊', w: 'Mar' }] },
+      { e: '💡', w: 'Encendido', ok: { e: '🌑', w: 'Apagado' }, dist: [{ e: '🔦', w: 'Linterna' }, { e: '📺', w: 'Tele' }] },
+      { e: '🏋️', w: 'Pesado', ok: { e: '🪶', w: 'Ligero' }, dist: [{ e: '🎒', w: 'Mochila' }, { e: '🎈', w: 'Globo' }] },
+      { e: '🚶', w: 'Cerca', ok: { e: '🏔️', w: 'Lejos' }, dist: [{ e: '🗺️', w: 'Mapa' }, { e: '🚲', w: 'Bici' }] }
+    ];
+    let oppIdx = 0, oppDone = false;
+
+    function initOpposites(idx = 0) {
+      oppIdx = idx % OPPOSITE_ROUNDS.length;
+      oppDone = false;
+      const r = OPPOSITE_ROUNDS[oppIdx];
+      document.getElementById('opp-score').textContent = `Ronda ${oppIdx + 1} / ${OPPOSITE_ROUNDS.length}`;
+      document.getElementById('opp-emoji').textContent = r.e;
+      document.getElementById('opp-word').textContent = r.w;
+      document.getElementById('opp-msg').className = 'msg-box';
+      const opts = shuffle([{ ...r.ok, isOk: true }, ...r.dist.map(d => ({ ...d, isOk: false }))]);
+      document.getElementById('opp-options').innerHTML = opts.map(o =>
+        `<button class="opt-card" onclick="pickOpposite(${o.isOk}, '${o.w}', this)"><span class="oe">${o.e}</span><span>${o.w}</span></button>`
+      ).join('');
+      speakSoft(`Lo contrario de ${r.w}`);
+    }
+
+    function speakOppTarget() {
+      speakSoft(`Lo contrario de ${OPPOSITE_ROUNDS[oppIdx].w}`);
+    }
+
+    function pickOpposite(isOk, w, btn) {
+      if (oppDone) return;
+      const msg = document.getElementById('opp-msg');
+      const target = OPPOSITE_ROUNDS[oppIdx].w;
+      if (isOk) {
+        oppDone = true;
+        btn.classList.add('ok');
+        playChime();
+        msg.className = 'msg-box ok';
+        msg.textContent = `¡Exacto! Lo contrario de ${target} es ${w}.`;
+        speakSoft(`${target} y ${w}. ¡Muy bien!`);
+      } else {
+        btn.classList.add('no');
+        msg.className = 'msg-box info';
+        msg.textContent = `Piensa en lo opuesto a ${target} y prueba otra vez.`;
+        speakSoft(w);
+      }
+    }
+
+    /* -------- SOPA DE LETRAS MINI -------- */
+    const WS_BOARDS = [
+      {
+        size: 4,
+        grid: ['GATO','RSOX','LMAR','SOLP'],
+        words: [
+          { w: 'GATO', e: '🐱', cells: [[0,0],[0,1],[0,2],[0,3]] },
+          { w: 'MAR',  e: '🌊', cells: [[2,1],[2,2],[2,3]] },
+          { w: 'SOL',  e: '☀️', cells: [[3,0],[3,1],[3,2]] }
+        ]
+      },
+      {
+        size: 4,
+        grid: ['CASA','OPLU','PANZ','LUNA'],
+        words: [
+          { w: 'CASA', e: '🏠', cells: [[0,0],[0,1],[0,2],[0,3]] },
+          { w: 'PAN',  e: '🍞', cells: [[2,0],[2,1],[2,2]] },
+          { w: 'LUNA', e: '🌙', cells: [[3,0],[3,1],[3,2],[3,3]] }
+        ]
+      },
+      {
+        size: 4,
+        grid: ['PATO','EFLO','ZUMR','FLOR'],
+        words: [
+          { w: 'PATO', e: '🦆', cells: [[0,0],[0,1],[0,2],[0,3]] },
+          { w: 'PEZ',  e: '🐟', cells: [[0,0],[1,0],[2,0]] },
+          { w: 'FLOR', e: '🌸', cells: [[3,0],[3,1],[3,2],[3,3]] }
+        ]
+      },
+      {
+        size: 5,
+        grid: ['PERRO','ARTAS','LMESA','ONUBE','ZTREN'],
+        words: [
+          { w: 'PERRO', e: '🐶', cells: [[0,0],[0,1],[0,2],[0,3],[0,4]] },
+          { w: 'MESA',  e: '🪑', cells: [[2,1],[2,2],[2,3],[2,4]] },
+          { w: 'NUBE',  e: '☁️', cells: [[3,1],[3,2],[3,3],[3,4]] }
+        ]
+      },
+      {
+        size: 5,
+        grid: ['FRESA','TPLAO','BICIU','MUGUA','LLAVE'],
+        words: [
+          { w: 'FRESA', e: '🍓', cells: [[0,0],[0,1],[0,2],[0,3],[0,4]] },
+          { w: 'BICI',  e: '🚲', cells: [[2,0],[2,1],[2,2],[2,3]] },
+          { w: 'LLAVE', e: '🔑', cells: [[4,0],[4,1],[4,2],[4,3],[4,4]] }
+        ]
+      },
+      {
+        size: 5,
+        grid: ['LIBRO','AGUAZ','RTAZA','MTREN','CARTA'],
+        words: [
+          { w: 'LIBRO', e: '📖', cells: [[0,0],[0,1],[0,2],[0,3],[0,4]] },
+          { w: 'AGUA',  e: '💧', cells: [[1,0],[1,1],[1,2],[1,3]] },
+          { w: 'TAZA',  e: '☕', cells: [[2,1],[2,2],[2,3],[2,4]] }
+        ]
+      }
+    ];
+    let wsIdx = 0, wsFound = [], wsSel = [], wsHintCell = null;
+
+    function initWordSearch(idx = 0) {
+      wsIdx = idx % WS_BOARDS.length;
+      wsFound = [];
+      wsSel = [];
+      wsHintCell = null;
+      document.getElementById('ws-msg').className = 'msg-box';
+      renderWordSearch();
+    }
+
+    function clearWsSelection() {
+      wsSel = [];
+      wsHintCell = null;
+      renderWordSearch();
+    }
+
+    function hintWsWord(wIdx) {
+      const b = WS_BOARDS[wsIdx];
+      const target = b.words[wIdx];
+      if (!target) return;
+      speakSoft(target.w);
+      if (wsFound.includes(wIdx)) return;
+      wsHintCell = target.cells[0][0] + ',' + target.cells[0][1];
+      const msg = document.getElementById('ws-msg');
+      msg.className = 'msg-box info';
+      msg.textContent = `💡 Pista: «${target.w}» empieza en la casilla amarilla.`;
+      renderWordSearch();
+    }
+
+    function renderWordSearch() {
+      const b = WS_BOARDS[wsIdx];
+      document.getElementById('ws-score').textContent = `Tablero ${wsIdx + 1} / ${WS_BOARDS.length} · ${wsFound.length} / ${b.words.length}`;
+      document.getElementById('ws-targets').innerHTML = b.words.map((item, i) =>
+        `<button class="ws-chip ${wsFound.includes(i) ? 'found' : ''}" onclick="hintWsWord(${i})">${item.e} ${item.w}</button>`
+      ).join('');
+
+      const foundSet = new Set();
+      wsFound.forEach(wi => b.words[wi].cells.forEach(([r, c]) => foundSet.add(r + ',' + c)));
+      const selSet = new Set(wsSel.map(([r, c]) => r + ',' + c));
+
+      const gridEl = document.getElementById('ws-grid');
+      gridEl.style.gridTemplateColumns = `repeat(${b.size}, 1fr)`;
+      let html = '';
+      for (let r = 0; r < b.size; r++) {
+        for (let c = 0; c < b.size; c++) {
+          const key = r + ',' + c;
+          const cls = ['ws-cell'];
+          if (foundSet.has(key)) cls.push('found');
+          if (selSet.has(key)) cls.push('sel');
+          else if (wsHintCell === key && !foundSet.has(key)) cls.push('hint');
+          html += `<button class="${cls.join(' ')}" onclick="tapWsCell(${r}, ${c})">${b.grid[r][c]}</button>`;
+        }
+      }
+      gridEl.innerHTML = html;
+    }
+
+    function tapWsCell(r, c) {
+      const b = WS_BOARDS[wsIdx];
+      const pos = wsSel.findIndex(([sr, sc]) => sr === r && sc === c);
+      if (pos !== -1) {
+        wsSel.splice(pos, 1);
+      } else {
+        wsSel.push([r, c]);
+      }
+      const formed = wsSel.map(([sr, sc]) => b.grid[sr][sc]).join('');
+      const matchIdx = b.words.findIndex((item, wi) => !wsFound.includes(wi) && item.w === formed);
+      const msg = document.getElementById('ws-msg');
+      if (matchIdx !== -1) {
+        wsFound.push(matchIdx);
+        wsSel = [];
+        wsHintCell = null;
+        playChime();
+        const w = b.words[matchIdx].w;
+        if (wsFound.length === b.words.length) {
+          msg.className = 'msg-box ok';
+          msg.textContent = `¡Encontraste todas las palabras! (${w}) ¡Muy bien, Isabel!`;
+          speakSoft(`${w}. ¡Tablero completo!`);
+        } else {
+          msg.className = 'msg-box ok';
+          msg.textContent = `¡Encontrada: ${w}! Sigue con las demás.`;
+          speakSoft(w);
+        }
+      } else {
+        const stillPossible = b.words.some((item, wi) => !wsFound.includes(wi) && item.w.startsWith(formed));
+        if (!stillPossible && wsSel.length > 0) {
+          wsSel = [[r, c]];
+        }
+      }
+      renderWordSearch();
+    }
+
+    /* -------- SIMÓN DE SONIDOS -------- */
+    const SIMON_FREQS = [261.63, 329.63, 392.00, 523.25];
+    let simonLevel = 1, simonSeq = [], simonPos = 0, simonPlaying = false, simonTimers = [];
+
+    function clearSimonTimers() {
+      simonTimers.forEach(t => clearTimeout(t));
+      simonTimers = [];
+    }
+
+    function playSimonNote(padIdx) {
+      if (!soundOn) return;
+      unlockAudio();
+      if (!audioCtx) return;
+      try {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(SIMON_FREQS[padIdx], audioCtx.currentTime);
+        g.gain.setValueAtTime(0.18, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.34);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + 0.35);
+      } catch (e) {}
+    }
+
+    function flashSimonPad(padIdx, ms = 420) {
+      const el = document.getElementById('simon-' + padIdx);
+      if (!el) return;
+      el.classList.add('lit');
+      playSimonNote(padIdx);
+      const t = setTimeout(() => el.classList.remove('lit'), ms);
+      simonTimers.push(t);
+    }
+
+    function initSimon(lvl = 1) {
+      clearSimonTimers();
+      simonLevel = lvl;
+      const len = Math.min(6, lvl + 1);
+      simonSeq = Array.from({ length: len }, () => Math.floor(Math.random() * 4));
+      simonPos = 0;
+      document.getElementById('simon-score').textContent = `Nivel ${simonLevel} · ${len} pasos`;
+      document.getElementById('simon-msg').className = 'msg-box';
+      playSimonSequence();
+    }
+
+    function playSimonSequence() {
+      clearSimonTimers();
+      simonPlaying = true;
+      simonPos = 0;
+      document.getElementById('simon-status').textContent = '👀 Mira y escucha la secuencia...';
+      simonSeq.forEach((pad, idx) => {
+        const t = setTimeout(() => flashSimonPad(pad, 420), 450 + idx * 650);
+        simonTimers.push(t);
+      });
+      const endT = setTimeout(() => {
+        simonPlaying = false;
+        document.getElementById('simon-status').textContent = '👆 ¡Tu turno! Repite los colores en orden.';
+      }, 450 + simonSeq.length * 650);
+      simonTimers.push(endT);
+    }
+
+    function tapSimon(padIdx) {
+      if (simonPlaying || !simonSeq.length) return;
+      flashSimonPad(padIdx, 260);
+      const msg = document.getElementById('simon-msg');
+      if (padIdx === simonSeq[simonPos]) {
+        simonPos++;
+        if (simonPos >= simonSeq.length) {
+          simonPlaying = true;
+          msg.className = 'msg-box ok';
+          msg.textContent = `¡Nivel ${simonLevel} superado! Vamos a añadir un paso más.`;
+          speakSoft('¡Muy bien, Isabel!');
+          const t = setTimeout(() => initSimon(simonLevel + 1), 1300);
+          simonTimers.push(t);
+        }
+      } else {
+        simonPos = 0;
+        msg.className = 'msg-box info';
+        msg.textContent = 'Casi. Te repito la secuencia despacio para intentarlo otra vez.';
+        const t = setTimeout(() => playSimonSequence(), 950);
+        simonTimers.push(t);
+      }
+    }
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});

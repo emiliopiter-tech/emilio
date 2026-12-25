@@ -1,4 +1,4 @@
-const CACHE_NAME = 'isabel-arta-offline-v9';
+const CACHE_NAME = 'isabel-arta-offline-v10';
 const ASSETS = [
   "./",
   "./img/apple-touch-icon.png",
@@ -37,6 +37,10 @@ const ASSETS = [
   "./img_juegos/sequence.webp",
   "./img_juegos/shadow.webp",
   "./img_juegos/wood.webp",
+  './img_juegos/rhyme.webp',
+  './img_juegos/opposites.webp',
+  './img_juegos/wordsearch.webp',
+  './img_juegos/simon.webp',
   "./index.html",
   "./manifest.json",
   "./rincon_juegos_isabel_y_arta.html"

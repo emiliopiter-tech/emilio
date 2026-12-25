@@ -2184,7 +2184,7 @@
         const visibleOptions = buildChoiceOptions(item, `lis-${currentBlock}-${currentIdx}`);
         box.innerHTML = levelHeader + `
           <div class="prompt-box">
-            <span class="emoji-hero">${item.emoji}</span>
+            <span class="emoji-hero">${currentMod === 'minimal' ? '🎧' : item.emoji}</span>
             <h3 style="margin:0 0 12px;">${item.question}</h3>
             <button class="cta-btn" onclick="speak('${escJs(item.target)}')">🔊 Escuchar pista</button>
           </div>
