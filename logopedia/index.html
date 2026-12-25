@@ -882,16 +882,57 @@
       margin: 0 0 6px;
       font-size: 1.05rem;
     }
-        /* Mantener saludo inicial en portada y mover paneles de ayuda/bloques/dificultad debajo de la misión */
+        /* Desplegable de Ayuda y ajustes (cerrado por defecto) + aire visual en el botón Siguiente */
     #game-view { display: flex; flex-direction: column; }
-    #game-view .game-header { order: 1; }
-    #game-view #game-content { order: 2; }
-    #game-view #feedback-box { order: 3; }
-    #game-view .caa-bar { order: 4; margin-top: 12px; margin-bottom: 0; }
-    #game-content .block-tabs { order: 5; }
-    #game-content .level-bar { order: 6; }
-    #game-content { display: flex; flex-direction: column; }
-    #game-content > :not(.block-tabs):not(.level-bar) { order: 1; }
+    #game-view .game-header { order: 1; margin-bottom: 12px; }
+    #game-view #game-content { order: 2; display: flex; flex-direction: column; gap: 12px; }
+    #game-view #feedback-box { order: 3; margin-top: 18px; margin-bottom: 10px; }
+    #game-view #feedback-box .cta-btn,
+    #game-view .next-btn,
+    #game-view button[onclick*="next"] {
+      margin-top: 14px;
+      padding: 12px 22px;
+    }
+    #game-view .tools-drawer {
+      order: 4;
+      margin-top: 18px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    #game-view .tools-drawer-summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 12px 16px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      background: #fff;
+    }
+    #game-view .tools-drawer-summary::-webkit-details-marker { display: none; }
+    #game-view .tools-drawer-summary::after {
+      content: "▾";
+      font-size: 1rem;
+      transition: transform 0.2s ease;
+    }
+    #game-view .tools-drawer[open] .tools-drawer-summary::after {
+      transform: rotate(180deg);
+    }
+    #game-view .tools-drawer-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-top: 1px solid #e2e8f0;
+    }
+    #game-view .tools-drawer-body .caa-bar { margin: 0; }
+    #game-view .tools-drawer-body .block-tabs { margin: 0; }
+    #game-view .tools-drawer-body .level-bar { margin: 0; }
   </style>
 </head>
 <body>
@@ -961,13 +1002,19 @@
         </div>
         <span class="progress-pill" id="game-progress">1 / 1</span>
       </div>
-      <div class="caa-bar">
-        <span class="caa-arta-wrap"><img src="img/arta_medallas.jpg" alt="Arta" class="arta-mini-avatar" /><span class="caa-label">💬 Ayuda rápida:</span></span>
-        <button class="caa-btn" onclick="caaPause()">⏸️ Pausa</button>
-        <button class="caa-btn" id="caa-slow-btn" onclick="caaSlower()">🐢 Más despacio</button>
-        <button class="caa-btn" onclick="caaHelp()">❓ No entiendo</button>
-        <button class="caa-btn" onclick="caaChange()">🔄 Cambiar</button>
-      </div>
+      <details id="game-tools-drawer" class="tools-drawer">
+        <summary class="tools-drawer-summary">⚙️ Ayuda y ajustes (bloques y nivel)</summary>
+        <div class="tools-drawer-body">
+          <div class="caa-bar">
+            <span class="caa-arta-wrap"><img src="img/arta_medallas.jpg" alt="Arta" class="arta-mini-avatar" /><span class="caa-label">💬 Ayuda rápida:</span></span>
+            <button class="caa-btn" onclick="caaPause()">⏸️ Pausa</button>
+            <button class="caa-btn" id="caa-slow-btn" onclick="caaSlower()">🐢 Más despacio</button>
+            <button class="caa-btn" onclick="caaHelp()">❓ No entiendo</button>
+            <button class="caa-btn" onclick="caaChange()">🔄 Cambiar</button>
+          </div>
+          <div id="game-tools-slot"></div>
+        </div>
+      </details>
       <div id="game-content"></div>
       <div id="feedback-box" class="feedback-banner"></div>
     </div>
@@ -2945,5 +2992,31 @@
       <button class="next-btn" style="width:100%;" onclick="caaResume()">▶ Seguir</button>
     </div>
   </div>
+  <script>
+    function relocateGameTools() {
+      const slot = document.getElementById('game-tools-slot');
+      const content = document.getElementById('game-content');
+      if (!slot || !content) return;
+      slot.innerHTML = '';
+      const bt = content.querySelector('.block-tabs');
+      const lb = content.querySelector('.level-bar');
+      if (bt) slot.appendChild(bt);
+      if (lb) slot.appendChild(lb);
+    }
+    (function setupToolsObserver() {
+      const run = () => {
+        const content = document.getElementById('game-content');
+        if (!content) return;
+        const obs = new MutationObserver(() => {
+          if (content.querySelector('.block-tabs') || content.querySelector('.level-bar')) {
+            relocateGameTools();
+          }
+        });
+        obs.observe(content, { childList: true });
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+      else run();
+    })();
+</script>
 </body>
 </html>
