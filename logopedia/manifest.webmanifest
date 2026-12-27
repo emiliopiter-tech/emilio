@@ -1,0 +1,9 @@
+{
+  "name": "Las aventuras de Isabel y Arta",
+  "short_name": "Isabel y Arta",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f5ff",
+  "theme_color": "#4f46e5",
+  "description": "Aplicación interactiva de apoyo logopédico con 15 retos y Rincón de Juegos."
+}
