@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#4f46e5" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png" />
@@ -211,7 +211,8 @@
       cursor: pointer;
     }
 
-    .visual-banner-inner.compact { max-height: 140px; }
+    .visual-banner-inner.compact { max-height: 96px; }
+    .visual-banner-img { max-height: 240px; }
     .visual-banner-img {
       width: 100%;
       height: auto;
@@ -950,6 +951,8 @@
     #game-view .tools-drawer-body .caa-bar { margin: 0; }
     #game-view .tools-drawer-body .block-tabs { margin: 0; }
     #game-view .tools-drawer-body .level-bar { margin: 0; }
+    body.large-text { font-size: 1.06rem; }
+    body.large-text .option-btn, body.large-text .module-card p { font-size: 1.02rem; }
   </style>
 </head>
 <body>
@@ -1001,7 +1004,7 @@
           <img src="img/saludo_isabel.jpg" alt="Saludo de Isabel y Arta" class="arta-avatar-hero" onclick="speak('¡Hola Isabel! Soy Arta, vamos a jugar juntos.')" style="cursor:pointer;" />
           <div>
             <h2>¡Hola, Isabel! 👋</h2>
-            <p>Tienes <strong>15 retos de comunicación y lenguaje</strong> con Arta. Cada bloque cambia de orden al volver y guarda tu progreso.</p>
+            <p>Tienes <strong>15 retos de comunicación y lenguaje</strong> con Arta, pensados para tu ritmo. Cada bloque cambia de orden al volver y guarda tu progreso.</p>
           </div>
         </div>
         <button class="cta-btn" onclick="speak('¡Hola, Isabel! Qué bien verte. Hoy tenemos retos muy buenos con Arta.')">
@@ -1059,6 +1062,8 @@
       <div style="display:flex; flex-direction:column; gap:10px; margin:16px 0;">
         <button class="pill-btn btn-soft" style="justify-content:center;" onclick="setPreset('calm')">🐢 Modo calma (0.72)</button>
         <button class="pill-btn btn-soft" style="justify-content:center;" onclick="setPreset('normal')">⚡ Modo normal (0.92)</button>
+        <button class="pill-btn btn-soft" id="toggle-autospeak-btn" style="justify-content:center;" onclick="toggleAutoSpeak()">🗣️ Voz automática al entrar: Sí</button>
+        <button class="pill-btn btn-soft" id="toggle-largetext-btn" style="justify-content:center;" onclick="toggleLargeText()">🔎 Texto grande: No</button>
         <button class="pill-btn btn-soft" style="justify-content:center;" onclick="exportBackupJson()">💾 Exportar copia (JSON)</button>
         <button class="pill-btn btn-soft" style="justify-content:center;" onclick="exportBackupTxt()">📄 Exportar resumen (TXT)</button>
         <label class="pill-btn btn-soft" style="justify-content:center;">📥 Importar copia (JSON)<input type="file" id="import-json-input" accept=".json,application/json" style="display:none;" onchange="importBackupJson(event)"></label>
@@ -1381,6 +1386,37 @@
       document.getElementById('rate-label').textContent = speechRate.toFixed(2);
     }
 
+
+    let autoSpeakOnEnter = safeGet('isabel_arta_autospeak_v30', '1') !== '0';
+    let largeTextMode = safeGet('isabel_arta_largetext_v30', '0') === '1';
+    function syncComfortButtons() {
+      const b1 = document.getElementById('toggle-autospeak-btn');
+      const b2 = document.getElementById('toggle-largetext-btn');
+      if (b1) b1.textContent = `🗣️ Voz automática al entrar: ${autoSpeakOnEnter ? 'Sí' : 'No'}`;
+      if (b2) b2.textContent = `🔎 Texto grande: ${largeTextMode ? 'Sí' : 'No'}`;
+      document.body.classList.toggle('large-text', largeTextMode);
+    }
+    function toggleAutoSpeak() {
+      autoSpeakOnEnter = !autoSpeakOnEnter;
+      safeSet('isabel_arta_autospeak_v30', autoSpeakOnEnter ? '1' : '0');
+      syncComfortButtons();
+    }
+    function toggleLargeText() {
+      largeTextMode = !largeTextMode;
+      safeSet('isabel_arta_largetext_v30', largeTextMode ? '1' : '0');
+      syncComfortButtons();
+    }
+    setTimeout(syncComfortButtons, 0);
+
+
+    let hintsUsedCount = safeNumber(safeGet('isabel_arta_hints_v30', '0'), 0, 0, 999999);
+    let pausesCount = safeNumber(safeGet('isabel_arta_pauses_v30', '0'), 0, 0, 999999);
+    function speakSlowText(text) {
+      const prevRate = speechRate;
+      speechRate = Math.max(0.65, Math.min(0.75, speechRate - 0.15));
+      speak(text, () => { speechRate = prevRate; });
+    }
+
     function setPreset(mode) {
       speechRate = mode === 'calm' ? 0.72 : 0.92;
       speechPitch = mode === 'calm' ? 0.95 : 1.0;
@@ -1421,7 +1457,9 @@
     function buildBackupPayload() {
       return {
         app: 'isabel_arta_logopedia',
-        version: 'v30_reparada_v2',
+        version: 'v30_v26_confort',
+        hintsUsedCount,
+        pausesCount,
         exportedAt: new Date().toISOString(),
         stars,
         speechPitch,
@@ -1460,7 +1498,9 @@
         `Estrellas: ${stars}`,
         `Nivel: ${currentLevel}`,
         `Voz: ${savedVoiceName || 'Por defecto'} (tono ${speechPitch.toFixed(2)}, velocidad ${speechRate.toFixed(2)})`,
-        `Pasos premiados: ${Object.keys(awardedSteps).length}`
+        `Pasos premiados: ${Object.keys(awardedSteps).length}`,
+        `Pistas usadas: ${hintsUsedCount}`,
+        `Pausas realizadas: ${pausesCount}`
       ];
       downloadFile(lines.join('\n'), 'isabel_arta_resumen_v30.txt', 'text/plain;charset=utf-8');
       speak('Resumen exportado.');
@@ -2294,7 +2334,7 @@
             <button class="next-btn" onclick="nextStep()">Siguiente →</button>
           </div>
         `;
-        speak(currentMod === 'fillblank' ? `${item.before} ... ${item.after}` : item.question);
+        if (autoSpeakOnEnter) speak(currentMod === 'fillblank' ? `${item.before} ... ${item.after}` : item.question);
       } else if (currentMod === 'syllables') {
         builtSyllables = [];
         const poolItems = item.syllables.map((s, idx) => ({ s, idx }));
@@ -2302,7 +2342,7 @@
         box.innerHTML = levelHeader + `
           <div class="prompt-box">
             <span class="emoji-hero">${item.emoji}</span>
-            <button class="cta-btn" onclick="speak('${escJs(item.word.toLowerCase())}')">🔊 Escuchar palabra</button>
+            <button class="cta-btn" onclick="speak('${escJs(item.word.toLowerCase())}')">🔊 Escuchar palabra</button> <button class="pill-btn btn-soft" onclick="speakSlowText('${escJs(item.syllables.join(', '))}')">🐢 Leer despacio</button>
           </div>
           <div class="slots-row" id="slots-row">
             ${item.syllables.map((s, i) => `<div class="slot-box ${currentLevel === 1 && i === 0 ? 'guide' : ''}" id="slot-${i}" onclick="removeSyl(${i})">${currentLevel === 1 && i === 0 ? s : ''}</div>`).join('')}
@@ -2316,7 +2356,7 @@
           const firstTile = document.getElementById('tile-0');
           if (firstTile) firstTile.classList.add('used');
         }
-        speak(`Forma ${item.word.toLowerCase()}`);
+        if (autoSpeakOnEnter) speak(`Forma ${item.word.toLowerCase()}`);
       } else if (currentMod === 'mirror') {
         mirrorDone = false;
         box.innerHTML = levelHeader + `
@@ -2342,13 +2382,13 @@
           const vid = document.getElementById('mirror-video');
           if (vid) vid.srcObject = cameraStream;
         }
-        speak(`${item.title}. ${item.text}`);
+        if (autoSpeakOnEnter) speak(`${item.title}. ${item.text}`);
       } else if (currentMod === 'karaoke') {
         box.innerHTML = levelHeader + `
           <div class="prompt-box"><span class="emoji-hero">${item.emoji}</span><p style="margin:0;font-weight:700;">Toca cada palabra o escucha el ritmo</p></div>
           <div class="karaoke-box">${item.phrase.map((w, i) => `<span class="k-word" id="kw-${i}" onclick="speak('${escJs(w)}')">${w}</span>`).join('')}</div>
           <div class="action-center">
-            <button class="cta-btn" onclick="playKaraoke()">▶️ Escuchar frase</button>
+            <button class="cta-btn" onclick="playKaraoke()">▶️ Escuchar frase</button> <button class="pill-btn btn-soft" onclick="speakSlowText('${escJs(item.phrase.join(' '))}')">🐢 Leer despacio</button>
             <button class="next-btn" onclick="addStarOnce('karaoke-${currentBlock}-${currentIdx}', 1); speak('${escJs(item.phrase.join(' ') + '. ¡Muy bien, Isabel!')}', () => nextStep())">Siguiente →</button>
           </div>
         `;
@@ -2402,7 +2442,7 @@
             </div>
           </div>
         `;
-        speak('Elige quién, qué hace y dónde para crear tu frase.');
+        if (autoSpeakOnEnter) speak('Elige quién, qué hace y dónde para crear tu frase.');
       } else if (currentMod === 'listen' || currentMod === 'minimal') {
         const visibleOptions = buildChoiceOptions(item, `lis-${currentBlock}-${currentIdx}`);
         box.innerHTML = levelHeader + `
@@ -2448,7 +2488,7 @@
             <button class="next-btn" onclick="nextStep()">Siguiente →</button>
           </div>
         `;
-        speak(item.story + '. ' + item.question);
+        if (autoSpeakOnEnter) speak(item.story + '. ' + item.question);
       } else if (currentMod === 'sequences') {
         seqPicked = [null, null, null, null];
         const showNums = currentLevel === 1;
@@ -2528,7 +2568,7 @@
         const okIdx = visible.findIndex(o => o.ok);
         const btn = document.getElementById(`opt-${okIdx}`);
         if (btn) btn.style.borderColor = '#f59e0b';
-        showFeedback(false, '💡 Fíjate en la opción con borde dorado.');
+        hintsUsedCount++; safeSet('isabel_arta_hints_v30', String(hintsUsedCount)); showFeedback(false, '💡 Pista 2/2: fíjate en la opción con borde dorado.');
       } else if (currentMod === 'syllables') {
         const nextSylIdx = builtSyllables.length;
         const hintSyl = item.syllables[nextSylIdx] || item.syllables[0];
@@ -2581,7 +2621,7 @@
     function caaPause() {
       stopActiveAudio(); try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
       const modal = document.getElementById('caa-pause-modal');
-      if (modal) modal.classList.add('open');
+      pausesCount++; safeSet('isabel_arta_pauses_v30', String(pausesCount)); if (modal) modal.classList.add('open');
     }
 
     function caaResume() {

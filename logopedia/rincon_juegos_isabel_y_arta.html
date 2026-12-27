@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#4f46e5" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png" />
@@ -831,6 +831,7 @@
       box-shadow: 0 0 26px rgba(255, 255, 255, 0.9), 0 8px 22px rgba(15, 23, 42, 0.25);
     }
     .simon-pad:active { transform: scale(0.96); }
+    body.large-text .intruder-card .w, body.large-text .sentence-text { font-size: 1.14rem; }
       /* Rimas: 3 opciones en una sola línea */
     #rhyme-options {
       display: grid;
@@ -2636,10 +2637,8 @@
             const t = setTimeout(() => initSimon(1), 1800);
             simonTimers.push(t);
           } else {
-            msg.textContent = `¡Nivel ${simonLevel} superado! Vamos a añadir un paso más.`;
+            msg.innerHTML = `¡Nivel ${simonLevel} superado! <button class="soft-btn" style="margin-left:8px;padding:6px 12px;" onclick="initSimon(${simonLevel + 1})">Siguiente nivel →</button>`;
             speakSoft('¡Muy bien, Isabel!');
-            const t = setTimeout(() => initSimon(simonLevel + 1), 1400);
-            simonTimers.push(t);
           }
         }
       } else {
@@ -2653,6 +2652,12 @@
     }
 
     /* -------- PISTAS UNIVERSALES -------- */
+    let hintStageMap = {};
+    function nextHintStage(key) {
+      hintStageMap[key] = (hintStageMap[key] || 0) + 1;
+      return hintStageMap[key];
+    }
+
     function flashGlow(el, ms = 1800) {
       if (!el) return;
       el.classList.add('hint-glow');
@@ -2660,27 +2665,39 @@
     }
 
     function giveIntruderHint() {
+      const stage = nextHintStage('intruder-' + intruderIdx);
       const idx = intruderItems.findIndex(x => x.bad);
       const el = document.getElementById('icard-' + idx);
       const r = INTRUDER_ROUNDS[intruderIdx];
-      flashGlow(el);
       const msg = document.getElementById('intruder-msg');
       msg.className = 'msg-box info';
-      msg.textContent = `💡 Pista: ${r.hint}`;
-      speakSoft(r.hint);
+      if (stage === 1) {
+        msg.textContent = `💡 Pista 1/2: ${r.hint}`;
+        speakSoft(r.hint);
+      } else {
+        flashGlow(el);
+        msg.textContent = `💡 Pista 2/2: mira la tarjeta iluminada (${r.hint})`;
+        speakSoft('Mira la tarjeta iluminada');
+      }
     }
 
     function giveClassifyHint() {
       const cur = clsItems[clsPos];
       if (!cur) return;
+      const stage = nextHintStage('cls-' + clsPackIdx + '-' + clsPos);
       const btns = Array.from(document.querySelectorAll('#classify-bins .bin-btn'));
       const pack = CLASSIFY_PACKS[clsPackIdx];
       const bIdx = pack.bins.findIndex(b => b.id === cur.bin);
-      if (btns[bIdx]) flashGlow(btns[bIdx]);
       const msg = document.getElementById('classify-msg');
       msg.className = 'msg-box info';
-      msg.textContent = `💡 Pista: «${cur.w}» va en ${pack.bins[bIdx].name}.`;
-      speakSoft(`${cur.w} va en ${pack.bins[bIdx].name}`);
+      if (stage === 1) {
+        msg.textContent = `💡 Pista 1/2: piensa en qué grupo encaja «${cur.w}».`;
+        speakSoft(`Piensa dónde encaja ${cur.w}`);
+      } else {
+        if (btns[bIdx]) flashGlow(btns[bIdx]);
+        msg.textContent = `💡 Pista 2/2: «${cur.w}» va en ${pack.bins[bIdx].name}.`;
+        speakSoft(`${cur.w} va en ${pack.bins[bIdx].name}`);
+      }
     }
 
     function giveSentenceHint() {
