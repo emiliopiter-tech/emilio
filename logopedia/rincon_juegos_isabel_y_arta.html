@@ -831,7 +831,19 @@
       box-shadow: 0 0 26px rgba(255, 255, 255, 0.9), 0 8px 22px rgba(15, 23, 42, 0.25);
     }
     .simon-pad:active { transform: scale(0.96); }
-      /* Contrarios: 3 opciones en una sola línea */
+      /* Rimas: 3 opciones en una sola línea */
+    #rhyme-options {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    #rhyme-options .opt-card {
+      width: 100%;
+      height: auto;
+      min-height: 92px;
+      padding: 10px 6px;
+    }
+    /* Contrarios: 3 opciones en una sola línea */
     #opp-options {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -886,13 +898,13 @@
           <div class="game-icon-wrap"><img src="img_juegos/classify.webp" alt="Clasifica en su grupo" loading="lazy"></div>
           <h3>Clasifica en su grupo</h3>
           <p>Lleva cada dibujo a la cesta correcta (comida, animales, ropa, casa...).</p>
-          <span class="game-meta">Vocabulario · 4 paquetes</span>
+          <span class="game-meta">Vocabulario · 4 paquetes · 🎙️ Voz de Arta</span>
         </div>
         <div class="game-card" style="--card-accent:#16a34a;--card-bg:#dcfce7;" onclick="openGame('sentence')">
           <div class="game-icon-wrap"><img src="img_juegos/sentence.webp" alt="Completa la frase" loading="lazy"></div>
           <h3>Completa la frase</h3>
           <p>Lee o escucha la frase cotidiana y elige la imagen que completa el hueco.</p>
-          <span class="game-meta">Lenguaje · 12 frases</span>
+          <span class="game-meta">Lenguaje · 12 frases · 🎙️ Voz de Arta</span>
         </div>
         <div class="game-card" style="--card-accent:#0284c7;--card-bg:#e0f2fe;" onclick="openGame('sequence')">
           <div class="game-icon-wrap"><img src="img_juegos/sequence.webp" alt="Secuencias de 3 pasos" loading="lazy"></div>

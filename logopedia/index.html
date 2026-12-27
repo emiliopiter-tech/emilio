@@ -374,11 +374,27 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
+      gap: 6px;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
       border-bottom: 1px solid var(--border);
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+    }
+    .game-header .back-btn { padding: 6px 10px; font-size: 0.82rem; border-radius: 12px; white-space: nowrap; }
+    .game-header .game-section-title { display: none; }
+    .game-header .progress-pill { padding: 4px 10px; font-size: 0.78rem; white-space: nowrap; }
+    .scroll-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin: 4px auto 8px;
     }
 
     .back-btn {
@@ -883,7 +899,8 @@
       font-size: 1.05rem;
     }
         /* Desplegable de Ayuda y ajustes (cerrado por defecto) + aire visual en el botón Siguiente */
-    #game-view { display: flex; flex-direction: column; }
+    #game-view { display: none; flex-direction: column; }
+    #game-view.active { display: flex; }
     #game-view .game-header { order: 1; margin-bottom: 12px; }
     #game-view #game-content { order: 2; display: flex; flex-direction: column; gap: 12px; }
     #game-view #feedback-box { order: 3; margin-top: 18px; margin-bottom: 10px; }
@@ -984,7 +1001,7 @@
           <img src="img/saludo_isabel.jpg" alt="Saludo de Isabel y Arta" class="arta-avatar-hero" onclick="speak('¡Hola Isabel! Soy Arta, vamos a jugar juntos.')" style="cursor:pointer;" />
           <div>
             <h2>¡Hola, Isabel! 👋</h2>
-            <p>Tienes <strong>12 retos de comunicación y lenguaje</strong> con Arta. Cada bloque cambia de orden al volver y guarda tu progreso.</p>
+            <p>Tienes <strong>15 retos de comunicación y lenguaje</strong> con Arta. Cada bloque cambia de orden al volver y guarda tu progreso.</p>
           </div>
         </div>
         <button class="cta-btn" onclick="speak('¡Hola, Isabel! Qué bien verte. Hoy tenemos retos muy buenos con Arta.')">
@@ -996,8 +1013,9 @@
 
     <div id="game-view" class="game-container">
       <div class="game-header">
-        <div class="game-header-left">
-          <button class="back-btn" onclick="goHome()">← Volver al menú</button>
+        <div class="game-header-left" style="gap:6px;flex-wrap:nowrap;">
+          <button class="back-btn" onclick="goHome()">← Menú</button>
+          <button class="hint-btn" type="button" onclick="giveGentleHint()" style="padding:6px 10px;font-size:0.8rem;">💡 Pista</button>
           <span class="game-section-title" id="game-section-title">Sección</span>
         </div>
         <span class="progress-pill" id="game-progress">1 / 1</span>
@@ -1956,11 +1974,18 @@
       clearInterval(mirrorTimer);
       clearTimeout(karaokeTimer);
       stopCamera();
+      stopActiveAudio();
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      const drawer = document.getElementById('game-tools-drawer');
+      if (drawer) drawer.open = false;
+      hideFeedback();
       currentMod = '';
       updateHeaderSection();
-      document.getElementById('game-view').classList.remove('active');
+      const gv = document.getElementById('game-view');
+      gv.classList.remove('active');
+      document.getElementById('game-content').innerHTML = '';
       document.getElementById('home-view').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'instant' });
       renderModulesGrid();
     }
 
@@ -2356,6 +2381,7 @@
             ${sceneRef ? `<div class="scene-clues">${sceneRef.clues.map(c => `<span class="clue-chip" onclick="speak('${escJs(c)}')">${c}</span>`).join('')}</div>` : ''}
             <p style="margin:0;color:var(--muted);font-size:0.9rem;">Elige una ficha de cada columna para inventar tu frase.</p>
             <div class="builder-preview" id="builder-preview">${fullPhrase}</div>
+            <div class="scroll-hint">↓ Desliza para continuar el reto</div>
             <div class="builder-cols">
               <div class="builder-col">
                 <h4>👤 Quién</h4>
@@ -2372,7 +2398,7 @@
             </div>
             <div class="action-center">
               <button class="cta-btn" onclick="speakCurrentBuilder()">🔊 Escuchar mi frase</button>
-              <button class="next-btn" onclick="finishBuilder()">¡Me gusta! +1 ⭐ →</button>
+              <button class="next-btn" onclick="finishBuilder()">Siguiente →</button>
             </div>
           </div>
         `;
@@ -2432,9 +2458,10 @@
           ? 'Apoyo suave: los números guían el orden (primero, luego, después, al final).'
           : 'Ordena la historia según qué ocurre primero, después y al final.';
         box.innerHTML = levelHeader + `
-          <div class="prompt-box">
-            <h3 style="margin:0 0 6px;">${item.title}</h3>
-            <p style="margin:0;color:var(--muted);font-size:0.92rem;">${seqHelp}</p>
+          <div class="prompt-box" style="margin-bottom:8px;padding:12px;">
+            <h3 style="margin:0 0 4px;">${item.title}</h3>
+            <p style="margin:0;color:var(--muted);font-size:0.88rem;">${seqHelp}</p>
+            <div class="scroll-hint">↓ Desliza para ordenar los pasos</div>
           </div>
           <div class="seq-list" id="seq-slots">
             ${[0, 1, 2, 3].map(i => `<div class="seq-slot" id="seq-slot-${i}" onclick="removeSeq(${i})"><span>Paso ${i + 1}</span><span style="color:var(--muted)">Vacío</span></div>`).join('')}
