@@ -863,6 +863,16 @@
       line-height: 1.15;
       word-break: break-word;
     }
+    .hint-glow {
+      outline: 4px solid #f59e0b !important;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.7) !important;
+      transform: scale(1.04);
+      animation: hintPulse 0.9s ease-in-out infinite alternate;
+    }
+    @keyframes hintPulse {
+      from { filter: brightness(1); }
+      to { filter: brightness(1.12); }
+    }
   </style>
 </head>
 <body>
@@ -985,6 +995,7 @@
       <div class="intruder-grid" id="intruder-grid"></div>
       <div class="msg-box" id="intruder-msg"></div>
       <div class="center-actions">
+        <button class="soft-btn" onclick="giveIntruderHint()">💡 Pista</button>
         <button class="soft-btn" onclick="speakIntruder()">🔊 Escuchar pista</button>
         <button class="cta-btn" onclick="nextIntruderRound()">Siguiente ronda →</button>
       </div>
@@ -1004,6 +1015,7 @@
       <div class="classify-bins" id="classify-bins"></div>
       <div class="msg-box" id="classify-msg"></div>
       <div class="center-actions">
+        <button class="soft-btn" onclick="giveClassifyHint()">💡 Pista</button>
         <button class="cta-btn" onclick="nextClassifyPack()">Cambiar categorías 🔄</button>
       </div>
     </div>
@@ -1021,6 +1033,7 @@
       <div class="options-3" id="sentence-options"></div>
       <div class="msg-box" id="sentence-msg"></div>
       <div class="center-actions">
+        <button class="soft-btn" onclick="giveSentenceHint()">💡 Pista</button>
         <button class="cta-btn" onclick="nextSentence()">Siguiente frase →</button>
       </div>
     </div>
@@ -1036,6 +1049,7 @@
       <div class="seq-pool" id="seq-pool"></div>
       <div class="msg-box" id="sequence-msg"></div>
       <div class="center-actions">
+        <button class="soft-btn" onclick="giveSequenceHint()">💡 Pista</button>
         <button class="soft-btn" onclick="initSequence(seqIdx)">Reiniciar historia</button>
         <button class="cta-btn" onclick="initSequence((seqIdx + 1) % SEQ_STORIES.length)">Siguiente historia →</button>
       </div>
@@ -1051,6 +1065,7 @@
       <div class="options-3" id="missing-options"></div>
       <div class="msg-box" id="missing-msg"></div>
       <div class="center-actions">
+        <button class="soft-btn" onclick="giveMissingHint()">💡 Pista</button>
         <button class="soft-btn" onclick="hideMissingItem()">🙈 Tapar un dibujo</button>
         <button class="cta-btn" onclick="initMissing((missingIdx + 1) % MISSING_ROUNDS.length)">Siguiente ronda →</button>
       </div>
@@ -1069,6 +1084,7 @@
       <div class="options-3" id="shadow-options"></div>
       <div class="msg-box" id="shadow-msg"></div>
       <div class="center-actions">
+        <button class="soft-btn" onclick="giveShadowHint()">💡 Pista</button>
         <button class="cta-btn" onclick="initShadow((shadowIdx + 1) % SHADOW_ITEMS.length)">Siguiente sombra →</button>
       </div>
     </div>
@@ -1086,6 +1102,7 @@
       <div class="wood-tray" id="wood-tray"></div>
       <div class="msg-box" id="wood-msg"></div>
       <div class="center-actions">
+        <button class="soft-btn" onclick="giveWoodHint()">💡 Pista</button>
         <button class="cta-btn" onclick="nextWoodBoard()">Siguiente tablero →</button>
       </div>
     </div>
@@ -1099,6 +1116,7 @@
       <div class="memory-grid" id="mem-grid"></div>
       <div class="msg-box" id="mem-msg"></div>
       <div class="center-actions">
+        <button class="soft-btn" onclick="giveMemoryHint()">💡 Pista</button>
         <button class="soft-btn" onclick="initMemory(memRound)">Repetir ronda</button>
         <button class="cta-btn" onclick="initMemory((memRound % 6) + 1)">Siguiente ronda →</button>
       </div>
@@ -1119,6 +1137,7 @@
       <div class="chain-options" id="chain-options"></div>
       <div class="msg-box" id="chain-msg"></div>
       <div class="center-actions">
+        <button class="soft-btn" onclick="giveChainHint()">💡 Pista</button>
         <button class="cta-btn" onclick="initChain()">Nueva cadena 🔄</button>
       </div>
     </div>
@@ -1137,6 +1156,7 @@
       <div class="bingo-grid" id="bingo-grid"></div>
       <div class="msg-box" id="bingo-msg"></div>
       <div class="center-actions">
+        <button class="soft-btn" onclick="giveBingoHint()">💡 Pista</button>
         <button class="cta-btn" onclick="initBingo()">Nuevo cartón 🔄</button>
       </div>
     </div>
@@ -1156,6 +1176,7 @@
       <div class="options-grid" id="rhyme-options"></div>
       <div class="msg-box" id="rhyme-msg"></div>
       <div class="center-actions">
+        <button class="soft-btn" onclick="giveRhymeHint()">💡 Pista</button>
         <button class="cta-btn" onclick="initRhyme(rhymeIdx + 1)">Siguiente rima →</button>
       </div>
     </div>
@@ -1175,6 +1196,7 @@
       <div class="options-grid" id="opp-options"></div>
       <div class="msg-box" id="opp-msg"></div>
       <div class="center-actions">
+        <button class="soft-btn" onclick="giveOppHint()">💡 Pista</button>
         <button class="cta-btn" onclick="initOpposites(oppIdx + 1)">Siguiente contrario →</button>
       </div>
     </div>
@@ -1190,6 +1212,7 @@
       <div class="ws-grid" id="ws-grid"></div>
       <div class="msg-box" id="ws-msg"></div>
       <div class="center-actions">
+        <button class="soft-btn" onclick="giveWsHint()">💡 Pista</button>
         <button class="soft-btn" onclick="clearWsSelection()">Borrar selección</button>
         <button class="cta-btn" onclick="initWordSearch(wsIdx + 1)">Siguiente tablero →</button>
       </div>
@@ -1210,7 +1233,8 @@
       </div>
       <div class="msg-box" id="simon-msg"></div>
       <div class="center-actions">
-        <button class="soft-btn" onclick="playSimonSequence()">🔁 Repetir secuencia</button>
+        <button class="soft-btn" onclick="giveSimonHint()">💡 Pista</button>
+        <button class="soft-btn" onclick="playSimonSequence()">▶️ Escuchar secuencia</button>
         <button class="cta-btn" onclick="initSimon(1)">Empezar de nuevo</button>
       </div>
     </div>
@@ -1473,12 +1497,14 @@
     }
 
     function openMenu() {
+      if (typeof clearSimonTimers === 'function') { clearSimonTimers(); simonPlaying = false; }
       document.getElementById('menu-view').style.display = 'block';
       document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
     }
 
     function openGame(name) {
       unlockAudio();
+      if (typeof clearSimonTimers === 'function') { clearSimonTimers(); simonPlaying = false; }
       document.getElementById('menu-view').style.display = 'none';
       document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
       document.getElementById(name + '-panel').classList.add('active');
@@ -2511,11 +2537,13 @@
 
     /* -------- SIMÓN DE SONIDOS -------- */
     const SIMON_FREQS = [261.63, 329.63, 392.00, 523.25];
+    const SIMON_NAMES = ['Rojo', 'Verde', 'Azul', 'Amarillo'];
     let simonLevel = 1, simonSeq = [], simonPos = 0, simonPlaying = false, simonTimers = [];
 
     function clearSimonTimers() {
       simonTimers.forEach(t => clearTimeout(t));
       simonTimers = [];
+      document.querySelectorAll('.simon-pad').forEach(el => el.classList.remove('lit', 'hint-glow'));
     }
 
     function playSimonNote(padIdx) {
@@ -2528,13 +2556,13 @@
         o.type = 'sine';
         o.frequency.setValueAtTime(SIMON_FREQS[padIdx], audioCtx.currentTime);
         g.gain.setValueAtTime(0.18, audioCtx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.34);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.36);
         o.connect(g); g.connect(audioCtx.destination);
-        o.start(); o.stop(audioCtx.currentTime + 0.35);
+        o.start(); o.stop(audioCtx.currentTime + 0.38);
       } catch (e) {}
     }
 
-    function flashSimonPad(padIdx, ms = 420) {
+    function flashSimonPad(padIdx, ms = 460) {
       const el = document.getElementById('simon-' + padIdx);
       if (!el) return;
       el.classList.add('lit');
@@ -2549,49 +2577,257 @@
       const len = Math.min(6, lvl + 1);
       simonSeq = Array.from({ length: len }, () => Math.floor(Math.random() * 4));
       simonPos = 0;
+      simonPlaying = false;
       document.getElementById('simon-score').textContent = `Nivel ${simonLevel} · ${len} pasos`;
-      document.getElementById('simon-msg').className = 'msg-box';
-      speakSoft(`Simón de sonidos, nivel ${simonLevel}`, 80);
-      setTimeout(playSimonSequence, 900);
+      const msg = document.getElementById('simon-msg');
+      msg.className = 'msg-box';
+      msg.textContent = '';
+      document.getElementById('simon-status').textContent = '👀 Preparada... va a sonar la secuencia.';
+      const t = setTimeout(playSimonSequence, 450);
+      simonTimers.push(t);
     }
 
     function playSimonSequence() {
       clearSimonTimers();
+      if (!simonSeq.length) { initSimon(1); return; }
       simonPlaying = true;
       simonPos = 0;
+      const msg = document.getElementById('simon-msg');
+      msg.className = 'msg-box';
+      msg.textContent = '';
       document.getElementById('simon-status').textContent = '👀 Mira y escucha la secuencia...';
       simonSeq.forEach((pad, idx) => {
-        const t = setTimeout(() => flashSimonPad(pad, 420), 450 + idx * 650);
+        const t = setTimeout(() => flashSimonPad(pad, 460), 350 + idx * 720);
         simonTimers.push(t);
       });
       const endT = setTimeout(() => {
         simonPlaying = false;
         document.getElementById('simon-status').textContent = '👆 ¡Tu turno! Repite los colores en orden.';
-      }, 450 + simonSeq.length * 650);
+      }, 350 + simonSeq.length * 720 + 120);
       simonTimers.push(endT);
+    }
+
+    function giveSimonHint() {
+      if (simonPlaying || !simonSeq.length) return;
+      const nextPad = simonSeq[simonPos];
+      const el = document.getElementById('simon-' + nextPad);
+      const msg = document.getElementById('simon-msg');
+      if (el) {
+        flashGlow(el, 1800);
+        playSimonNote(nextPad);
+      }
+      msg.className = 'msg-box info';
+      msg.textContent = `💡 Pista: el siguiente color es ${SIMON_NAMES[nextPad]}.`;
+      speakSoft(`Siguiente: ${SIMON_NAMES[nextPad]}`);
     }
 
     function tapSimon(padIdx) {
       if (simonPlaying || !simonSeq.length) return;
-      flashSimonPad(padIdx, 260);
+      flashSimonPad(padIdx, 300);
       const msg = document.getElementById('simon-msg');
       if (padIdx === simonSeq[simonPos]) {
         simonPos++;
         if (simonPos >= simonSeq.length) {
           simonPlaying = true;
           msg.className = 'msg-box ok';
-          msg.textContent = `¡Nivel ${simonLevel} superado! Vamos a añadir un paso más.`;
-          speakSoft('¡Muy bien, Isabel!');
-          const t = setTimeout(() => initSimon(simonLevel + 1), 1300);
-          simonTimers.push(t);
+          if (simonLevel >= 6) {
+            msg.textContent = '🎉 ¡Completaste todos los niveles de Simón! Empezamos de nuevo.';
+            speakSoft('¡Muy bien, Isabel! Completaste Simón de sonidos.');
+            const t = setTimeout(() => initSimon(1), 1800);
+            simonTimers.push(t);
+          } else {
+            msg.textContent = `¡Nivel ${simonLevel} superado! Vamos a añadir un paso más.`;
+            speakSoft('¡Muy bien, Isabel!');
+            const t = setTimeout(() => initSimon(simonLevel + 1), 1400);
+            simonTimers.push(t);
+          }
         }
       } else {
         simonPos = 0;
+        simonPlaying = true;
         msg.className = 'msg-box info';
         msg.textContent = 'Casi. Te repito la secuencia despacio para intentarlo otra vez.';
         const t = setTimeout(() => playSimonSequence(), 950);
         simonTimers.push(t);
       }
+    }
+
+    /* -------- PISTAS UNIVERSALES -------- */
+    function flashGlow(el, ms = 1800) {
+      if (!el) return;
+      el.classList.add('hint-glow');
+      setTimeout(() => el.classList.remove('hint-glow'), ms);
+    }
+
+    function giveIntruderHint() {
+      const idx = intruderItems.findIndex(x => x.bad);
+      const el = document.getElementById('icard-' + idx);
+      const r = INTRUDER_ROUNDS[intruderIdx];
+      flashGlow(el);
+      const msg = document.getElementById('intruder-msg');
+      msg.className = 'msg-box info';
+      msg.textContent = `💡 Pista: ${r.hint}`;
+      speakSoft(r.hint);
+    }
+
+    function giveClassifyHint() {
+      const cur = clsItems[clsPos];
+      if (!cur) return;
+      const btns = Array.from(document.querySelectorAll('#classify-bins .bin-btn'));
+      const pack = CLASSIFY_PACKS[clsPackIdx];
+      const bIdx = pack.bins.findIndex(b => b.id === cur.bin);
+      if (btns[bIdx]) flashGlow(btns[bIdx]);
+      const msg = document.getElementById('classify-msg');
+      msg.className = 'msg-box info';
+      msg.textContent = `💡 Pista: «${cur.w}» va en ${pack.bins[bIdx].name}.`;
+      speakSoft(`${cur.w} va en ${pack.bins[bIdx].name}`);
+    }
+
+    function giveSentenceHint() {
+      const s = SENTENCES[sentIdx];
+      const btns = Array.from(document.querySelectorAll('#sentence-options .opt-card'));
+      const okBtn = btns.find(b => b.textContent.toLowerCase().includes(s.answer.toLowerCase()));
+      if (okBtn) flashGlow(okBtn);
+      const msg = document.getElementById('sentence-msg');
+      msg.className = 'msg-box info';
+      msg.textContent = `💡 Pista: la palabra correcta es «${s.answer}».`;
+      speakSoft(`Prueba con ${s.answer}`);
+    }
+
+    function giveSequenceHint() {
+      const st = SEQ_STORIES[seqIdx];
+      const nextSlot = seqPlaced.findIndex(x => !x);
+      if (nextSlot === -1) return;
+      const targetStep = st.steps[nextSlot];
+      const btns = Array.from(document.querySelectorAll('#seq-pool .seq-piece'));
+      const okBtn = btns.find(b => b.textContent.includes(targetStep.t));
+      if (okBtn) flashGlow(okBtn);
+      const labels = ['Primero', 'Después', 'Al final'];
+      const msg = document.getElementById('sequence-msg');
+      msg.className = 'msg-box info';
+      msg.textContent = `💡 Pista: ${labels[nextSlot]} va «${targetStep.t}».`;
+      speakSoft(`${labels[nextSlot]} va ${targetStep.t}`);
+    }
+
+    function giveMissingHint() {
+      const r = MISSING_ROUNDS[missingIdx];
+      const msg = document.getElementById('missing-msg');
+      if (missingHidden === -1) {
+        msg.className = 'msg-box info';
+        msg.textContent = '💡 Primero pulsa «Tapar un dibujo».';
+        return;
+      }
+      const target = r.items[missingHidden];
+      const btns = Array.from(document.querySelectorAll('#missing-options .opt-card'));
+      const okBtn = btns.find(b => b.textContent.includes(target.w));
+      if (okBtn) flashGlow(okBtn);
+      msg.className = 'msg-box info';
+      msg.textContent = `💡 Pista: falta «${target.w}».`;
+      speakSoft(`Falta ${target.w}`);
+    }
+
+    function giveShadowHint() {
+      const s = SHADOW_ITEMS[shadowIdx];
+      const btns = Array.from(document.querySelectorAll('#shadow-options .opt-card'));
+      const okBtn = btns.find(b => b.textContent.includes(s.w));
+      if (okBtn) flashGlow(okBtn);
+      const msg = document.getElementById('shadow-msg');
+      msg.className = 'msg-box info';
+      msg.textContent = `💡 Pista: es la sombra de «${s.w}».`;
+      speakSoft(`Es ${s.w}`);
+    }
+
+    function giveWoodHint() {
+      const nextIdx = woodPlaced.findIndex(x => !x);
+      if (nextIdx === -1) return;
+      const piece = WOOD_BOARDS[woodIdx].pieces[nextIdx];
+      flashGlow(document.getElementById('wpiece-' + nextIdx));
+      flashGlow(document.getElementById('wslot-' + nextIdx));
+      const msg = document.getElementById('wood-msg');
+      msg.className = 'msg-box info';
+      msg.textContent = `💡 Pista: coloca «${piece.n}» en su silueta iluminada.`;
+      speakSoft(`Coloca ${piece.n}`);
+    }
+
+    function giveMemoryHint() {
+      if (memLock || !memCards.length) return;
+      let idxA = -1, idxB = -1;
+      if (memOpen.length === 1) {
+        idxA = memOpen[0];
+        idxB = memCards.findIndex((c, i) => i !== idxA && !c.ok && c.n === memCards[idxA].n);
+      } else {
+        idxA = memCards.findIndex(c => !c.ok);
+        if (idxA !== -1) idxB = memCards.findIndex((c, i) => i !== idxA && !c.ok && c.n === memCards[idxA].n);
+      }
+      if (idxA === -1 || idxB === -1) return;
+      memLock = true;
+      const prevA = memCards[idxA].rev, prevB = memCards[idxB].rev;
+      memCards[idxA].rev = true; memCards[idxB].rev = true;
+      renderMemory();
+      const msg = document.getElementById('mem-msg');
+      msg.className = 'msg-box info';
+      msg.textContent = `💡 Pista: mira esta pareja (${memCards[idxA].n}).`;
+      speakSoft(`Mira esta pareja: ${memCards[idxA].n}`);
+      setTimeout(() => {
+        if (!memCards[idxA].ok) memCards[idxA].rev = prevA;
+        if (!memCards[idxB].ok) memCards[idxB].rev = prevB;
+        memLock = false;
+        renderMemory();
+      }, 1500);
+    }
+
+    function giveChainHint() {
+      const last = chainList[chainList.length - 1];
+      if (!last) return;
+      const btns = Array.from(document.querySelectorAll('#chain-options .chain-opt'));
+      const okBtn = btns.find(b => {
+        const w = CHAIN_POOL.find(c => b.textContent.includes(c.word));
+        return w && w.start === last.end;
+      });
+      if (okBtn) flashGlow(okBtn);
+      const msg = document.getElementById('chain-msg');
+      msg.className = 'msg-box info';
+      msg.textContent = `💡 Pista: busca la palabra que empieza por «${last.end}».`;
+      speakSoft(`Empieza por ${last.end}`);
+    }
+
+    function giveBingoHint() {
+      const targetIdx = bingoCallOrder[bingoCallPos];
+      if (targetIdx === undefined) return;
+      const cells = Array.from(document.querySelectorAll('#bingo-grid .bingo-cell'));
+      if (cells[targetIdx]) flashGlow(cells[targetIdx]);
+      const msg = document.getElementById('bingo-msg');
+      msg.className = 'msg-box info';
+      msg.textContent = `💡 Pista: busca «${bingoBoard[targetIdx].w}» en la casilla iluminada.`;
+      speakSoft(bingoBoard[targetIdx].w);
+    }
+
+    function giveRhymeHint() {
+      const r = RHYME_ROUNDS[rhymeIdx];
+      const btns = Array.from(document.querySelectorAll('#rhyme-options .opt-card'));
+      const okBtn = btns.find(b => b.textContent.includes(r.ok.w));
+      if (okBtn) flashGlow(okBtn);
+      const msg = document.getElementById('rhyme-msg');
+      msg.className = 'msg-box info';
+      msg.textContent = `💡 Pista: «${r.w}» rima con «${r.ok.w}».`;
+      speakSoft(`${r.w} rima con ${r.ok.w}`);
+    }
+
+    function giveOppHint() {
+      const r = OPPOSITE_ROUNDS[oppIdx];
+      const btns = Array.from(document.querySelectorAll('#opp-options .opt-card'));
+      const okBtn = btns.find(b => b.textContent.includes(r.ok.w));
+      if (okBtn) flashGlow(okBtn);
+      const msg = document.getElementById('opp-msg');
+      msg.className = 'msg-box info';
+      msg.textContent = `💡 Pista: lo contrario de «${r.w}» es «${r.ok.w}».`;
+      speakSoft(`Lo contrario de ${r.w} es ${r.ok.w}`);
+    }
+
+    function giveWsHint() {
+      const b = WS_BOARDS[wsIdx];
+      const nextWordIdx = b.words.findIndex((_, i) => !wsFound.includes(i));
+      if (nextWordIdx !== -1) hintWsWord(nextWordIdx);
     }
 
     if ('serviceWorker' in navigator) {
