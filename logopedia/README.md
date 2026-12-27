@@ -1,14 +1,11 @@
-# Las aventuras de Isabel y Arta (v23)
+# Las aventuras de Isabel y Arta · Voz Mágica v30
 
-Aplicación web progresiva (PWA) de apoyo logopédico pensada para Isabel junto a Arta, desplegable en GitHub Pages.
+Aplicación web de apoyo logopédico y comunicación (12 módulos interactivos, lectura por voz, respaldos JSON/TXT y progreso guardado en localStorage).
 
-## Novedades de la versión v23
-- **Presentación actualizada:** corregido de «12 retos» a **15 retos**.
-- **Cierre global de módulos:** al volver al menú principal se ocultan todos los paneles/modales de reto, se detienen pistas de cámara (`MediaStream`) y audio en curso, y se resetea el *scroll*.
-- **Cabeceras compactas en los 15 retos:** barra superior de 1–2 líneas para acercar la explicación y el botón **Siguiente**.
-- **Espejo mágico:** liberación limpia de cámara y visor al salir.
-- **Crea tu frase:** sin marcado permanente de la frase, botón **Me gusta** sustituido por **Siguiente**, diseño más compacto e indicador visual de *scroll*.
-- **Secuencias:** cierre limpio, enfoque inicial en la frase del reto e indicador visual de *scroll*.
-- **Menú desplegable:** se mantiene igual, pero el botón **Pista** sale fuera para acceso directo.
-- **Coloca en su sitio:** repaso de claridad conservando lo que ya funciona bien.
-- **Rincón de Juegos:** soporte/aviso de voz de Arta en *Clasifica en su grupo* y *Completa la frase*, y opciones de rima (**Pato**, **Sol**, **Mesa**) en una sola fila horizontal.
+## Estructura del paquete
+- `index.html`: aplicación principal lista para GitHub Pages.
+- `img/banner.jpg`: recorte panorámico del póster `98558.jpg` para el banner superior.
+- `img/poster_full.jpg`: póster completo `98558.jpg` (accesible desde el botón `🖼️ Póster`).
+- `img/saludo_isabel.jpg`: avatar del saludo inicial (`99028.jpg`).
+- `img/mod_*.jpg`: iconos de los 12 módulos (`99237.jpg`, `99252.png`, `99238.jpg`, `99249.png`, `99239.jpg`, `99250.png`, `99247.png`, `99242.jpg`, `99243.jpg`, `99245.jpg`, `99248.png`, `99246.jpg`).
+- `img/arta_medallas.jpg` y `img/extra_musica.jpg`: apoyos visuales adicionales (`99244.jpg`, `99251.png`).
