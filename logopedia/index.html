@@ -663,15 +663,19 @@
     .memory-grid {
       display: grid;
       gap: 10px;
+      width: 100%;
       max-width: 500px;
       margin: 0 auto;
     }
 
-    .memory-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
-    .memory-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .memory-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .memory-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
     .mem-card {
       aspect-ratio: 1 / 1;
+      width: 100%;
+      min-width: 0;
+      overflow: hidden;
       border-radius: 18px;
       border: 3px solid #c7d2fe;
       background: linear-gradient(135deg, var(--primary), #7c3aed);
@@ -683,8 +687,21 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      padding: 6px;
+      padding: 4px;
       text-align: center;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .mem-card span {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .memory-grid.cols-4 .mem-card span:last-child {
+      font-size: 0.72rem !important;
+      line-height: 1.1;
     }
 
     .mem-card.revealed { background: #fff; color: var(--text); border-color: var(--primary); }

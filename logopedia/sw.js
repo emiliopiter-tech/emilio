@@ -1,4 +1,4 @@
-const CACHE_NAME = 'isabel-arta-offline-v26';
+const CACHE_NAME = 'isabel-arta-offline-v27';
 const ASSETS = [
   "./",
   "./img/apple-touch-icon.png",
